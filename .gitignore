@@ -64,3 +64,8 @@ sysinfo.txt
 # Crashlytics generated file
 crashlytics-build.properties
 
+
+# Raw capture frames from GameplayClip (multi-GB; MP4 masters in Marketing/Clips/mp4 are kept)
+Marketing/Clips/frames/
+# OBS recordings, untouched originals
+Marketing/Raw/
