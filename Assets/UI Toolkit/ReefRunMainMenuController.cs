@@ -77,6 +77,8 @@ namespace ReefRun
                 _personaChanged ??= Callback<PersonaStateChange_t>.Create(_ => RefreshFriends());
             }
 
+            PaintedSkin.Apply(_root, "MenuPainted");   // the hand-painted look (off: PaintedSkin.Enabled)
+
             // UI Toolkit has no gradients: bake the two shades that keep the logo and chips readable
             // over the live scene (dark at the top fading out, and a softer one along the bottom).
             if (_shadeTop == null) _shadeTop = VerticalShade(0.78f, 0f);

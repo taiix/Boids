@@ -117,6 +117,8 @@ namespace ReefRun
             if (SteamManager.Initialized)
                 _avatarLoaded ??= Callback<AvatarImageLoaded_t>.Create(OnAvatarLoaded);
 
+            PaintedSkin.Apply(_root, "LobbyPainted");   // the hand-painted look (off: PaintedSkin.Enabled)
+
             // Voice chat while everyone waits (no bodies yet, so the match's proximity voice isn't here).
             if (GetComponent<LobbyVoice>() == null) gameObject.AddComponent<LobbyVoice>();
             _root.schedule.Execute(UpdateTalking).Every(100);

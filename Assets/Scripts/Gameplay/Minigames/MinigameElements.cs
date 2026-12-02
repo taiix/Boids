@@ -82,6 +82,14 @@ namespace FishGame
 
         /// <summary>A hand-drawn wobble: the same for the same seed, different along the way.</summary>
         public static float Wobble(int seed, float t) => Mathf.PerlinNoise(seed * 7.13f, t) - 0.5f;
+
+        /// <summary>True when the painted skin (MinigamePainted.uss) gives this piece a Krita-painted backing
+        /// sprite: the code then skips drawing its own flat backing and only draws the live parts on top.</summary>
+        public static bool PaintedBacking(VisualElement e)
+        {
+            var bg = e.resolvedStyle.backgroundImage;
+            return bg.sprite != null || bg.texture != null;
+        }
     }
 
     // ===================================================================== plug the leak
@@ -110,12 +118,13 @@ namespace FishGame
             float tubeW = w * 0.34f, cx = w * 0.62f, top = 24f, bot = h - 24f;
             float x0 = cx - tubeW / 2, x1 = cx + tubeW / 2;
 
-            // backing: a rounded tube a size up, and a strip for the bolts
-            Capsule(p, x0 - 12, x1 + 12, top - 14, bot + 14, Mg.Backing);
-            Capsule(p, w * 0.06f, w * 0.3f, top + 10, bot - 10, Mg.A(Mg.Navy, 0.55f));
-
-            // the glass
-            Capsule(p, x0, x1, top, bot, Mg.A(Mg.Dim, 0.16f));
+            // backing: a rounded tube a size up, a strip for the bolts, and the glass (painted when skinned)
+            if (!Mg.PaintedBacking(this))
+            {
+                Capsule(p, x0 - 12, x1 + 12, top - 14, bot + 14, Mg.Backing);
+                Capsule(p, w * 0.06f, w * 0.3f, top + 10, bot - 10, Mg.A(Mg.Navy, 0.55f));
+                Capsule(p, x0, x1, top, bot, Mg.A(Mg.Dim, 0.16f));
+            }
             float Y(float v) => Mathf.Lerp(bot - tubeW / 2, top + tubeW / 2, Mathf.Clamp01(v));
 
             // danger at both ends, warmer as it nears bursting
@@ -130,9 +139,18 @@ namespace FishGame
             p.BeginPath(); p.MoveTo(new Vector2(x0 - 6, b0)); p.LineTo(new Vector2(x1 + 6, b0)); p.Stroke();
             p.BeginPath(); p.MoveTo(new Vector2(x0 - 6, b1)); p.LineTo(new Vector2(x1 + 6, b1)); p.Stroke();
 
-            // the rim goes red as it nears bursting
-            p.strokeColor = Color.Lerp(Mg.A(Mg.Dim, 0.6f), Mg.Red, danger); p.lineWidth = 3f + 2f * danger;
-            CapsulePath(p, x0, x1, top, bot); p.Stroke();
+            // the rim goes red as it nears bursting. A painted tube has its own painted edge, so there the
+            // rim only appears as the warning, fading in with the danger.
+            if (!Mg.PaintedBacking(this))
+            {
+                p.strokeColor = Color.Lerp(Mg.A(Mg.Dim, 0.6f), Mg.Red, danger); p.lineWidth = 3f + 2f * danger;
+                CapsulePath(p, x0, x1, top, bot); p.Stroke();
+            }
+            else if (danger > 0.05f)
+            {
+                p.strokeColor = Mg.A(Mg.Red, Mathf.Clamp01(danger * 1.2f)); p.lineWidth = 3f + 2f * danger;
+                CapsulePath(p, x0, x1, top, bot); p.Stroke();
+            }
 
             // the needle
             bool inBand = Mathf.Abs(value - bandCentre) <= bandWidth / 2;
@@ -211,7 +229,7 @@ namespace FishGame
             var c = new Vector2(w * 0.5f, h * 0.5f);
             float R = Mathf.Min(w, h) * 0.5f - 4f, r = R * 0.72f;
 
-            Mg.Disc(p, c, R, Mg.Backing);
+            if (!Mg.PaintedBacking(this)) Mg.Disc(p, c, R, Mg.Backing);
 
             // the coral: tapered, slightly bent branches from one foot
             Color coral = Color.Lerp(new Color(0.9f, 0.88f, 0.82f), new Color(0.95f, 0.45f, 0.58f), clean);
@@ -376,11 +394,14 @@ namespace FishGame
             if (w < 4f) return;
             var p = ctx.painter2D;
 
-            // backing: the HUD's leaning slab shape, sized to the board
-            float lean = h * 0.12f;
-            p.fillColor = Mg.Backing; p.BeginPath();
-            p.MoveTo(new Vector2(lean, 0f)); p.LineTo(new Vector2(w, 0f)); p.LineTo(new Vector2(w - lean, h)); p.LineTo(new Vector2(0f, h));
-            p.ClosePath(); p.Fill();
+            // backing: the HUD's leaning slab shape, sized to the board (a painted panel when skinned)
+            if (!Mg.PaintedBacking(this))
+            {
+                float lean = h * 0.12f;
+                p.fillColor = Mg.Backing; p.BeginPath();
+                p.MoveTo(new Vector2(lean, 0f)); p.LineTo(new Vector2(w, 0f)); p.LineTo(new Vector2(w - lean, h)); p.LineTo(new Vector2(0f, h));
+                p.ClosePath(); p.Fill();
+            }
 
             for (int i = 0; i < edges.Length; i++)
             {
@@ -433,10 +454,13 @@ namespace FishGame
             var c = new Vector2(w * 0.5f, h * 0.5f);
             float r = Mathf.Min(w, h) * 0.33f;
 
-            // backing: a band under the strands only - the middle stays open on the real turtle
+            // backing: a band under the strands only - the middle stays open on the real turtle (painted when skinned)
             p.lineCap = LineCap.Butt;
-            p.strokeColor = Mg.A(Mg.Navy, 0.55f); p.lineWidth = r * 0.34f;
-            p.BeginPath(); p.Arc(c, r, 0f, 360f); p.Stroke();
+            if (!Mg.PaintedBacking(this))
+            {
+                p.strokeColor = Mg.A(Mg.Navy, 0.55f); p.lineWidth = r * 0.34f;
+                p.BeginPath(); p.Arc(c, r, 0f, 360f); p.Stroke();
+            }
 
             // the notch where the strand gets bitten
             float top = -90f, win = window * Mathf.Rad2Deg;
@@ -493,7 +517,8 @@ namespace FishGame
             float mid = h * 0.58f, cx = w * 0.5f, secondsAcross = 3.4f;
             float pxPerBeat = w / secondsAcross * interval;
 
-            // backing: darkest in the middle, gone at the ends
+            // backing: darkest in the middle, gone at the ends (painted when skinned)
+            if (!Mg.PaintedBacking(this))
             for (int i = 0; i < 12; i++)
             {
                 float f0 = i / 12f, f1 = (i + 1) / 12f;
@@ -566,6 +591,9 @@ namespace FishGame
         public SandVignette()
         {
             pickingMode = PickingMode.Ignore;
+            // With the painted skin on, MinigamePainted.uss gives it a Krita-painted sandy edge instead
+            // (an inline image here would override it).
+            if (ReefRun.PaintedSkin.Enabled) return;
             if (s_tex == null)
             {
                 const int n = 64;

@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ReefRunUIPainted
+  m_Shader: {fileID: 4800000, guid: ded0f47f3f02ead47891c4101af42487, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _CausticTex:
+        m_Texture: {fileID: 2800000, guid: fd2463122122697488b804e33ab6aaf6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _GrainTex:
+        m_Texture: {fileID: 2800000, guid: d4bce327bdfe1e942ac1f5904053d3b9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BodyRadius: 1.4
+    - _BodyStrength: 0.7
+    - _CausticDepth: 0.6
+    - _CausticScale: 520
+    - _CausticSpeed: 0.035
+    - _CausticStrength: 0
+    - _ColorMask: 15
+    - _Disabled: 0
+    - _EdgePool: 0.35
+    - _EdgeWidth: 5
+    - _GrainScale: 256
+    - _GrainStrength: 0.3
+    - _PulseSpeed: 1.1
+    - _PulseStrength: 0
+    - _SheenAngle: 0.35
+    - _SheenPeriod: 3.2
+    - _SheenStrength: 0
+    - _SheenWidth: 0.16
+    - _Stencil: 0
+    - _StencilComp: 8
+    - _StencilOp: 0
+    - _StencilReadMask: 255
+    - _StencilWriteMask: 255
+    - _UseUIAlphaClip: 0
+    m_Colors:
+    - _CausticColor: {r: 0.62, g: 0.95, b: 0.93, a: 1}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _LightDir: {r: -0.35, g: 1, b: 0, a: 0}
+    - _PulseColor: {r: 0.94, g: 0.32, b: 0.35, a: 1}
+    - _SheenColor: {r: 1, g: 1, b: 0.94, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

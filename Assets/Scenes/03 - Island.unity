@@ -1136,6 +1136,103 @@ MonoBehaviour:
   weldSeams: 1
   generateColliders: 0
   rebuildOnRegenerate: 1
+--- !u!1001 &419594656
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3154343627063800952, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3483485999698365470, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
+      propertyPath: m_Name
+      value: PauseMenuCanvas
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 54e987ea1f03d7249acf266c45ede815, type: 3}
 --- !u!1001 &435699764
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3116,6 +3213,16 @@ MonoBehaviour:
   goalWeight: 0.35
   boundaryWeight: 2
   speedMatch: 1.5
+  speedResponse: 2
+  maxPitch: 55
+  viewAngle: 270
+  maxNeighbours: 12
+  spawnSpacing: 1.6
+  schoolPull: 0.6
+  otherSchoolDist: 2.5
+  otherSchoolWeight: 2.5
+  animationDistance: 60
+  shadowDistance: 40
   obstacleMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -3138,8 +3245,9 @@ MonoBehaviour:
   floorMargin: 4
   floorClearance: 1.5
   floorWeight: 3.5
+  mixSpecies: 1
   spawnSeed: 12345
-  goalChangeInterval: 0.25
+  goalInterval: 8
   correctionTime: 0.3
   snapDistance: 6
   goalPos: {x: 0, y: 0, z: 0}
@@ -3781,6 +3889,16 @@ MonoBehaviour:
   goalWeight: 0.35
   boundaryWeight: 2
   speedMatch: 1.5
+  speedResponse: 2
+  maxPitch: 55
+  viewAngle: 270
+  maxNeighbours: 12
+  spawnSpacing: 1.6
+  schoolPull: 0.6
+  otherSchoolDist: 2.5
+  otherSchoolWeight: 2.5
+  animationDistance: 60
+  shadowDistance: 40
   obstacleMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -3803,8 +3921,9 @@ MonoBehaviour:
   floorMargin: 4
   floorClearance: 1.5
   floorWeight: 3.5
+  mixSpecies: 1
   spawnSeed: 12345
-  goalChangeInterval: 0.25
+  goalInterval: 8
   correctionTime: 0.3
   snapDistance: 6
   goalPos: {x: 0, y: 0, z: 0}
@@ -4460,6 +4579,16 @@ MonoBehaviour:
   goalWeight: 0.35
   boundaryWeight: 2
   speedMatch: 1.5
+  speedResponse: 2
+  maxPitch: 55
+  viewAngle: 270
+  maxNeighbours: 12
+  spawnSpacing: 1.6
+  schoolPull: 0.6
+  otherSchoolDist: 2.5
+  otherSchoolWeight: 2.5
+  animationDistance: 60
+  shadowDistance: 40
   obstacleMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -4482,8 +4611,9 @@ MonoBehaviour:
   floorMargin: 4
   floorClearance: 1.5
   floorWeight: 3.5
+  mixSpecies: 1
   spawnSeed: 12345
-  goalChangeInterval: 0.25
+  goalInterval: 8
   correctionTime: 0.3
   snapDistance: 6
   goalPos: {x: 0, y: 0, z: 0}
@@ -4854,6 +4984,16 @@ MonoBehaviour:
   goalWeight: 0.35
   boundaryWeight: 2
   speedMatch: 1.5
+  speedResponse: 2
+  maxPitch: 55
+  viewAngle: 270
+  maxNeighbours: 12
+  spawnSpacing: 1.6
+  schoolPull: 0.6
+  otherSchoolDist: 2.5
+  otherSchoolWeight: 2.5
+  animationDistance: 60
+  shadowDistance: 40
   obstacleMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -4876,8 +5016,9 @@ MonoBehaviour:
   floorMargin: 4
   floorClearance: 1.5
   floorWeight: 3.5
+  mixSpecies: 1
   spawnSeed: 12345
-  goalChangeInterval: 0.25
+  goalInterval: 8
   correctionTime: 0.3
   snapDistance: 6
   goalPos: {x: 0, y: 0, z: 0}
@@ -5217,6 +5358,16 @@ MonoBehaviour:
   goalWeight: 0.35
   boundaryWeight: 2
   speedMatch: 1.5
+  speedResponse: 2
+  maxPitch: 55
+  viewAngle: 270
+  maxNeighbours: 12
+  spawnSpacing: 1.6
+  schoolPull: 0.6
+  otherSchoolDist: 2.5
+  otherSchoolWeight: 2.5
+  animationDistance: 60
+  shadowDistance: 40
   obstacleMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -5239,8 +5390,9 @@ MonoBehaviour:
   floorMargin: 4
   floorClearance: 1.5
   floorWeight: 3.5
+  mixSpecies: 1
   spawnSeed: 12345
-  goalChangeInterval: 0.25
+  goalInterval: 8
   correctionTime: 0.3
   snapDistance: 6
   goalPos: {x: 0, y: 0, z: 0}
@@ -7886,3 +8038,4 @@ SceneRoots:
   - {fileID: 1422343529}
   - {fileID: 1620545848}
   - {fileID: 662549453}
+  - {fileID: 419594656}

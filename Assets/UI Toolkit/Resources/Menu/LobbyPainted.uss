@@ -1,0 +1,84 @@
+/* ============================================================
+   REEF RUN - painted skin: lobby
+   ReefRunLobby.uxml restyled with the Krita-painted kit (Assets/ReefRun_UI_Kit). Only applies under
+   .painted (PaintedSkin adds it with this sheet). Cards, panels and big buttons carry their sprite on a
+   paint-plate child (MenuPaint adds it), which the HUD's moving paint look reshades; small controls
+   carry their sprite directly. Buttons rest slightly darker and light up on hover / pad focus.
+   Blocks that used to run off the screen edge now sit in from it: painted edges are finished.
+   ============================================================ */
+
+.painted .slab { --slab-painted: 1; }
+.painted .paint-plate { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+/* ---------- key tiles: painted keycaps ---------- */
+.painted .key { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key.png?fileID=21300000&guid=56df76dc321b7c94db5b1e16151457f9&type=3#key"); border-radius: 0; color: #04131D;
+                height: 40px; min-width: 40px; padding: 0 10px 6px 10px; }
+.painted .key-sm { height: 32px; min-width: 32px; padding: 0 7px 5px 7px; -unity-slice-scale: 0.8px; }
+.painted .key-navy { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key_dark.png?fileID=21300000&guid=cb42c0e892cbb8c44b98f5d446113003&type=3#key_dark"); color: #ffb84d; }
+.painted .btn-ghost .key-navy { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key.png?fileID=21300000&guid=56df76dc321b7c94db5b1e16151457f9&type=3#key"); color: #04131D; }
+
+/* ---------- header ---------- */
+.painted .leave-slab { height: 66px; margin-left: 40px; padding: 0 28px 8px 16px; }
+.painted .leave-slab > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_dark.png?fileID=21300000&guid=f9488c51a1a762f438fd3bdcbda6f846&type=3#button_dark"); -unity-background-image-tint-color: rgb(232, 232, 232); }
+.painted .leave:hover .leave-slab > .paint-plate, .painted .leave:focus .leave-slab > .paint-plate, .painted .leave.pad-focus .leave-slab > .paint-plate {
+    -unity-background-image-tint-color: rgb(255, 255, 255); }
+
+/* ---------- player cards ---------- */
+/* card_big is painted for big panels; on these small cards its edge is scaled down (slice-scale) so the
+   painted frame sits at the card edge, outside the portrait, instead of behind it */
+.painted .pc { background-color: rgba(0, 0, 0, 0); padding: 8px 8px 14px 8px; }
+.painted .pc > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/card_big.png?fileID=21300000&guid=d37d51d0282172247a2741e9d983cf6f&type=3#card_big"); -unity-slice-scale: 0.42px; }
+.painted .pc--you > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/card_selected.png?fileID=21300000&guid=c27c8cba9f6e7a0459f6e06de9a70752&type=3#card_selected"); }
+.painted .pc--you .pc-info { background-color: rgba(0, 0, 0, 0); }
+.painted .pc.joined .pc-info { background-color: rgba(138, 100, 32, 0.55); }
+.painted .open, .painted .open:hover, .painted .open.pad-focus { background-color: rgba(0, 0, 0, 0); }
+.painted .open > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/card_big.png?fileID=21300000&guid=d37d51d0282172247a2741e9d983cf6f&type=3#card_big"); -unity-slice-scale: 0.42px; -unity-background-image-tint-color: rgba(255, 255, 255, 0.5); }
+.painted .open:hover > .paint-plate, .painted .open.pad-focus > .paint-plate { -unity-background-image-tint-color: rgba(255, 255, 255, 0.82); }
+.painted .tag--you { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_cyan.png?fileID=21300000&guid=f55f7c36d8c0e064e80cf7fa60cf38f2&type=3#tag_cyan"); -unity-slice-scale: 0.4px; padding: 1px 8px 3px 10px; color: #04131D; }
+.painted .tag--host { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_amber.png?fileID=21300000&guid=c6afe04f88fa47b418f6c7fb8a1515dc&type=3#tag_amber"); -unity-slice-scale: 0.4px; padding: 1px 8px 3px 10px; }
+.painted .chip--on { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_cyan.png?fileID=21300000&guid=f55f7c36d8c0e064e80cf7fa60cf38f2&type=3#tag_cyan"); -unity-slice-scale: 0.6px; padding: 0 10px 4px 12px; }
+.painted .chip--on .chip-label { color: #04131D; }
+
+/* ---------- READY / START ---------- */
+.painted .btn-slab { height: 90px; padding: 0 40px 10px 40px; }
+.painted .btn-slab > .paint-plate { -unity-background-image-tint-color: rgb(232, 232, 232); }
+.painted .btn-slab--left { margin-left: 40px; padding-left: 40px; }
+.painted .btn-slab--gap { margin-left: 12px; }
+.painted .btn-teal .btn-slab > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_primary.png?fileID=21300000&guid=82991b0003b91534e865353098dac3f7&type=3#button_primary"); }
+.painted .btn-teal .btn-label { color: #04131D; }
+.painted .btn-ghost .btn-slab > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_dark.png?fileID=21300000&guid=f9488c51a1a762f438fd3bdcbda6f846&type=3#button_dark"); }
+.painted .btn-orange .btn-slab > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_amber.png?fileID=21300000&guid=c6afe04f88fa47b418f6c7fb8a1515dc&type=3#tag_amber"); }
+.painted .btn-off .btn-slab > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_dark.png?fileID=21300000&guid=f9488c51a1a762f438fd3bdcbda6f846&type=3#button_dark"); -unity-background-image-tint-color: rgba(232, 232, 232, 0.75); }
+.painted .btn-teal:hover .btn-slab > .paint-plate, .painted .btn-teal.pad-focus .btn-slab > .paint-plate, .painted .btn-ghost:hover .btn-slab > .paint-plate,
+.painted .btn-ghost.pad-focus .btn-slab > .paint-plate, .painted .btn-orange:hover .btn-slab > .paint-plate, .painted .btn-orange.pad-focus .btn-slab > .paint-plate {
+    -unity-background-image-tint-color: rgb(255, 255, 255); }
+.painted .btn-teal:active .btn-slab > .paint-plate, .painted .btn-orange:active .btn-slab > .paint-plate { -unity-background-image-tint-color: rgb(196, 196, 196); }
+
+/* ---------- game settings ---------- */
+.painted .settings { margin-left: 40px; padding: 18px 44px 24px 34px; }
+.painted .settings > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/card_big.png?fileID=21300000&guid=d37d51d0282172247a2741e9d983cf6f&type=3#card_big"); }
+.painted .stage .seg-btn, .painted .stage .seg-btn:hover, .painted .stage .seg-btn:active, .painted .stage .seg-btn:focus,
+.painted .stage .seg-btn.pad-focus {
+    background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_dark.png?fileID=21300000&guid=f9488c51a1a762f438fd3bdcbda6f846&type=3#button_dark"); -unity-slice-scale: 0.55px; height: 44px; padding-bottom: 5px; }
+.painted .stage .seg-btn { -unity-background-image-tint-color: rgb(232, 232, 232); }
+.painted .stage .seg-btn:hover, .painted .stage .seg-btn.pad-focus { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.painted .stage .seg-btn--on, .painted .stage .seg-btn--on:hover, .painted .stage .seg-btn--on:active, .painted .stage .seg-btn--on:focus {
+    background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_primary.png?fileID=21300000&guid=82991b0003b91534e865353098dac3f7&type=3#button_primary"); -unity-slice-scale: 0.5px; color: #04131D;
+    -unity-background-image-tint-color: rgb(255, 255, 255); }
+
+/* ---------- role briefs ---------- */
+.painted .role { background-color: rgba(0, 0, 0, 0); padding: 8px 8px 16px 8px; }
+.painted .role > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/card_big.png?fileID=21300000&guid=d37d51d0282172247a2741e9d983cf6f&type=3#card_big"); -unity-slice-scale: 0.42px; }
+.painted .rr-icon { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key_dark.png?fileID=21300000&guid=cb42c0e892cbb8c44b98f5d446113003&type=3#key_dark"); -unity-slice-scale: 0.8px; border-radius: 0; height: 40px; padding-bottom: 5px; }
+
+/* ---------- friends: a painted card, in from the right edge ---------- */
+.painted .friends { background-color: rgba(0, 0, 0, 0); margin: 26px 26px 26px 0; padding: 34px 34px 36px 32px; }
+.painted .friends > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/card_big.png?fileID=21300000&guid=d37d51d0282172247a2741e9d983cf6f&type=3#card_big"); }
+.painted .search .unity-base-field__input, .painted .search:focus .unity-base-field__input {
+    background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark"); -unity-slice-scale: 0.72px; padding: 0 14px 4px 14px; }
+.painted .stage .inv, .painted .stage .inv:hover, .painted .stage .inv:active, .painted .stage .inv:focus, .painted .stage .inv.pad-focus {
+    background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key_pressed.png?fileID=21300000&guid=feebe5d302f574548a399591874daf33&type=3#key_pressed"); height: 42px; width: 42px; padding-bottom: 5px; }
+.painted .stage .inv { -unity-background-image-tint-color: rgb(232, 232, 232); }
+.painted .stage .inv:hover, .painted .stage .inv.pad-focus { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.painted .stage .inv--done, .painted .stage .inv--done:hover, .painted .stage .inv--done:active, .painted .stage .inv--done:focus {
+    background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key_disabled.png?fileID=21300000&guid=99f026697c0b5c843898a1e957f293a5&type=3#key_disabled"); }

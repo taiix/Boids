@@ -159,6 +159,8 @@ namespace FishGame
             _marker.style.display = DisplayStyle.None;
             _spectate.style.display = DisplayStyle.None;
             _banner.style.opacity = 0f;
+
+            PaintedSkin.Apply(_root, "RoundPainted");   // the hand-painted look (off: PaintedSkin.Enabled)
         }
 
         static VisualElement Box(VisualElement parent, string cls)

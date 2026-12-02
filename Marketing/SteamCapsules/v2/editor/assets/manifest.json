@@ -1,0 +1,221 @@
+{
+ "shot": "v2_strike",
+ "formats": {
+  "main_capsule_1232x706": {
+   "w": 1232,
+   "h": 706,
+   "output": "store/main_capsule_1232x706",
+   "titled": true,
+   "layers": {
+    "shark": {
+     "x": 508,
+     "y": 177,
+     "w": 658,
+     "h": 252
+    },
+    "shark_fins": {
+     "x": 501,
+     "y": 141,
+     "w": 703,
+     "h": 316
+    },
+    "fish": {
+     "x": 34,
+     "y": 273,
+     "w": 388,
+     "h": 211
+    }
+   }
+  },
+  "header_capsule_920x430": {
+   "w": 920,
+   "h": 430,
+   "output": "store/header_capsule_920x430",
+   "titled": true,
+   "layers": {
+    "shark": {
+     "x": 393,
+     "y": 102,
+     "w": 404,
+     "h": 163
+    },
+    "shark_fins": {
+     "x": 389,
+     "y": 86,
+     "w": 429,
+     "h": 185
+    },
+    "fish": {
+     "x": 105,
+     "y": 166,
+     "w": 237,
+     "h": 129
+    }
+   }
+  },
+  "small_capsule_462x174": {
+   "w": 462,
+   "h": 174,
+   "output": "store/small_capsule_462x174",
+   "titled": true,
+   "layers": {
+    "shark": {
+     "x": 155,
+     "y": 6,
+     "w": 211,
+     "h": 83
+    },
+    "shark_fins": {
+     "x": 154,
+     "y": 0,
+     "w": 222,
+     "h": 91
+    },
+    "fish": {
+     "x": 0,
+     "y": 40,
+     "w": 124,
+     "h": 62
+    }
+   }
+  },
+  "vertical_capsule_748x896": {
+   "w": 748,
+   "h": 896,
+   "output": "store/vertical_capsule_748x896",
+   "titled": true,
+   "layers": {
+    "shark": {
+     "x": 342,
+     "y": 334,
+     "w": 406,
+     "h": 245
+    },
+    "shark_fins": {
+     "x": 336,
+     "y": 255,
+     "w": 412,
+     "h": 349
+    },
+    "fish": {
+     "x": 0,
+     "y": 430,
+     "w": 319,
+     "h": 306
+    }
+   }
+  },
+  "library_capsule_600x900": {
+   "w": 600,
+   "h": 900,
+   "output": "library/library_capsule_600x900",
+   "titled": true,
+   "layers": {
+    "shark": {
+     "x": 299,
+     "y": 337,
+     "w": 301,
+     "h": 263
+    },
+    "shark_fins": {
+     "x": 293,
+     "y": 258,
+     "w": 306,
+     "h": 366
+    },
+    "fish": {
+     "x": 0,
+     "y": 459,
+     "w": 284,
+     "h": 321
+    }
+   }
+  },
+  "keyart_3840x2160": {
+   "w": 3840,
+   "h": 2160,
+   "output": "master/master_keyart_logo_3840x2160",
+   "titled": true,
+   "layers": {
+    "shark": {
+     "x": 1569,
+     "y": 438,
+     "w": 2148,
+     "h": 964
+    },
+    "shark_fins": {
+     "x": 1569,
+     "y": 433,
+     "w": 2150,
+     "h": 971
+    },
+    "fish": {
+     "x": 138,
+     "y": 835,
+     "w": 1187,
+     "h": 644
+    }
+   }
+  },
+  "library_hero_3840x1240": {
+   "w": 3840,
+   "h": 1240,
+   "output": "library/library_hero_3840x1240",
+   "titled": false,
+   "layers": {
+    "shark": {
+     "x": 1699,
+     "y": 211,
+     "w": 1353,
+     "h": 589
+    },
+    "shark_fins": {
+     "x": 1697,
+     "y": 211,
+     "w": 1356,
+     "h": 589
+    },
+    "fish": {
+     "x": 798,
+     "y": 465,
+     "w": 748,
+     "h": 408
+    }
+   }
+  },
+  "page_background_1438x810": {
+   "w": 1438,
+   "h": 810,
+   "output": "store/page_background_1438x810",
+   "titled": false,
+   "layers": {
+    "shark": {
+     "x": 594,
+     "y": 201,
+     "w": 756,
+     "h": 293
+    },
+    "shark_fins": {
+     "x": 587,
+     "y": 162,
+     "w": 806,
+     "h": 352
+    },
+    "fish": {
+     "x": 51,
+     "y": 313,
+     "w": 445,
+     "h": 242
+    }
+   }
+  }
+ },
+ "title_A": {
+  "w": 2400,
+  "h": 805
+ },
+ "title_B": {
+  "w": 2400,
+  "h": 805
+ }
+}

@@ -1,0 +1,71 @@
+/* ============================================================
+   REEF RUN - painted HUD skin (Waterline, hand-painted in Krita)
+   Same layout as MatchHud.uxml / MatchHud.uss. This sheet only restyles it with the
+   ReefRun_UI_Kit sprites, and only under .painted (MatchHud adds the sheet and the class;
+   set MatchHud.PaintedSkin = false to go back to the flat slabs).
+   Sprites are @2x (200 px per unit) on a 100 px-per-unit panel, so they draw at their 1x size;
+   their 9-slice borders come from the sprites. -unity-slice-scale shrinks the painted corners
+   on elements shorter than the sprite's corners.
+   ============================================================ */
+
+/* ReefSlab stops drawing its flat block: the painted sprite is the panel now */
+.hud.painted .slab { --slab-color: rgba(0, 0, 0, 0); --slab-outline: rgba(0, 0, 0, 0); }
+
+/* ---------- panels ----------
+   Each panel's sprite is on its paint-plate (HudPaint adds one behind the content), so the shader filter
+   reshades the paint and leaves the text alone. */
+.hud.painted .paint-plate { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.hud.painted .clock { top: 20px; height: 82px; padding: 0 36px 10px 36px; }
+.hud.painted .clock > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_dark.png?fileID=21300000&guid=60713cf7be4231f4598005745dd890e6&type=3#panel_dark"); }
+.hud.painted .clock-bar { left: 36px; right: 36px; bottom: 14px; height: 12px; background-color: rgba(0, 0, 0, 0);
+                      background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/waterline_track.png?fileID=21300000&guid=0fa220736326aee44a04707cac68999a&type=3#waterline_track"); background-size: 420px 12px;
+                      background-position-x: left 0; }
+/* the draining line is the waterline itself: it shortens, it doesn't squash */
+.hud.painted .clock-fill { height: 12px; background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/waterline.png?fileID=21300000&guid=b0e37b5b7ecba0f40a398883ffccc679&type=3#waterline");
+                       background-size: 420px 12px; background-position-x: left 0; }
+.hud.painted .clock-fill--low { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_red.png?fileID=21300000&guid=62ad87eae019c0e41831798aba33d6f5&type=3#chip_red"); background-size: auto; -unity-slice-scale: 0.28px; }
+
+.hud.painted .event { top: 112px; min-height: 44px; padding: 6px 30px 10px 30px;
+                  justify-content: center; }
+.hud.painted .event > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_amber.png?fileID=21300000&guid=c6afe04f88fa47b418f6c7fb8a1515dc&type=3#tag_amber"); }
+
+.hud.painted .vitals { left: 32px; bottom: 36px; width: 440px;
+                   padding: 16px 28px 20px 28px; }
+.hud.painted .vitals > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_dark.png?fileID=21300000&guid=60713cf7be4231f4598005745dd890e6&type=3#panel_dark"); }
+.hud.painted .voice { right: 32px; bottom: 36px; height: 58px; padding: 0 28px 6px 24px; }
+.hud.painted .voice > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark"); }
+.hud.painted .voice--talking > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/card_selected.png?fileID=21300000&guid=c27c8cba9f6e7a0459f6e06de9a70752&type=3#card_selected"); -unity-slice-scale: 0.6px; }
+.hud.painted .voice--heard > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_shark.png?fileID=21300000&guid=c2705a79134d8274995006028ca4fc54&type=3#panel_shark"); -unity-slice-scale: 0.6px; }
+.hud.painted .voice--heard-blink > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_red.png?fileID=21300000&guid=62ad87eae019c0e41831798aba33d6f5&type=3#chip_red"); -unity-slice-scale: 1px; }
+.hud.painted .abilities { right: 32px; bottom: 108px; width: 280px;
+                      padding: 12px 24px 16px 22px; }
+.hud.painted .abilities > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_dark.png?fileID=21300000&guid=60713cf7be4231f4598005745dd890e6&type=3#panel_dark"); }
+
+.hud.painted .prompt-pill { height: 62px; padding: 0 30px 6px 30px; }
+.hud.painted .prompt-pill > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark"); }
+.hud.painted .status { padding: 7px 24px 10px 24px; }
+.hud.painted .status > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark"); -unity-slice-scale: 0.62px; }
+.hud.painted .flash-slab { min-height: 52px; padding: 6px 34px 12px 34px; justify-content: center; }
+.hud.painted .flash-slab > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_amber.png?fileID=21300000&guid=c6afe04f88fa47b418f6c7fb8a1515dc&type=3#tag_amber"); }
+
+/* ---------- key tiles: painted keycaps, dark letters ---------- */
+.hud.painted .key { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key.png?fileID=21300000&guid=56df76dc321b7c94db5b1e16151457f9&type=3#key"); background-color: rgba(0, 0, 0, 0); border-radius: 0;
+                height: 38px; min-width: 38px; padding: 0 11px 6px 11px; color: #04131D; }
+
+/* ---------- bars ---------- */
+.hud.painted .vbar { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/bar_track.png?fileID=21300000&guid=ad5f921ebf673ed42a1e9d045ae8f56a&type=3#bar_track"); }
+.hud.painted .vbar--hunger { height: 10px; -unity-slice-scale: 0.7px; }
+.hud.painted .vfill--health { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_red.png?fileID=21300000&guid=62ad87eae019c0e41831798aba33d6f5&type=3#chip_red"); -unity-slice-scale: 0.44px; }
+.hud.painted .vfill--hunger { height: 10px; background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/bar_fill_amber.png?fileID=21300000&guid=e9e75cda103ffc44bb608858a7c34fb8&type=3#bar_fill_amber");
+                          -unity-slice-scale: 0.7px; }
+.hud.painted .vseg { border-right-color: rgba(5, 23, 41, 0.75); }
+
+.hud.painted .progress { border-width: 0; background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark");
+                     -unity-slice-scale: 0.42px; height: 24px; padding: 6px 7px 7px 7px; }
+.hud.painted .progress-fill { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_primary.png?fileID=21300000&guid=82991b0003b91534e865353098dac3f7&type=3#button_primary");
+                          -unity-slice-scale: 0.28px; height: 11px; }
+
+.hud.painted .abar { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/bar_track_shark.png?fileID=21300000&guid=63a0a3c9d11d5b3458d33c1b2f773594&type=3#bar_track_shark"); }
+.hud.painted .afill { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_red.png?fileID=21300000&guid=62ad87eae019c0e41831798aba33d6f5&type=3#chip_red"); -unity-slice-scale: 0.9px;
+                  -unity-background-image-tint-color: rgba(255, 255, 255, 0.42); }
+.hud.painted .arow--ready .afill { -unity-background-image-tint-color: rgb(255, 255, 255); }

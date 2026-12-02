@@ -1,0 +1,20 @@
+/* ============================================================
+   REEF RUN - painted skin: launch / loading screen
+   LaunchOverlay.uxml/.uss restyled with the Krita-painted kit (Assets/ReefRun_UI_Kit). Only applies under .painted
+   (PaintedSkin adds it with this sheet; PaintedSkin.Enabled = false brings back the flat slabs).
+   Big blocks carry their sprite on a paint-plate child (MenuPaint) that the moving paint look
+   (HudPaint.Look) reshades; small parts carry their sprite directly.
+   ============================================================ */
+
+.painted .slab { --slab-painted: 1; }
+.painted .paint-plate { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+.painted .ov-inner { left: 56px; }
+.painted .ov-title-row { margin-left: 28px; }
+.painted .ov-dot { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/dot_done.png?fileID=21300000&guid=8a1e8fdb5d30b12438dafa959970817f&type=3#dot_done"); width: 18px; height: 18px; }
+.painted .ov-load { height: 76px; padding: 0 40px 8px 30px; margin-top: -4px; }
+.painted .ov-load > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_dark.png?fileID=21300000&guid=f9488c51a1a762f438fd3bdcbda6f846&type=3#button_dark"); }
+.painted .ov-bar { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/bar_track.png?fileID=21300000&guid=ad5f921ebf673ed42a1e9d045ae8f56a&type=3#bar_track"); height: 12px; }
+.painted .ov-bar-fill { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_primary.png?fileID=21300000&guid=82991b0003b91534e865353098dac3f7&type=3#button_primary"); -unity-slice-scale: 0.3px; height: 12px; }
+.painted .overlay .ov-line-1 { margin-left: 28px; }
+.painted .overlay .ov-line-2 { margin-left: 28px; }
