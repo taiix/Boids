@@ -82,6 +82,7 @@ namespace FishGame
             root.pickingMode = PickingMode.Ignore;
             var sheet = Resources.Load<StyleSheet>("Hud/PauseMenu");
             if (sheet != null) root.styleSheets.Add(sheet);
+            PaintedSkin.Apply(root, "PausePainted");   // the hand-painted look (off: PaintedSkin.Enabled)
 
             _pause = new VisualElement();
             _pause.AddToClassList("pause");

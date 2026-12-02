@@ -1,0 +1,45 @@
+/* ============================================================
+   REEF RUN - painted skin: station minigames + trash push
+   Minigames/*.uxml + Minigame.uss, TrashMinigame.uxml/.uss restyled with the Krita-painted kit (Assets/ReefRun_UI_Kit). Only applies under .painted
+   (PaintedSkin adds it with this sheet; PaintedSkin.Enabled = false brings back the flat slabs).
+   Big blocks carry their sprite on a paint-plate child (MenuPaint) that the moving paint look
+   (HudPaint.Look) reshades; small parts carry their sprite directly.
+   ============================================================ */
+
+.painted .slab { --slab-painted: 1; }
+.painted .paint-plate { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+/* the job's tab */
+.painted .mg-tab, .painted .tm-tab { padding: 4px 24px 11px 20px; }
+.painted .mg-tab > .paint-plate, .painted .tm-tab > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_amber.png?fileID=21300000&guid=c6afe04f88fa47b418f6c7fb8a1515dc&type=3#tag_amber"); }
+/* the controls pill */
+.painted .mg-keys, .painted .tm-keys { height: 54px; padding: 0 26px 7px 26px; }
+.painted .mg-keys > .paint-plate, .painted .tm-keys > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark"); }
+/* the shout */
+.painted .flash-slab { padding: 4px 34px 12px 34px; }
+.painted .flash-slab > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_amber.png?fileID=21300000&guid=c6afe04f88fa47b418f6c7fb8a1515dc&type=3#tag_amber"); }
+.painted .mg-flash--miss .flash-slab > .paint-plate, .painted .tm-flash--miss .flash-slab > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_red.png?fileID=21300000&guid=62ad87eae019c0e41831798aba33d6f5&type=3#chip_red"); }
+/* key tiles: painted keycaps */
+.painted .hud .key { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key.png?fileID=21300000&guid=56df76dc321b7c94db5b1e16151457f9&type=3#key"); border-radius: 0; color: #04131D;
+                     height: 38px; min-width: 38px; padding: 0 10px 6px 10px; }
+
+/* ---------- the game pieces' backings: painted in Krita on each piece's own geometry
+   (plan_minigame.py), so they sit exactly under the live parts the code still draws. When a piece has a
+   background sprite here, its code skips drawing its flat backing (Mg.PaintedBacking). Tint alpha keeps
+   them about as see-through as the old code backings. ---------- */
+.painted .mg-leak-tube { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/mg_tube.png?fileID=21300000&guid=3ad35786bae5229459e020426d62d166&type=3#mg_tube"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.92); }
+.painted .mg-net-ring { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/mg_ring.png?fileID=21300000&guid=9e2f4b8b8c7c4d14d848212221e551ab&type=3#mg_ring"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.82); }
+.painted .mg-coral-pad { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/mg_pad.png?fileID=21300000&guid=872e441481365c34e9b311e74019d4fe&type=3#mg_pad"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.86); }
+.painted .mg-hide-beat { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/mg_strip.png?fileID=21300000&guid=cb7a8d06353906241a85482c70db0c19&type=3#mg_strip"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.9); }
+.painted .tm-gauge { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/mg_arc.png?fileID=21300000&guid=426aa79786e25da488233af3dd4750a7&type=3#mg_arc"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.78); }
+.painted .tm-ring { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/mg_speed.png?fileID=21300000&guid=cad5e772bc7fd5348adef6363417cc3a&type=3#mg_speed"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.9); }
+.painted .mg-vignette { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/mg_sand.png?fileID=21300000&guid=35a55e96556fcc44e8101d67213a9180&type=3#mg_sand"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.9); }
+/* the knot board: a painted panel instead of the leaning code slab */
+.painted .mg-line-board { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_dark.png?fileID=21300000&guid=60713cf7be4231f4598005745dd890e6&type=3#panel_dark"); -unity-background-image-tint-color: rgba(255, 255, 255, 0.92); }

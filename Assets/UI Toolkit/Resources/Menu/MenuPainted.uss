@@ -1,0 +1,98 @@
+/* ============================================================
+   REEF RUN - painted skin: main menu + the shared card (settings, JOIN browser, credits)
+   The original layout (ReefRunMainMenu.uxml / ReefRunSettings.uxml) restyled with the Krita-painted
+   kit (Assets/ReefRun_UI_Kit). Only applies under .painted, which PaintedSkin adds with this sheet;
+   PaintedSkin.Enabled = false brings back the flat slabs of ReefRunMainMenu.uss.
+   Panels and big buttons carry their sprite on a paint-plate child behind the content (MenuPaint adds
+   it): the HUD's moving paint look (HudPaint.Look) reshades the plate and the text stays crisp.
+   Small controls (keys, toggles, slider handles, dropdowns) carry their sprite directly.
+   Painted buttons rest slightly darker and light up on hover / pad focus; pressed is darker again.
+   Rules that meet the originals' state rules carry one more class so they win in any order.
+   ============================================================ */
+
+.painted .mm-slab { --slab-painted: 1; }
+.painted .paint-plate { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+/* ---------- nav: painted blocks have finished edges, so they sit in from the screen edge ---------- */
+.painted .mm-ui .mm-nav { left: 56px; bottom: 56px; }
+.painted .mm-host-slab { padding: 10px 72px 18px 60px; }
+.painted .mm-host-slab > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_amber.png?fileID=21300000&guid=c6afe04f88fa47b418f6c7fb8a1515dc&type=3#tag_amber"); -unity-background-image-tint-color: rgb(232, 232, 232); }
+.painted .mm-host:hover .mm-host-slab > .paint-plate, .painted .mm-host:focus .mm-host-slab > .paint-plate, .painted .mm-host.pad-focus .mm-host-slab > .paint-plate {
+    -unity-background-image-tint-color: rgb(255, 255, 255); }
+.painted .mm-host:active .mm-host-slab > .paint-plate { -unity-background-image-tint-color: rgb(196, 196, 196); }
+.painted .mm-more { height: 74px; margin-top: 10px; padding: 0 30px 8px 22px; }
+.painted .mm-more > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_dark.png?fileID=21300000&guid=f9488c51a1a762f438fd3bdcbda6f846&type=3#button_dark"); }
+.painted .mm-ui .mm-hint { margin: 12px 0 0 28px; }
+
+/* ---------- player (bottom right) ---------- */
+.painted .mm-player { right: 48px; bottom: 88px; height: 74px; padding: 0 30px 8px 16px; }
+.painted .mm-player > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark"); }
+
+/* ============================================================
+   SHARED CARD (settings, JOIN, credits)
+   ============================================================ */
+.painted .mm-settings-card { background-color: rgba(0, 0, 0, 0); padding: 34px 50px 42px 50px; }
+.painted .mm-settings-card > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/card_big.png?fileID=21300000&guid=d37d51d0282172247a2741e9d983cf6f&type=3#card_big"); }
+
+/* close / refresh: a painted cyan key */
+.painted .mm-settings-overlay .mm-close-btn, .painted .mm-settings-overlay .mm-close-btn:hover,
+.painted .mm-settings-overlay .mm-close-btn:active, .painted .mm-settings-overlay .mm-close-btn:focus,
+.painted .mm-settings-overlay .mm-close-btn.pad-focus {
+    background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key_pressed.png?fileID=21300000&guid=feebe5d302f574548a399591874daf33&type=3#key_pressed"); border-radius: 0; }
+.painted .mm-settings-overlay .mm-close-btn { min-width: 40px; height: 40px; padding: 0 11px 6px 11px; color: #04131D;
+                                               -unity-background-image-tint-color: rgb(232, 232, 232); }
+.painted .mm-settings-overlay .mm-close-btn:hover, .painted .mm-settings-overlay .mm-close-btn.pad-focus {
+    -unity-background-image-tint-color: rgb(255, 255, 255); }
+
+/* sliders: painted track, a small cyan keycap for the handle */
+.painted .mm-slider.unity-base-slider--horizontal .unity-base-slider__tracker {
+    background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/bar_track.png?fileID=21300000&guid=ad5f921ebf673ed42a1e9d045ae8f56a&type=3#bar_track"); height: 12px; margin-top: -6px; }
+.painted .mm-slider.unity-base-slider--horizontal .unity-base-slider__dragger,
+.painted .mm-slider.unity-base-slider--horizontal .unity-base-slider__dragger:hover {
+    background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key_pressed.png?fileID=21300000&guid=feebe5d302f574548a399591874daf33&type=3#key_pressed"); -unity-slice-scale: 0.42px;
+    width: 18px; height: 28px; margin-top: -14px; }
+.painted .mm-slider.pad-focus .unity-base-slider__dragger { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key.png?fileID=21300000&guid=56df76dc321b7c94db5b1e16151457f9&type=3#key"); }
+
+/* dropdowns */
+.painted .mm-dropdown .unity-dropdown-field__input, .painted .mm-dropdown .unity-base-popup-field__input,
+.painted .mm-dropdown .unity-dropdown-field__input:hover, .painted .mm-dropdown .unity-base-popup-field__input:hover,
+.painted .mm-dropdown.pad-focus .unity-base-popup-field__input {
+    background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark"); -unity-slice-scale: 0.72px; height: 44px; padding: 0 16px 4px 16px; }
+.painted .mm-dropdown .unity-base-popup-field__input { -unity-background-image-tint-color: rgb(232, 232, 232); }
+.painted .mm-dropdown .unity-base-popup-field__input:hover, .painted .mm-dropdown.pad-focus .unity-base-popup-field__input {
+    -unity-background-image-tint-color: rgb(255, 255, 255); }
+
+/* toggles: a painted track that turns cyan, a little keycap that slides from end to end */
+.painted .mm-toggle .unity-toggle__input { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/bar_track.png?fileID=21300000&guid=ad5f921ebf673ed42a1e9d045ae8f56a&type=3#bar_track"); height: 26px; }
+.painted .mm-toggle .unity-toggle__input:checked { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_primary.png?fileID=21300000&guid=82991b0003b91534e865353098dac3f7&type=3#button_primary"); -unity-slice-scale: 0.32px; }
+.painted .mm-toggle .unity-toggle__checkmark { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key_disabled.png?fileID=21300000&guid=99f026697c0b5c843898a1e957f293a5&type=3#key_disabled"); -unity-slice-scale: 0.5px;
+                                               width: 20px; height: 20px; translate: -11px 0; -unity-background-image-tint-color: rgb(255, 255, 255); }
+.painted .mm-toggle .unity-toggle__input:checked .unity-toggle__checkmark { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key.png?fileID=21300000&guid=56df76dc321b7c94db5b1e16151457f9&type=3#key");
+                                               translate: 11px 0; -unity-background-image-tint-color: rgb(255, 255, 255); }
+
+/* APPLY: the amber block */
+.painted .mm-apply-slab { height: 64px; padding: 0 46px 8px 46px; }
+.painted .mm-apply-slab > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_amber.png?fileID=21300000&guid=c6afe04f88fa47b418f6c7fb8a1515dc&type=3#tag_amber"); -unity-background-image-tint-color: rgb(232, 232, 232); }
+.painted .mm-apply:hover .mm-apply-slab > .paint-plate, .painted .mm-apply:focus .mm-apply-slab > .paint-plate, .painted .mm-apply.pad-focus .mm-apply-slab > .paint-plate {
+    -unity-background-image-tint-color: rgb(255, 255, 255); }
+.painted .mm-apply:active .mm-apply-slab > .paint-plate { -unity-background-image-tint-color: rgb(196, 196, 196); }
+
+/* microphone */
+.painted .mm-meter { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/bar_track.png?fileID=21300000&guid=ad5f921ebf673ed42a1e9d045ae8f56a&type=3#bar_track"); height: 14px; }
+.painted .mm-meter-fill { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_primary.png?fileID=21300000&guid=82991b0003b91534e865353098dac3f7&type=3#button_primary"); -unity-slice-scale: 0.2px;
+                          -unity-background-image-tint-color: rgb(150, 168, 174); }
+.painted .mm-meter-fill--loud { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.painted .mm-mic-status { background-color: rgba(0, 0, 0, 0); padding: 12px 16px 16px 16px; }
+.painted .mm-mic-status > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark"); -unity-slice-scale: 0.7px; }
+
+/* ---------- JOIN (lobby browser) on the shared card ---------- */
+.painted .mm-lb-row, .painted .mm-lb-row:hover, .painted .mm-lb-row.pad-focus {
+    background-color: rgba(0, 0, 0, 0); height: 72px; padding: 0 14px 8px 12px; }
+.painted .mm-lb-row > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_dark.png?fileID=21300000&guid=f9488c51a1a762f438fd3bdcbda6f846&type=3#button_dark"); -unity-slice-scale: 0.85px; -unity-background-image-tint-color: rgb(232, 232, 232); }
+.painted .mm-lb-row:hover > .paint-plate, .painted .mm-lb-row.pad-focus > .paint-plate { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.painted .mm-settings-overlay .mm-chip-join, .painted .mm-settings-overlay .mm-chip-join:hover,
+.painted .mm-settings-overlay .mm-chip-join:active, .painted .mm-settings-overlay .mm-chip-join:focus,
+.painted .mm-settings-overlay .mm-chip-join.pad-focus {
+    background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_amber.png?fileID=21300000&guid=c6afe04f88fa47b418f6c7fb8a1515dc&type=3#tag_amber"); -unity-slice-scale: 0.8px; height: 44px; padding: 0 18px 6px 18px; }
+.painted .mm-settings-overlay .mm-lb-tag { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_cyan.png?fileID=21300000&guid=f55f7c36d8c0e064e80cf7fa60cf38f2&type=3#tag_cyan"); -unity-slice-scale: 0.4px;
+                                           padding: 1px 9px 3px 11px; color: #04131D; }

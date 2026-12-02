@@ -15,6 +15,8 @@ namespace ReefRun
     ///   --slab-notch   radius, in px, of the bite out of the top-right corner (0 = none)
     ///   --slab-outline        colour of a thin frame drawn along its edge (unset / clear = none): the "selected" look
     ///   --slab-outline-width  that frame's thickness in px (default 3)
+    ///   --slab-painted 1 = draw nothing: a painted sprite (the painted skins, PaintedSkin) is the panel instead.
+    ///                  Its own property, so no hover/state rule that recolours the slab can bring the block back.
     /// Set them on the element's own classes, and give it enough side padding to clear the lean.
     /// </summary>
     [UxmlElement]
@@ -27,6 +29,7 @@ namespace ReefRun
         static readonly CustomStyleProperty<float> NotchProperty = new("--slab-notch");
         static readonly CustomStyleProperty<Color> OutlineProperty = new("--slab-outline");
         static readonly CustomStyleProperty<float> OutlineWidthProperty = new("--slab-outline-width");
+        static readonly CustomStyleProperty<float> PaintedProperty = new("--slab-painted");
 
         static readonly Color DefaultColor = new(0.02f, 0.09f, 0.16f);   // panel navy #051729
         const float DefaultLean = 0.21f;
@@ -36,6 +39,7 @@ namespace ReefRun
         bool _left = true, _right = true;
         Color _outline = Color.clear;
         float _outlineWidth = 3f;
+        bool _painted;
 
         public ReefSlab()
         {
@@ -55,7 +59,9 @@ namespace ReefRun
 
             Color outline = s.TryGetValue(OutlineProperty, out var o) ? o : Color.clear;
             float outlineWidth = s.TryGetValue(OutlineWidthProperty, out var ow) ? ow : 3f;
+            bool painted = s.TryGetValue(PaintedProperty, out var pt) && pt > 0.5f;
 
+            if (painted != _painted) { _painted = painted; MarkDirtyRepaint(); }
             if (color == _color && Mathf.Approximately(lean, _lean) && left == _left && right == _right
                 && Mathf.Approximately(notch, _notch) && outline == _outline && Mathf.Approximately(outlineWidth, _outlineWidth)) return;
             _outline = outline; _outlineWidth = outlineWidth;
@@ -66,7 +72,7 @@ namespace ReefRun
         void Draw(MeshGenerationContext ctx)
         {
             float w = layout.width, h = layout.height;
-            if (w < 1f || h < 1f || _color.a <= 0f) return;
+            if (_painted || w < 1f || h < 1f || _color.a <= 0f) return;
 
             float lean = Mathf.Clamp(_lean * h, 0f, w * 0.5f);
             float l = _left ? lean : 0f, r = _right ? lean : 0f;

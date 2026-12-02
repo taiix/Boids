@@ -1,0 +1,10 @@
+Extend(); Feed();
+var c = new UnityEngine.Vector3(115f, -57f, -442f);
+var fwd = UnityEngine.Quaternion.Euler(0f, 205f + __YAW__, 0f) * UnityEngine.Vector3.forward;
+var camP = c + fwd * __D__; camP.y = Ground(camP) + 3.2f;
+var look = c; look.y = camP.y + 2.5f;
+FreeCam(camP, look, 60f);
+var dir = (look - camP).normalized;
+var fish = camP + dir * (__D__ * 0.5f); fish.y = camP.y + 1.0f;
+Freeze(false); Put(fish, fish + new UnityEngine.Vector3(dir.x, 0f, dir.z)); Freeze(true);
+return "ok";

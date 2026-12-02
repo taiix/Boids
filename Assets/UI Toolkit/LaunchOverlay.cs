@@ -70,6 +70,7 @@ namespace ReefRun
             yield return null;
             var root = _doc != null ? _doc.rootVisualElement : null;
             if (root == null) yield break;
+            PaintedSkin.Apply(root, "LaunchPainted");   // the hand-painted look (off: PaintedSkin.Enabled)
             _overlay = root.Q<VisualElement>("overlay") ?? root;
             _overlay.style.display = DisplayStyle.None;
             _line2Text = _overlay.Q<Label>("ov-line-2")?.text;

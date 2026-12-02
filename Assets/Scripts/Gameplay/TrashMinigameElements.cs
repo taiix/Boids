@@ -60,12 +60,16 @@ namespace FishGame
             Vector2 At(float t, float radius) { float a = Deg(t) * Mathf.Deg2Rad; return c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius; }
 
             // backing: a dark band following the arc (no panel behind the gauge), with room for the boxes
+            // (a Krita-painted band when the painted skin gives the gauge a background sprite)
             p.lineCap = LineCap.Butt;
-            p.strokeColor = new Color(0.02f, 0.09f, 0.16f, 0.6f);
-            p.lineWidth = r * 0.26f;
-            p.BeginPath();
-            p.Arc(c, r + r * 0.03f, Deg(-1.06f), Deg(1.06f));
-            p.Stroke();
+            if (!Mg.PaintedBacking(this))
+            {
+                p.strokeColor = new Color(0.02f, 0.09f, 0.16f, 0.6f);
+                p.lineWidth = r * 0.26f;
+                p.BeginPath();
+                p.Arc(c, r + r * 0.03f, Deg(-1.06f), Deg(1.06f));
+                p.Stroke();
+            }
 
             // the arc
             p.lineCap = LineCap.Round;
@@ -177,9 +181,12 @@ namespace FishGame
             float r = Mathf.Min(w, h) * 0.5f - thickness - 1f;
             var p = ctx.painter2D;
 
-            // its own backing disc
-            p.fillColor = new Color(0.02f, 0.09f, 0.16f, 0.78f);
-            p.BeginPath(); p.Arc(c, r + thickness, 0f, 360f); p.Fill();
+            // its own backing disc (painted when skinned)
+            if (!Mg.PaintedBacking(this))
+            {
+                p.fillColor = new Color(0.02f, 0.09f, 0.16f, 0.78f);
+                p.BeginPath(); p.Arc(c, r + thickness, 0f, 360f); p.Fill();
+            }
 
             p.lineWidth = Mathf.Max(2f, thickness * 0.4f);
             p.strokeColor = trackColor;
