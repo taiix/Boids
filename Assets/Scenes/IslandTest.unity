@@ -6127,17 +6127,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef7cb738d433b6d4b87d3c2ae49d725a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FishGame.SeabedRipples
-  crestSpacing: 0.6
+  crestSpacing: 1.953
   strength: 2.4
-  crestSharpness: 1.8
-  direction: 25
+  crestSharpness: 1
+  direction: 36.5
   troughShade: 0.3
   swellStrength: 1
-  patchiness: 0.3
-  variety: 0.7
+  patchiness: 0.858
+  variety: 0.472
   flatPatches: 0.4
   crestBreakup: 0.6
-  crossRipples: 0.4
+  crossRipples: 0.619
   reefInfluence: 0.65
   reefReach: 3
   hollowInfluence: 0.7

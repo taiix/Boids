@@ -39,6 +39,10 @@ namespace FishGame
             s_instance = new GameObject("MatchHud").AddComponent<MatchHud>();
         }
 
+        /// <summary>Dress the HUD in the hand-painted Waterline kit (Resources/Hud/MatchHudPainted.uss, sprites in
+        /// Assets/ReefRun_UI_Kit). Off = the flat slabs of MatchHud.uss. Read when the HUD is built.</summary>
+        public static bool PaintedSkin = true;
+
         // ---- per-frame requests (call every frame they apply; they vanish on their own) ----
         static string s_prompt;
         static int s_promptFrame = -10;
@@ -124,7 +128,7 @@ namespace FishGame
         string _shownPrompt;
         int _shownPromptGlyphs = -1;
         int _shownSeconds = int.MinValue, _shownHealth = int.MinValue, _shownHunger = int.MinValue;
-        bool _built;
+        bool _built, _paintLook;
 
         // {action} is a GameInput action's button (a key tile on keyboard, the controller's own glyph on a pad);
         // "press X" / "[X]" is a literal key.
@@ -155,6 +159,16 @@ namespace FishGame
             // A HUD never takes the mouse - nothing in it, whatever gets added in the UI Builder.
             _root.pickingMode = PickingMode.Ignore;
             _root.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
+
+            // The painted skin: same layout, the kit's sprites instead of the flat slabs.
+            var painted = PaintedSkin ? Resources.Load<StyleSheet>("Hud/MatchHudPainted") : null;
+            if (painted != null)
+            {
+                _root.styleSheets.Add(painted);
+                _root.Q("hud").AddToClassList("painted");
+                HudPaint.Attach(_root.Q("hud"));   // paint plates + the shader look (HudPaint.Look)
+                _paintLook = true;
+            }
 
             // full-screen flashes
             _vignette = Find<VisualElement>("hurt-vignette");
@@ -237,6 +251,7 @@ namespace FishGame
             UpdateAbilities();
             UpdatePrompt();
             UpdateFlash();
+            if (_paintLook) HudPaint.Tick();
         }
 
         // ---------------------------------------------------------------- pieces

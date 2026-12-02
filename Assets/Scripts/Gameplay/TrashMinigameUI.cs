@@ -149,6 +149,7 @@ namespace FishGame
         {
             var root = _doc != null ? _doc.rootVisualElement : null;
             if (root == null) return;
+            ReefRun.PaintedSkin.Apply(root, "MinigamePainted");   // the hand-painted look (off: PaintedSkin.Enabled)
             _panel = root.Q("trash-minigame");
             _gauge = root.Q<TrashGauge>("gauge");
             _ring = root.Q<SpeedRing>("speed-ring");

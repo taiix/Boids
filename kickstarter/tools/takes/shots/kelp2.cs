@@ -1,0 +1,10 @@
+Calm(); Extend(); Feed(); HideUi(true);
+var c = new UnityEngine.Vector3(__CX__, 0f, __CZ__); c.y = Ground(c);
+var dir = UnityEngine.Quaternion.Euler(0f, __YAW__, 0f) * UnityEngine.Vector3.forward;
+var camP = c + dir * __IN__; camP.y = Ground(camP) + 2f;
+FreeCam(camP, camP + dir * 10f + UnityEngine.Vector3.up * 4.5f, 62f);
+var cam = GameCam();
+var shark = cam.ViewportPointToRay(new UnityEngine.Vector3(0.45f, 0.58f, 0f)).GetPoint(__SD__);
+var r = cam.transform.right * -1f; r.y = 0f;
+Freeze(false); Put(shark, shark + r.normalized); Freeze(true);
+return "ok";

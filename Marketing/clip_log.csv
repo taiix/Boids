@@ -1,0 +1,3 @@
+date,session,round,filename,timecode,view,players,moment,voice_present,notes,used_in
+EXAMPLE 2026-12-06,S01,R3,S01_A_2026-12-06 20-14-03.mp4,00:41:10 (HUD 03:12),A shark,4,EXAMPLE ROW - fish talked near shark; ripple then bite,yes (B on track 1),EXAMPLE - delete this row; B behind rock; sync with B at HUD 03:12,
+EXAMPLE 2026-12-06,S01,R3,S01_B_Replay 2026-12-06 20-31-55.mp4,00:00:22,B fish,4,EXAMPLE ROW - same moment from the fish; voice panel warning,yes (own voice on track 2),EXAMPLE - delete this row; pair with the A row above,

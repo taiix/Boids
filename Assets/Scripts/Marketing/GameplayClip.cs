@@ -289,22 +289,27 @@ namespace FishGame
         {
             error = null;
             foreach (var f in Directory.GetFiles(_dir)) File.Delete(f);
-            for (int i = 0; i < 10; i++) _pool.Add(new byte[_w * _h * 4]);
-            string encoder = SystemInfo.graphicsDeviceVendor.ToLowerInvariant().Contains("nvidia")
+            // 48 frames (~400 MB at 1080p) ride out the moments the game hogs the CPU; with 10, a build running at
+            // 60-90 fps dropped up to 2 of every 3 frames.
+            for (int i = 0; i < 48; i++) _pool.Add(new byte[_w * _h * 4]);
+            bool nvidia = SystemInfo.graphicsDeviceVendor.ToLowerInvariant().Contains("nvidia");
+            // AMF takes RGBA as is and converts on the GPU; a CPU format=nv12 pass was the bottleneck in builds.
+            string encoder = nvidia
                 ? "-c:v hevc_nvenc -preset p7 -rc constqp -qp 14"
-                : "-c:v hevc_amf -quality quality -rc cqp -qp_i 14 -qp_p 14";
+                : "-c:v hevc_amf -quality speed -rc cqp -qp_i 14 -qp_p 14";
             // The readback is already top-down where UVs start at the top (D3D, Vulkan, Metal); flip only on GL.
-            string vf = _flip ? "format=nv12" : "vflip,format=nv12";
+            string vf = nvidia ? (_flip ? "-vf format=nv12" : "-vf vflip,format=nv12") : (_flip ? "" : "-vf vflip");
             var psi = new System.Diagnostics.ProcessStartInfo(FfmpegPath(),
-                $"-hide_banner -loglevel error -y -f rawvideo -pix_fmt rgba -s {_w}x{_h} -r 60 -i - -vf {vf} {encoder} \"{Path.Combine(_dir, "capture.mkv")}\"")
+                $"-hide_banner -loglevel error -y -f rawvideo -pix_fmt rgba -s {_w}x{_h} -r 60 -i - {vf} {encoder} \"{Path.Combine(_dir, "capture.mkv")}\"")
             {
                 UseShellExecute = false, RedirectStandardInput = true, RedirectStandardError = true, CreateNoWindow = true,
             };
             try { _proc = System.Diagnostics.Process.Start(psi); }
             catch (System.Exception e) { error = "could not start ffmpeg: " + e.Message; return false; }
+            try { _proc.PriorityClass = System.Diagnostics.ProcessPriorityClass.AboveNormal; } catch { }
             _proc.ErrorDataReceived += (_, e) => { if (!string.IsNullOrEmpty(e.Data)) Debug.LogWarning("[ffmpeg] " + e.Data); };
             _proc.BeginErrorReadLine();
-            _thread = new Thread(Pump) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "GameplayClip writer" };
+            _thread = new Thread(Pump) { IsBackground = true, Priority = System.Threading.ThreadPriority.AboveNormal, Name = "GameplayClip writer" };
             _thread.Start();
             return true;
         }

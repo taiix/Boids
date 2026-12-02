@@ -31,8 +31,22 @@ Anything under **Needs confirmation** stays out of posts until you settle it.
    (Stan and Narnie)**. Public copy must match reality.
 4. **"Arrow sequence with another fish."** Sequence tasks exist as network objects, but nothing I read describes
    them as an arrow puzzle. Check how they look in a real match before naming them.
-5. **The shark-can't-eat bug.** On 2026-10-15, a shark that wasn't the host couldn't catch player fish (remote
-   netId 0). Is it fixed? Until you know, **record with the host as the shark.**
+5. **The remote-player bug is still there (tested 2026-12-01, two players in one Editor setup).**
+   - The host shark **can** hear, lock onto and catch the client's fish. The fish's HUD shows SHARK HEARD YOU, then
+     BREAK FREE!.
+   - On the client, the host's shark has `netId 0` and is drawn at **its true position minus its spawn point**:
+     exactly (0, +46, +228) off. So it isn't frozen, it's offset. The client also kept a stale copy of the host's
+     first body.
+   - **Cause (2026-12-01):** on the client, that body's initial spawn snapshot is never applied. Its `netId` stays 0,
+     and its NetworkTransform delta baseline stays at zero, which produces "true minus spawn".
+   - **Traced and fixed (2026-12-01).** During the Dev spawn hold, a client is "ready" with no body. Mirror only sends
+     a client its spawn batch once it has a player, so the host's body was sent outside any batch and parked as
+     pending. The batch that came with the client's own body then cleared it.
+     - Fix: `CustomNetworkManager.OnServerReady` sends held remote clients an empty SpawnStarted/SpawnFinished pair.
+     - Verified: the client sees the host body with the right netId and position, and **a client shark catches the
+       host's fish**.
+   - The real Steam flow spawns each body in the same call that readies it, so it never had this window. One 2-PC
+     Steam test is still worth doing.
 6. **Station minigames with 2 real players** are untested, as is a buried fish seen by the shark.
 7. **School fish look pale/white** in today's footage, where earlier captures showed blue fish. Today's schools are
    butterflyfish, so this may be correct. But `FishSwim.mat` and the species materials have uncommitted changes. Check

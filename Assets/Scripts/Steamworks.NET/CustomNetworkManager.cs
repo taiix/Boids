@@ -161,7 +161,21 @@ public class CustomNetworkManager : NetworkManager
         if (!_gameStarted || conn.identity != null) return;        // skip lobby & double-spawn
 
 #if UNITY_EDITOR
-        if (DevHoldingSpawns()) return;   // spawned in Update once every expected player is ready
+        if (DevHoldingSpawns())           // spawned in Update once every expected player is ready
+        {
+            // Mirror only sends a ready client its spawn batch once it has a player, so a held client is
+            // "ready" but still waiting for its first ObjectSpawnStarted. Anything spawned meanwhile (the
+            // host's body at release) gets parked as pending, and the batch that comes with this client's own
+            // body clears it: that body then has netId 0 and no transform baseline on this client (it shows
+            // offset by its spawn point). An empty batch now finishes the client's initial spawn state, so
+            // later spawns apply at once. Remote clients only: the host's own client has no such state.
+            if (conn is not LocalConnectionToClient)
+            {
+                conn.Send(new ObjectSpawnStartedMessage());
+                conn.Send(new ObjectSpawnFinishedMessage());
+            }
+            return;
+        }
 #endif
         SpawnPlayer(conn);
     }

@@ -49,6 +49,7 @@ namespace ReefRun
         public ReefRunSettingsPanel(VisualElement root)
         {
             _overlay = root.Q<VisualElement>("settings-overlay");
+            PaintedSkin.Apply(root, "MenuPainted");   // painted card here and in the pause menu (off: PaintedSkin.Enabled)
             _masterSlider = root.Q<Slider>("master-slider");
             _musicSlider = root.Q<Slider>("music-slider");
             _sfxSlider = root.Q<Slider>("sfx-slider");

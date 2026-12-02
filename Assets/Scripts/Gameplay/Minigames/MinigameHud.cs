@@ -111,6 +111,8 @@ namespace FishGame
             var root = _doc.rootVisualElement;
             root.Clear();
             tree.CloneTree(root);
+            ReefRun.PaintedSkin.Apply(root, "MinigamePainted");   // the hand-painted look (off: PaintedSkin.Enabled)
+            ReefRun.MenuPaint.Refresh(root);                       // plate this game's tab, keys and shout now
             root.pickingMode = PickingMode.Ignore;
             // Nothing takes the mouse except what the layout marks "mg-pick" (a drag board).
             root.Query<VisualElement>().ForEach(e =>

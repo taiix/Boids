@@ -1,0 +1,1618 @@
+{
+ "kit": "Reef Run UI - Waterline, painted",
+ "scale_note": "@2x = 4K / high-DPI, @1x = 1080p",
+ "palette": {
+  "abyss": "#061C29",
+  "foam": "#EEF7F6",
+  "run_cyan": "#2EC5C7",
+  "job_amber": "#FFB547",
+  "shark_red": "#F0525A",
+  "muted_text": "#A9C4C6"
+ },
+ "fonts": {
+  "display": "Barlow Condensed ExtraBold Italic (800i), uppercase",
+  "labels": "Barlow Condensed Bold (700), uppercase, tracking 0.16em",
+  "body": "Barlow SemiBold (600)",
+  "licence": "SIL Open Font License (Google Fonts)"
+ },
+ "sprites": [
+  {
+   "name": "ability_dark",
+   "size@2x": [
+    251,
+    256
+   ],
+   "size@1x": [
+    125,
+    128
+   ],
+   "border@2x_LBRT": [
+    57,
+    67,
+    62,
+    57
+   ],
+   "border@1x_LBRT": [
+    28,
+    33,
+    31,
+    28
+   ],
+   "content_rect@2x_xywh": [
+    5,
+    5,
+    236,
+    236
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "ability_ready",
+   "size@2x": [
+    267,
+    268
+   ],
+   "size@1x": [
+    133,
+    134
+   ],
+   "border@2x_LBRT": [
+    67,
+    68,
+    68,
+    68
+   ],
+   "border@1x_LBRT": [
+    33,
+    34,
+    34,
+    34
+   ],
+   "content_rect@2x_xywh": [
+    15,
+    16,
+    236,
+    236
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "badge_cyan",
+   "size@2x": [
+    162,
+    169
+   ],
+   "size@1x": [
+    81,
+    84
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    5,
+    5,
+    152,
+    152
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "badge_shark",
+   "size@2x": [
+    161,
+    169
+   ],
+   "size@1x": [
+    80,
+    84
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    5,
+    4,
+    152,
+    152
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "badge_small",
+   "size@2x": [
+    96,
+    96
+   ],
+   "size@1x": [
+    48,
+    48
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    4,
+    4,
+    88,
+    88
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "badge_small_out",
+   "size@2x": [
+    97,
+    96
+   ],
+   "size@1x": [
+    48,
+    48
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    5,
+    4,
+    88,
+    88
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "bar_fill_amber",
+   "size@2x": [
+    486,
+    32
+   ],
+   "size@1x": [
+    243,
+    16
+   ],
+   "border@2x_LBRT": [
+    15,
+    15,
+    15,
+    15
+   ],
+   "border@1x_LBRT": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "content_rect@2x_xywh": [
+    3,
+    4,
+    480,
+    24
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "bar_track",
+   "size@2x": [
+    486,
+    32
+   ],
+   "size@1x": [
+    243,
+    16
+   ],
+   "border@2x_LBRT": [
+    15,
+    15,
+    15,
+    15
+   ],
+   "border@1x_LBRT": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "content_rect@2x_xywh": [
+    3,
+    4,
+    480,
+    24
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "bar_track_shark",
+   "size@2x": [
+    486,
+    32
+   ],
+   "size@1x": [
+    243,
+    16
+   ],
+   "border@2x_LBRT": [
+    15,
+    15,
+    15,
+    15
+   ],
+   "border@1x_LBRT": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "content_rect@2x_xywh": [
+    3,
+    4,
+    480,
+    24
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "button_dark",
+   "size@2x": [
+    609,
+    152
+   ],
+   "size@1x": [
+    304,
+    76
+   ],
+   "border@2x_LBRT": [
+    49,
+    63,
+    48,
+    53
+   ],
+   "border@1x_LBRT": [
+    24,
+    31,
+    24,
+    26
+   ],
+   "content_rect@2x_xywh": [
+    5,
+    9,
+    600,
+    124
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "button_primary",
+   "size@2x": [
+    848,
+    197
+   ],
+   "size@1x": [
+    424,
+    98
+   ],
+   "border@2x_LBRT": [
+    56,
+    70,
+    56,
+    63
+   ],
+   "border@1x_LBRT": [
+    28,
+    35,
+    28,
+    31
+   ],
+   "content_rect@2x_xywh": [
+    4,
+    11,
+    840,
+    168
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "card_big",
+   "size@2x": [
+    2160,
+    1480
+   ],
+   "size@1x": [
+    1080,
+    740
+   ],
+   "border@2x_LBRT": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "border@1x_LBRT": [
+    50,
+    50,
+    50,
+    50
+   ],
+   "content_rect@2x_xywh": [
+    40,
+    40,
+    2080,
+    1400
+   ],
+   "nine_slice": true,
+   "note": "big panels (settings, lobby, results): painted at the settings card's real size, no dark streaks to stretch"
+  },
+  {
+   "name": "card_dark",
+   "size@2x": [
+    572,
+    822
+   ],
+   "size@1x": [
+    286,
+    411
+   ],
+   "border@2x_LBRT": [
+    74,
+    85,
+    74,
+    73
+   ],
+   "border@1x_LBRT": [
+    37,
+    42,
+    37,
+    36
+   ],
+   "content_rect@2x_xywh": [
+    6,
+    5,
+    560,
+    800
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "card_selected",
+   "size@2x": [
+    569,
+    827
+   ],
+   "size@1x": [
+    284,
+    413
+   ],
+   "border@2x_LBRT": [
+    73,
+    83,
+    72,
+    80
+   ],
+   "border@1x_LBRT": [
+    36,
+    41,
+    36,
+    40
+   ],
+   "content_rect@2x_xywh": [
+    5,
+    12,
+    560,
+    800
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "card_shark",
+   "size@2x": [
+    570,
+    830
+   ],
+   "size@1x": [
+    285,
+    415
+   ],
+   "border@2x_LBRT": [
+    73,
+    89,
+    73,
+    77
+   ],
+   "border@1x_LBRT": [
+    36,
+    44,
+    36,
+    38
+   ],
+   "content_rect@2x_xywh": [
+    5,
+    9,
+    560,
+    800
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "card_slot",
+   "size@2x": [
+    566,
+    805
+   ],
+   "size@1x": [
+    283,
+    402
+   ],
+   "border@2x_LBRT": [
+    71,
+    71,
+    71,
+    70
+   ],
+   "border@1x_LBRT": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "content_rect@2x_xywh": [
+    3,
+    2,
+    560,
+    800
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "chip_dark",
+   "size@2x": [
+    370,
+    134
+   ],
+   "size@1x": [
+    185,
+    67
+   ],
+   "border@2x_LBRT": [
+    42,
+    53,
+    40,
+    41
+   ],
+   "border@1x_LBRT": [
+    21,
+    26,
+    20,
+    20
+   ],
+   "content_rect@2x_xywh": [
+    6,
+    5,
+    360,
+    112
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "chip_red",
+   "size@2x": [
+    532,
+    116
+   ],
+   "size@1x": [
+    266,
+    58
+   ],
+   "border@2x_LBRT": [
+    37,
+    47,
+    39,
+    37
+   ],
+   "border@1x_LBRT": [
+    18,
+    23,
+    19,
+    18
+   ],
+   "content_rect@2x_xywh": [
+    5,
+    5,
+    520,
+    96
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "dot_done",
+   "size@2x": [
+    70,
+    76
+   ],
+   "size@1x": [
+    35,
+    38
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    3,
+    3,
+    64,
+    64
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "edge_arrow_danger",
+   "size@2x": [
+    51,
+    95
+   ],
+   "size@1x": [
+    25,
+    47
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -8,
+    -8,
+    68,
+    112
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_arrow_right",
+   "size@2x": [
+    67,
+    56
+   ],
+   "size@1x": [
+    33,
+    28
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -16,
+    -20,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_bite",
+   "size@2x": [
+    79,
+    65
+   ],
+   "size@1x": [
+    39,
+    32
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -8,
+    -15,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_check",
+   "size@2x": [
+    63,
+    52
+   ],
+   "size@1x": [
+    31,
+    26
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -16,
+    -24,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_chevron_left",
+   "size@2x": [
+    40,
+    64
+   ],
+   "size@1x": [
+    20,
+    32
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -24,
+    -15,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_chevron_right",
+   "size@2x": [
+    40,
+    64
+   ],
+   "size@1x": [
+    20,
+    32
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -32,
+    -16,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_copy",
+   "size@2x": [
+    78,
+    79
+   ],
+   "size@1x": [
+    39,
+    39
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -9,
+    -7,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_cross",
+   "size@2x": [
+    56,
+    56
+   ],
+   "size@1x": [
+    28,
+    28
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -20,
+    -20,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_fish_butterfly",
+   "size@2x": [
+    94,
+    61
+   ],
+   "size@1x": [
+    47,
+    30
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -1,
+    -17,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_fish_clown",
+   "size@2x": [
+    93,
+    62
+   ],
+   "size@1x": [
+    46,
+    31
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -3,
+    -16,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_fish_plain",
+   "size@2x": [
+    92,
+    58
+   ],
+   "size@1x": [
+    46,
+    29
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -3,
+    -19,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_heard",
+   "size@2x": [
+    79,
+    74
+   ],
+   "size@1x": [
+    39,
+    37
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -8,
+    -11,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_lunge",
+   "size@2x": [
+    79,
+    61
+   ],
+   "size@1x": [
+    39,
+    30
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -8,
+    -18,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_mic",
+   "size@2x": [
+    64,
+    80
+   ],
+   "size@1x": [
+    32,
+    40
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -15,
+    -7,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_mic_muted",
+   "size@2x": [
+    65,
+    79
+   ],
+   "size@1x": [
+    32,
+    39
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -15,
+    -7,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_plus",
+   "size@2x": [
+    60,
+    63
+   ],
+   "size@1x": [
+    30,
+    31
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -19,
+    -16,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_shark_fin",
+   "size@2x": [
+    90,
+    79
+   ],
+   "size@1x": [
+    45,
+    39
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -2,
+    -7,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_shark_fin_red",
+   "size@2x": [
+    90,
+    79
+   ],
+   "size@1x": [
+    45,
+    39
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -2,
+    -7,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_sonar",
+   "size@2x": [
+    95,
+    64
+   ],
+   "size@1x": [
+    47,
+    32
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    -16,
+    96,
+    96
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "job_highlight",
+   "size@2x": [
+    690,
+    94
+   ],
+   "size@1x": [
+    345,
+    47
+   ],
+   "border@2x_LBRT": [
+    38,
+    35,
+    28,
+    35
+   ],
+   "border@1x_LBRT": [
+    19,
+    17,
+    14,
+    17
+   ],
+   "content_rect@2x_xywh": [
+    10,
+    7,
+    680,
+    80
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "key",
+   "size@2x": [
+    96,
+    89
+   ],
+   "size@1x": [
+    48,
+    44
+   ],
+   "border@2x_LBRT": [
+    28,
+    39,
+    28,
+    30
+   ],
+   "border@1x_LBRT": [
+    14,
+    19,
+    14,
+    15
+   ],
+   "content_rect@2x_xywh": [
+    4,
+    6,
+    88,
+    68
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "key_dark",
+   "size@2x": [
+    88,
+    83
+   ],
+   "size@1x": [
+    44,
+    41
+   ],
+   "border@2x_LBRT": [
+    28,
+    37,
+    28,
+    30
+   ],
+   "border@1x_LBRT": [
+    14,
+    18,
+    14,
+    15
+   ],
+   "content_rect@2x_xywh": [
+    4,
+    6,
+    80,
+    64
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "key_disabled",
+   "size@2x": [
+    96,
+    88
+   ],
+   "size@1x": [
+    48,
+    44
+   ],
+   "border@2x_LBRT": [
+    28,
+    38,
+    28,
+    30
+   ],
+   "border@1x_LBRT": [
+    14,
+    19,
+    14,
+    15
+   ],
+   "content_rect@2x_xywh": [
+    4,
+    6,
+    88,
+    68
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "key_pressed",
+   "size@2x": [
+    96,
+    88
+   ],
+   "size@1x": [
+    48,
+    44
+   ],
+   "border@2x_LBRT": [
+    28,
+    38,
+    28,
+    30
+   ],
+   "border@1x_LBRT": [
+    14,
+    19,
+    14,
+    15
+   ],
+   "content_rect@2x_xywh": [
+    4,
+    6,
+    88,
+    68
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "key_wide",
+   "size@2x": [
+    192,
+    90
+   ],
+   "size@1x": [
+    96,
+    45
+   ],
+   "border@2x_LBRT": [
+    28,
+    39,
+    28,
+    31
+   ],
+   "border@1x_LBRT": [
+    14,
+    19,
+    14,
+    15
+   ],
+   "content_rect@2x_xywh": [
+    4,
+    7,
+    184,
+    68
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "mg_arc",
+   "size@2x": [
+    1760,
+    580
+   ],
+   "size@1x": [
+    880,
+    290
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    1760,
+    580
+   ],
+   "nine_slice": false,
+   "note": "minigame backing, painted in Krita on the element's own geometry - stretch to the element"
+  },
+  {
+   "name": "mg_pad",
+   "size@2x": [
+    840,
+    840
+   ],
+   "size@1x": [
+    420,
+    420
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    840,
+    840
+   ],
+   "nine_slice": false,
+   "note": "minigame backing, painted in Krita on the element's own geometry - stretch to the element"
+  },
+  {
+   "name": "mg_ring",
+   "size@2x": [
+    840,
+    840
+   ],
+   "size@1x": [
+    420,
+    420
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    840,
+    840
+   ],
+   "nine_slice": false,
+   "note": "minigame backing, painted in Krita on the element's own geometry - stretch to the element"
+  },
+  {
+   "name": "mg_sand",
+   "size@2x": [
+    1920,
+    1080
+   ],
+   "size@1x": [
+    960,
+    540
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "nine_slice": false,
+   "note": "minigame backing, painted in Krita on the element's own geometry - stretch to the element"
+  },
+  {
+   "name": "mg_speed",
+   "size@2x": [
+    300,
+    300
+   ],
+   "size@1x": [
+    150,
+    150
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    300,
+    300
+   ],
+   "nine_slice": false,
+   "note": "minigame backing, painted in Krita on the element's own geometry - stretch to the element"
+  },
+  {
+   "name": "mg_strip",
+   "size@2x": [
+    1520,
+    240
+   ],
+   "size@1x": [
+    760,
+    120
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    1520,
+    240
+   ],
+   "nine_slice": false,
+   "note": "minigame backing, painted in Krita on the element's own geometry - stretch to the element"
+  },
+  {
+   "name": "mg_tube",
+   "size@2x": [
+    440,
+    1040
+   ],
+   "size@1x": [
+    220,
+    520
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    440,
+    1040
+   ],
+   "nine_slice": false,
+   "note": "minigame backing, painted in Krita on the element's own geometry - stretch to the element"
+  },
+  {
+   "name": "net_ring",
+   "size@2x": [
+    547,
+    546
+   ],
+   "size@1x": [
+    273,
+    273
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -29,
+    -30,
+    600,
+    600
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "net_strand_target",
+   "size@2x": [
+    104,
+    51
+   ],
+   "size@1x": [
+    52,
+    25
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    -8,
+    -10,
+    120,
+    60
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "panel_dark",
+   "size@2x": [
+    732,
+    428
+   ],
+   "size@1x": [
+    366,
+    214
+   ],
+   "border@2x_LBRT": [
+    67,
+    76,
+    65,
+    72
+   ],
+   "border@1x_LBRT": [
+    33,
+    38,
+    32,
+    36
+   ],
+   "content_rect@2x_xywh": [
+    7,
+    12,
+    720,
+    400
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "panel_shark",
+   "size@2x": [
+    729,
+    443
+   ],
+   "size@1x": [
+    364,
+    221
+   ],
+   "border@2x_LBRT": [
+    65,
+    86,
+    64,
+    77
+   ],
+   "border@1x_LBRT": [
+    32,
+    43,
+    32,
+    38
+   ],
+   "content_rect@2x_xywh": [
+    5,
+    17,
+    720,
+    400
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "pin_active",
+   "size@2x": [
+    116,
+    117
+   ],
+   "size@1x": [
+    58,
+    58
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    16,
+    16,
+    84,
+    84
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "pin_next",
+   "size@2x": [
+    73,
+    70
+   ],
+   "size@1x": [
+    36,
+    35
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    5,
+    3,
+    64,
+    64
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "pip_cyan",
+   "size@2x": [
+    87,
+    48
+   ],
+   "size@1x": [
+    43,
+    24
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    4,
+    5,
+    80,
+    32
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "pip_off",
+   "size@2x": [
+    87,
+    42
+   ],
+   "size@1x": [
+    43,
+    21
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    4,
+    5,
+    80,
+    32
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "pip_red",
+   "size@2x": [
+    87,
+    48
+   ],
+   "size@1x": [
+    43,
+    24
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    4,
+    5,
+    80,
+    32
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "sonar_ping",
+   "size@2x": [
+    329,
+    326
+   ],
+   "size@1x": [
+    164,
+    163
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    5,
+    4,
+    320,
+    320
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "tag_amber",
+   "size@2x": [
+    460,
+    111
+   ],
+   "size@1x": [
+    230,
+    55
+   ],
+   "border@2x_LBRT": [
+    50,
+    46,
+    34,
+    41
+   ],
+   "border@1x_LBRT": [
+    25,
+    23,
+    17,
+    20
+   ],
+   "content_rect@2x_xywh": [
+    18,
+    9,
+    440,
+    88
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "tag_cyan",
+   "size@2x": [
+    354,
+    101
+   ],
+   "size@1x": [
+    177,
+    50
+   ],
+   "border@2x_LBRT": [
+    59,
+    43,
+    31,
+    34
+   ],
+   "border@1x_LBRT": [
+    29,
+    21,
+    15,
+    17
+   ],
+   "content_rect@2x_xywh": [
+    31,
+    6,
+    320,
+    80
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "tag_red",
+   "size@2x": [
+    331,
+    102
+   ],
+   "size@1x": [
+    165,
+    51
+   ],
+   "border@2x_LBRT": [
+    35,
+    44,
+    32,
+    34
+   ],
+   "border@1x_LBRT": [
+    17,
+    22,
+    16,
+    17
+   ],
+   "content_rect@2x_xywh": [
+    7,
+    6,
+    320,
+    80
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "voice_rings",
+   "size@2x": [
+    109,
+    107
+   ],
+   "size@1x": [
+    54,
+    53
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    3,
+    2,
+    104,
+    104
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "waterline",
+   "size@2x": [
+    853,
+    27
+   ],
+   "size@1x": [
+    426,
+    13
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    7,
+    -2,
+    840,
+    24
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "waterline_track",
+   "size@2x": [
+    854,
+    30
+   ],
+   "size@1x": [
+    427,
+    15
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    7,
+    -1,
+    840,
+    24
+   ],
+   "nine_slice": false
+  }
+ ]
+}

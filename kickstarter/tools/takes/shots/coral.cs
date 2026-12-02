@@ -1,0 +1,11 @@
+Extend(); Feed(); HideUi(true);
+var c = new UnityEngine.Vector3(-63f, -56f, -286f);
+var fwd = UnityEngine.Quaternion.Euler(0f, 180f, 0f) * UnityEngine.Vector3.forward;
+var camP = c + fwd * 13f; camP.y = Ground(camP) + 3.5f;
+var look = c; look.y = Ground(c) + 1.5f;
+FreeCam(camP, look, 55f);
+var cam = GameCam();
+var fish = cam.ViewportPointToRay(new UnityEngine.Vector3(0.46f, 0.50f, 0f)).GetPoint(5.5f);
+var r = cam.transform.right; r.y = 0f;
+Freeze(false); Put(fish, fish + r.normalized * __FACE__); Freeze(true);
+return "ok";
