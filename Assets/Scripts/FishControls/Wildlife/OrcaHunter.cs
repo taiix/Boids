@@ -5,14 +5,19 @@ using UnityEngine;
 namespace FishGame
 {
     /// <summary>
-    /// A killer whale hunting the shark (the orca world event, <see cref="WorldEvents"/>). They hunt as a pair,
-    /// the way orcas do: one comes up behind the shark while the other swims ahead of it to cut it off. Each
-    /// attack is a committed charge - faster than the shark can swim, but turning badly - that ends in a lunging
-    /// bite or a bite-and-shake if it gets its nose to the shark; a shark that dodges aside as it comes past gets
-    /// the tail instead (a slap to that side), one that boosts away makes it miss, and the orca peels off to
-    /// come round again. A hit hurts the shark, shoves it, slows it right down and
-    /// shakes loose any fish in its jaws (<see cref="FishPlayer.ServerOrcaHit"/>). Once the shark is out cold
-    /// they circle it until it comes round, and give it a moment before they start again. Fish they ignore.
+    /// A killer whale hunting the shark (the orca world event, <see cref="WorldEvents"/>). They hunt as a pod
+    /// that takes turns: between attacks each stalks round the shark at a spot of its own - its own distance and
+    /// depth, well apart from the other's - drifting round, weaving, now and then moving to another. One attacks
+    /// at a time, mostly turn and turn about, each run coming in from a different way to the last (sometimes
+    /// from below); only now and then (<see cref="pincerChance"/>) do they come at it together, from opposite
+    /// sides. An attack run is a committed charge - faster than the shark can swim, but turning badly - that
+    /// ends in a lunging bite or a bite-and-shake if it gets its nose to the shark; a shark that dodges aside as
+    /// it comes past gets the tail instead (a slap to that side), one that boosts away makes it miss, and the
+    /// orca peels off. Some runs (<see cref="whipChance"/>) are a tail whip instead: it sweeps past the shark,
+    /// rolls onto its side and whips its flukes across into it - less of a wound than a bite, but it sends the
+    /// shark flying and slows it right down for a while. A hit hurts the shark, shoves it, slows it and shakes
+    /// loose any fish in its jaws (<see cref="FishPlayer.ServerOrcaHit"/>). Once the shark is out cold they
+    /// circle it until it comes round, and give it a moment before they start again. Fish they ignore.
     ///
     /// The server (or this machine, offline) swims them; everyone else follows the NetworkTransform. Every
     /// machine animates its own copy: the swim cycle at the pace they're going, the body bending into turns,
@@ -21,7 +26,7 @@ namespace FishGame
     [RequireComponent(typeof(NetworkIdentity))]
     public class OrcaHunter : NetworkBehaviour
     {
-        public enum Attack : byte { Bite, RollBite, TailSlapLeft, TailSlapRight }
+        public enum Attack : byte { Bite, RollBite, TailSlapLeft, TailSlapRight, TailWhipLeft, TailWhipRight }
 
         public static readonly List<OrcaHunter> All = new List<OrcaHunter>();
 
@@ -49,22 +54,42 @@ namespace FishGame
         [SerializeField] float chargeTurnRate = 34f;
 
         [Header("Hunting")]
-        [Tooltip("It starts an attack run from this close (metres).")]
+        [Tooltip("It starts an attack run from this far out (metres).")]
         [SerializeField] float attackRange = 22f;
         [Tooltip("How far its strike reaches from its nose to the shark's body (metres).")]
         [SerializeField] float strikeReach = 3.2f;
         [Tooltip("Longest an attack run lasts before it gives up (seconds).")]
         [SerializeField] float chargeSeconds = 3f;
-        [Tooltip("Seconds between one orca's attacks (min - max).")]
-        [SerializeField] Vector2 cooldown = new Vector2(6f, 9f);
-        [Tooltip("Seconds between hits by either orca: they take turns.")]
-        [SerializeField] float podSpacing = 2.5f;
+        [Tooltip("Seconds from one attack to the next, by either orca - they take turns (min - max).")]
+        [SerializeField] Vector2 attackGap = new Vector2(4.5f, 8f);
+        [Tooltip("Chance the next attack is both orcas at once, from opposite sides (else one at a time).")]
+        [Range(0f, 1f)][SerializeField] float pincerChance = 0.15f;
+        [Tooltip("Chance an attack run is a tail whip as it sweeps past, rather than a bite.")]
+        [Range(0f, 1f)][SerializeField] float whipChance = 0.35f;
         [Tooltip("Seconds it peels off for after an attack (min - max).")]
         [SerializeField] Vector2 recoverSeconds = new Vector2(2.5f, 4f);
         [Tooltip("How far out it circles a stunned shark (metres).")]
         [SerializeField] float circleRadius = 12f;
         [Tooltip("Seconds it gives the shark after it comes round, before attacking again.")]
         [SerializeField] float graceAfterStun = 4f;
+
+        [Header("Stalking (between attacks)")]
+        [Tooltip("How far from the shark it keeps while it isn't attacking (metres, min - max).")]
+        [SerializeField] Vector2 stalkDistance = new Vector2(14f, 26f);
+        [Tooltip("Seconds it keeps to one spot round the shark before moving to another (min - max).")]
+        [SerializeField] Vector2 stalkHold = new Vector2(3f, 7f);
+        [Tooltip("How far apart round the shark the orcas keep their spots (degrees).")]
+        [SerializeField] float stalkSeparation = 80f;
+
+        [Header("Tail whip")]
+        [Tooltip("A tail whip's damage, as a share of a bite's.")]
+        [Range(0f, 1f)][SerializeField] float whipDamage = 0.45f;
+        [Tooltip("How hard a tail whip sends the shark flying (m/s).")]
+        [SerializeField] float whipKnockback = 15f;
+        [Tooltip("Seconds the shark is slowed after a tail whip.")]
+        [SerializeField] float whipSlowSeconds = 3.5f;
+        [Tooltip("The shark's speed for those seconds (1 = not slowed).")]
+        [Range(0.1f, 1f)][SerializeField] float whipSlowFactor = 0.3f;
 
         [Header("Hits")]
         [SerializeField] float damage = 20f;
@@ -87,10 +112,10 @@ namespace FishGame
 
         // The animator states of each attack, where in it to start (seconds), and when (seconds after) the blow
         // lands. The bite starts at its big lunge (its first, small snap skipped), the bite-and-shake lands on its
-        // first head swing, the slaps as the tail whips through.
-        static readonly string[] AttackStates = { "BiteAttack", "AlternativeAttack", "TailSlapLeft", "TailSlapRight" };
-        static readonly float[] StartAt = { 0.45f, 0f, 0f, 0f };
-        static readonly float[] ImpactAt = { 0.32f, 0.22f, 0.47f, 0.47f };
+        // first head swing, the slaps and whips as the tail comes through.
+        static readonly string[] AttackStates = { "BiteAttack", "AlternativeAttack", "TailSlapLeft", "TailSlapRight", "TailWhipLeft", "TailWhipRight" };
+        static readonly float[] StartAt = { 0.45f, 0f, 0f, 0f, 0f, 0f };
+        static readonly float[] ImpactAt = { 0.32f, 0.22f, 0.47f, 0.47f, 0.58f, 0.58f };
         static readonly int SwimSpeedId = Animator.StringToHash("SwimSpeed");
 
         // ---- shared ----
@@ -102,14 +127,25 @@ namespace FishGame
         // ---- server (or offline) ----
         enum Mode { Hunt, Charge, Strike, Recover, Circle, Leave }
         Mode _mode;
-        int _role;                          // 0 comes up behind, 1 cuts it off ahead
-        float _modeUntil, _readyAt, _impactTime, _speed, _yaw, _pitch, _roll, _circleAngle, _leaveBy;
-        bool _struck, _runUp, _coverSlap;
+        int _role;                          // which way round it circles a stunned shark
+        float _modeUntil, _impactTime, _speed, _yaw, _pitch, _roll, _circleAngle, _leaveBy;
+        bool _struck, _coverSlap;
         Attack _strikeKind;
         Vector3 _exit, _peelTo;
         FishPlayer _shark;
         float _shoveAt;                     // next body-contact shove allowed (they'd flood the network otherwise)
-        static float s_lastHit = -99f;      // any orca's last hit, so they take turns
+        // Stalking: its spot round the shark (degrees round it, metres out, metres above it), drifting round.
+        float _stalkBearing, _stalkDist, _stalkDepth, _stalkDrift, _stalkUntil, _weavePhase, _pace01 = 1f;
+        // Its turn to attack: getting round to where its run starts, the way it comes in from, how far above or
+        // below the shark, whether it's a tail whip (and from which side it passes the shark).
+        bool _lining, _whip, _hadGo;
+        float _liningSince, _attackBearing, _attackDepth, _lastAttackAt = -99f;
+        Vector3 _whipOffset;
+        // The pod's turns, shared by the orcas: whose go it is (null in a pincer: both), not before when, whether
+        // it's both at once, and the way the last attack came in from (the next comes from elsewhere).
+        static OrcaHunter s_turn;
+        static float s_nextAttack, s_lastHit = -99f, s_lastBearing = float.NaN;
+        static bool s_pincer;
 
         // ---- every machine ----
         Vector3 _lastPos;
@@ -129,10 +165,20 @@ namespace FishGame
             _exit = exit;
             _mode = Mode.Hunt;
             _speed = cruiseSpeed;
-            _readyAt = Time.time + 2f + role * 2f;   // not both at once
+            _stalkUntil = 0f;
+            _weavePhase = Random.value * 10f;
+            _pace01 = Random.Range(0.9f, 1.1f);
             Vector3 e = transform.eulerAngles;
             _yaw = e.y;
             _pitch = Mathf.DeltaAngle(0f, e.x);
+            // A new hunt: nobody's had a go yet, and they size the shark up for a moment first.
+            if (role == 0)
+            {
+                s_turn = null;
+                s_pincer = false;
+                s_lastBearing = float.NaN;
+                s_nextAttack = Time.time + Random.Range(2.5f, 4.5f);
+            }
         }
 
         /// <summary>Server / offline: the hunt's over - swim off (out past <paramref name="exit"/>) and go.</summary>
@@ -193,7 +239,8 @@ namespace FishGame
                 else if (!stunned && _mode == Mode.Circle)
                 {
                     _mode = Mode.Hunt;
-                    _readyAt = Time.time + graceAfterStun + _role * 1.5f;
+                    _lining = false;
+                    s_nextAttack = Mathf.Max(s_nextAttack, Time.time + graceAfterStun);
                 }
             }
 
@@ -211,26 +258,38 @@ namespace FishGame
                     if (_shark == null) break;
                     float dist = Vector3.Distance(pos, sharkPos);
                     // Not while it's getting its strength back after a stun: that's its chance to get away.
-                    bool ready = Time.time >= _readyAt && Time.time - s_lastHit > podSpacing && !(vitals != null && vitals.IsRecovering);
-                    goal = _role == 0
-                        ? sharkPos - sharkFwd * 9f                                                  // behind it
-                        : sharkPos + sharkVel * 2.2f + Vector3.Cross(Vector3.up, sharkFwd) * 10f; // ahead, to one side
-                    // Its turn: line up on the shark before it commits (a charge barely turns) - and if it's too
-                    // close to come round onto it, swim out for a run-up first.
-                    if (ready && dist < attackRange * 1.6f)
+                    bool recovering = vitals != null && vitals.IsRecovering;
+                    if (!s_pincer && (s_turn == null || s_turn.Leaving || !s_turn.isActiveAndEnabled)) s_turn = this;
+                    bool myGo = !recovering && Time.time >= s_nextAttack && (s_pincer ? !_hadGo : s_turn == this);
+
+                    if (!myGo)
                     {
-                        bool lined = Vector3.Angle(transform.forward, sharkPos - pos) < 30f;
-                        _runUp = !lined && (dist < 12f || (_runUp && dist < 18f));
-                        goal = _runUp ? pos + (pos - sharkPos).normalized * 15f + transform.forward * 5f : sharkPos + sharkVel * 0.8f;
+                        // Stalking: off at its own spot round the shark, drifting round it, weaving as it goes.
+                        _lining = false;
+                        if (Time.time >= _stalkUntil) PickStalkSpot(pos, sharkPos);
+                        _stalkBearing += _stalkDrift * dt;
+                        Vector3 spot = sharkPos + Bearing(_stalkBearing) * _stalkDist + Vector3.up * _stalkDepth;
+                        Vector3 toSpot = spot - pos;
+                        toSpot.y = 0f;
+                        Vector3 across = toSpot.sqrMagnitude > 1f ? Vector3.Cross(Vector3.up, toSpot.normalized) : transform.right;
+                        goal = spot + across * (Mathf.Sin(Time.time * 0.55f + _weavePhase) * 4f);
+                        speed = (toSpot.magnitude > 25f ? chaseSpeed : cruiseSpeed * (0.8f + 0.2f * Mathf.Sin(Time.time * 0.3f + _weavePhase))) * _pace01;
+                        break;
                     }
-                    else _runUp = false;
-                    speed = dist > 30f ? chaseSpeed : cruiseSpeed;
+
+                    // Its go: round to where its run starts - out that way from the shark - then turn in and charge.
+                    if (!_lining) BeginLining(pos, sharkPos);
+                    Vector3 start = sharkPos + Bearing(_attackBearing) * attackRange + Vector3.up * _attackDepth;
+                    if (SceneryIndex.FloorAt(start, 1.6f, 4f, 3f, out float startFloor)) start.y = Mathf.Max(start.y, startFloor);
+                    start.y = Mathf.Min(start.y, WaterFx.SurfaceY - 4f);
+                    bool there = (start - pos).magnitude < 9f || Time.time - _liningSince > 7f;
+                    goal = there ? sharkPos + sharkVel * 0.8f : start;
+                    speed = chaseSpeed * _pace01;
 
                     // Hiding down in the coral, where it can't get its jaws to it: it comes over the top and
                     // tail-slaps the reef - orcas stun fish that way - and the shockwave knocks the shark about.
-                    if (ready && dist < attackRange * 1.6f && Covered(sharkPos, out float overY))
+                    if (dist < attackRange * 1.6f && Covered(sharkPos, out float overY))
                     {
-                        _runUp = false;
                         goal = new Vector3(sharkPos.x, overY, sharkPos.z);
                         Vector3 flat = goal - pos;
                         flat.y = 0f;
@@ -241,20 +300,33 @@ namespace FishGame
                         }
                         break;
                     }
-                    if (ready && dist < attackRange && Vector3.Angle(transform.forward, sharkPos - pos) < 30f)
-                    {
-                        _mode = Mode.Charge;
-                        _modeUntil = Time.time + chargeSeconds;
-                    }
+                    if (there && dist < attackRange * 1.6f && Vector3.Angle(transform.forward, sharkPos - pos) < 35f)
+                        StartCharge(pos, sharkPos);
+                    else if (Time.time - _liningSince > 12f)
+                        EndGo();   // couldn't get round to it: the other one has a try
                     break;
                 }
 
                 case Mode.Charge:
                 {
                     if (_shark == null) { Recover(); break; }
-                    goal = sharkPos + sharkVel * 0.5f;
                     speed = chargeSpeed;
                     turn = chargeTurnRate;
+                    if (_whip)
+                    {
+                        // A tail whip: sweep past it a few metres off to one side, and as the shark comes alongside
+                        // the back half of the body (allowing for the moment the whip takes to come through), whip.
+                        goal = sharkPos + sharkVel * 0.5f + _whipOffset;
+                        Vector3 rel = transform.InverseTransformPoint(sharkPos);
+                        float closing = _speed - Vector3.Dot(sharkVel, transform.forward);
+                        float atImpact = rel.z - closing * ImpactAt[(int)Attack.TailWhipLeft];
+                        if (atImpact < -bodyLength * 0.2f && atImpact > -bodyLength * 0.8f && Mathf.Abs(rel.x) < 6.5f && Mathf.Abs(rel.y) < 4f)
+                            StartStrike(rel.x > 0f ? Attack.TailWhipRight : Attack.TailWhipLeft);
+                        else if (Time.time > _modeUntil || rel.z < -bodyLength * 0.8f)
+                            Recover();
+                        break;
+                    }
+                    goal = sharkPos + sharkVel * 0.5f;
                     // Dodged aside as it comes past: it gets the tail. Otherwise close enough to bite (allowing for
                     // the moment the blow takes to land), or it got away.
                     Vector3 local = transform.InverseTransformPoint(sharkPos);
@@ -269,9 +341,9 @@ namespace FishGame
 
                 case Mode.Strike:
                 {
-                    bool slap = IsSlap(_strikeKind);
+                    bool slap = IsSlap(_strikeKind) || IsWhip(_strikeKind);
                     // A bite follows the shark in, and once it lands rides up and over it (not on into it); a slap
-                    // carries straight on while the tail comes round.
+                    // or a whip carries straight on while the tail comes round.
                     if (slap) goal = pos + transform.forward * 10f;
                     else if (_struck) goal = pos + (transform.forward + Vector3.up * 0.7f) * 10f;
                     else goal = sharkPos + sharkVel * 0.3f;
@@ -281,14 +353,15 @@ namespace FishGame
                     {
                         _struck = true;
                         Vector3 from = slap ? TailSweep(_strikeKind) : Nose();
+                        float reach = IsWhip(_strikeKind) ? 5f : slap ? 4f : strikeReach * 1.5f;
                         Vector3 across = from - sharkPos;
                         across.y = 0f;
                         bool reaches = _coverSlap
                             ? across.magnitude < 6f && from.y - sharkPos.y < 12f   // the shockwave, down through the coral
-                            : DistanceToShark(from, sharkPos, sharkFwd) < (slap ? 4f : strikeReach * 1.5f);
-                        // (Not hard on the heels of the other's hit: two at once would be too much.)
-                        if (_shark != null && !stunned && Time.time - s_lastHit > 1.2f && reaches)
-                            Hit(sharkPos, from, slap, _coverSlap ? coverSlapDamage : 1f);
+                            : DistanceToShark(from, sharkPos, sharkFwd) < reach;
+                        // (Not at the very same moment as the other's hit, even when they come together.)
+                        if (_shark != null && !stunned && Time.time - s_lastHit > 0.5f && reaches)
+                            Hit(sharkPos, from, _strikeKind, _coverSlap ? coverSlapDamage : 1f);
                     }
                     if (Time.time > _modeUntil) Recover();
                     break;
@@ -300,7 +373,7 @@ namespace FishGame
                     if (Time.time > _modeUntil)
                     {
                         _mode = Mode.Hunt;
-                        _readyAt = Mathf.Max(_readyAt, Time.time + Random.Range(cooldown.x, cooldown.y) * 0.5f);
+                        _stalkUntil = 0f;   // off to a new spot
                     }
                     break;
 
@@ -332,11 +405,121 @@ namespace FishGame
         }
 
         static bool IsSlap(Attack kind) => kind == Attack.TailSlapLeft || kind == Attack.TailSlapRight;
+        static bool IsWhip(Attack kind) => kind == Attack.TailWhipLeft || kind == Attack.TailWhipRight;
 
-        // Where the tail sweeps through on a slap: back along the body, out to the side it slaps.
-        Vector3 TailSweep(Attack kind) =>
-            transform.position - transform.forward * (bodyLength * 0.35f)
-            + transform.right * (kind == Attack.TailSlapRight ? 2f : -2f);
+        // Where the tail sweeps through on a slap (or, further out, a whip): back along the body, out to the side.
+        Vector3 TailSweep(Attack kind)
+        {
+            bool right = kind == Attack.TailSlapRight || kind == Attack.TailWhipRight;
+            bool whip = IsWhip(kind);
+            return transform.position - transform.forward * (bodyLength * (whip ? 0.42f : 0.35f))
+                   + transform.right * ((right ? 1f : -1f) * (whip ? 3f : 2f));
+        }
+
+        // A direction round the shark (degrees, as a compass: 0 = +z, 90 = +x), and back.
+        static Vector3 Bearing(float degrees)
+        {
+            float r = degrees * Mathf.Deg2Rad;
+            return new Vector3(Mathf.Sin(r), 0f, Mathf.Cos(r));
+        }
+
+        static float BearingOf(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+
+        // Somewhere new to keep to round the shark: near where it is now, well apart from the other orcas' spots.
+        void PickStalkSpot(Vector3 pos, Vector3 sharkPos)
+        {
+            float b = BearingOf(pos - sharkPos) + Random.Range(-70f, 70f);
+            for (int pass = 0; pass < 2; pass++)
+                foreach (var o in All)
+                {
+                    if (o == this || o == null || o.Leaving) continue;
+                    float d = Mathf.DeltaAngle(o._stalkBearing, b);
+                    if (Mathf.Abs(d) < stalkSeparation) b = o._stalkBearing + (d >= 0f ? 1f : -1f) * stalkSeparation;
+                }
+            _stalkBearing = b;
+            _stalkDist = Random.Range(stalkDistance.x, stalkDistance.y);
+            _stalkDepth = Random.Range(-5f, 6f);
+            _stalkDrift = Random.Range(-14f, 14f);
+            _stalkUntil = Time.time + Random.Range(stalkHold.x, stalkHold.y);
+            _pace01 = Random.Range(0.88f, 1.12f);
+        }
+
+        // Its go: which way it comes in from - not the way the last attack did, and in a pincer from the other
+        // side to the other orca - how far above or below (now and then from beneath, as orcas do), and whether
+        // it's a bite or a tail whip.
+        void BeginLining(Vector3 pos, Vector3 sharkPos)
+        {
+            _lining = true;
+            _liningSince = Time.time;
+            float b = BearingOf(pos - sharkPos) + Random.Range(-60f, 60f);
+            if (!float.IsNaN(s_lastBearing) && Mathf.Abs(Mathf.DeltaAngle(b, s_lastBearing)) < 70f)
+                b = s_lastBearing + (Random.value < 0.5f ? 1f : -1f) * Random.Range(80f, 150f);
+            if (s_pincer)
+                foreach (var o in All)
+                {
+                    if (o == this || o == null || o.Leaving) continue;
+                    if (o._lining) b = o._attackBearing + 180f + Random.Range(-25f, 25f);   // the other side to it
+                    else
+                    {
+                        // First to line up: of the ways that put the two on opposite sides, the one nearest to both
+                        // of them as they are now (else one swims all the way round the shark first).
+                        float mine = BearingOf(pos - sharkPos), theirs = BearingOf(o.transform.position - sharkPos);
+                        b = mine + Mathf.DeltaAngle(mine, theirs + 180f) * 0.5f + Random.Range(-15f, 15f);
+                    }
+                }
+            _attackBearing = b;
+            _attackDepth = Random.value < 0.35f ? Random.Range(-7f, -3f) : Random.Range(-1.5f, 4f);
+            _whip = Random.value < whipChance;
+        }
+
+        void StartCharge(Vector3 pos, Vector3 sharkPos)
+        {
+            _mode = Mode.Charge;
+            _modeUntil = Time.time + chargeSeconds;
+            _lining = false;
+            if (_whip)
+            {
+                // Pass it with the shark off whichever side it's already on.
+                Vector3 to = sharkPos - pos;
+                to.y = 0f;
+                Vector3 right = Vector3.Cross(Vector3.up, to.normalized);
+                float side = Vector3.Dot(transform.right, to) >= 0f ? 1f : -1f;
+                _whipOffset = -right * side * 3.5f;
+            }
+        }
+
+        // Its go is over (it attacked, or couldn't get round): the next is someone else's, after a gap.
+        void EndGo()
+        {
+            _lining = false;
+            _lastAttackAt = Time.time;
+            s_lastBearing = _attackBearing;
+            if (s_pincer)
+            {
+                _hadGo = true;
+                foreach (var o in All)
+                    if (o != null && !o.Leaving && !o._hadGo) return;   // the other's still coming
+            }
+            else if (s_turn != this) return;
+            NextGo();
+        }
+
+        void NextGo()
+        {
+            s_nextAttack = Time.time + Random.Range(attackGap.x, attackGap.y);
+            int hunters = 0;
+            OrcaHunter longest = null;
+            foreach (var o in All)
+            {
+                if (o == null || o.Leaving) continue;
+                o._hadGo = false;
+                hunters++;
+                if (longest == null || o._lastAttackAt < longest._lastAttackAt) longest = o;
+            }
+            s_pincer = hunters > 1 && Random.value < pincerChance;
+            // Turn and turn about, mostly: whoever went longest ago - now and then the same one again.
+            s_turn = s_pincer ? null : (Random.value < 0.15f ? this : longest);
+        }
 
         // Is the shark down in the coral, deeper than it can reach? (Where it can swim over it, if so.)
         bool Covered(Vector3 sharkPos, out float overY) =>
@@ -347,20 +530,30 @@ namespace FishGame
             _coverSlap = false;
             _mode = Mode.Recover;
             _modeUntil = Time.time + Random.Range(recoverSeconds.x, recoverSeconds.y);
-            _readyAt = Time.time + Random.Range(cooldown.x, cooldown.y);
+            EndGo();
             // Peel away off to its side, then come round again.
             Vector3 side = Vector3.Cross(Vector3.up, transform.forward) * (Random.value < 0.5f ? 1f : -1f);
             _peelTo = transform.position + (transform.forward + side).normalized * 25f;
         }
 
-        void Hit(Vector3 sharkPos, Vector3 from, bool slap, float share = 1f)
+        void Hit(Vector3 sharkPos, Vector3 from, Attack kind, float share = 1f)
         {
             s_lastHit = Time.time;
-            // A bite shoves it on the way the orca's going; a slap knocks it away to the side, harder.
+            bool whip = IsWhip(kind), slap = IsSlap(kind) || whip;
+            // A bite shoves it on the way the orca's going; a slap knocks it away to the side, harder; a whip sends
+            // it flying - off to the side and on the way the orca's going - and leaves it slow for a good while.
             Vector3 push = sharkPos - from;
             push.y *= 0.3f;
-            push = slap ? push.normalized * knockback * 1.25f : (push.normalized + transform.forward).normalized * knockback;
-            _shark.ServerOrcaHit(damage * share, slap ? bleedSeconds * 0.5f : bleedSeconds, push, hitSlowSeconds, hitSlowFactor);
+            if (whip)
+            {
+                push = (push.normalized + transform.forward * 0.35f).normalized * whipKnockback;
+                _shark.ServerOrcaHit(damage * whipDamage * share, bleedSeconds * 0.3f, push, whipSlowSeconds, whipSlowFactor);
+            }
+            else
+            {
+                push = slap ? push.normalized * knockback * 1.25f : (push.normalized + transform.forward).normalized * knockback;
+                _shark.ServerOrcaHit(damage * share, slap ? bleedSeconds * 0.5f : bleedSeconds, push, hitSlowSeconds, hitSlowFactor);
+            }
             Vector3 at = Vector3.Lerp(from, sharkPos, 0.5f);
             if (NetworkServer.active) RpcStruck(at, _shark.netIdentity, slap);
             else Struck(at, _shark, slap);
@@ -541,7 +734,7 @@ namespace FishGame
             var lib = GameAudio.Lib;
             if (lib != null && lib.swishes != null && lib.swishes.Length > 0)
                 GameAudio.PlayAt(lib.swishes[Random.Range(0, lib.swishes.Length)], transform.position, 1f, 60f, 0.1f);
-            WaterFx.BubbleBurst(IsSlap(kind) ? TailSweep(kind) : Nose(), 25, 0.8f, 1.5f, new Vector2(0.02f, 0.06f), transform.forward * 2f);
+            WaterFx.BubbleBurst(IsSlap(kind) || IsWhip(kind) ? TailSweep(kind) : Nose(), IsWhip(kind) ? 45 : 25, 0.8f, 1.5f, new Vector2(0.02f, 0.06f), transform.forward * 2f);
         }
 
         [ClientRpc]
