@@ -4,7 +4,7 @@
     <ui:VisualElement name="white-pop" class="overlay white-pop"/>
     <ui:VisualElement name="hud" class="hud">
         <rr:ReefSlab name="clock" class="slab clock">
-            <fg:HudClockLabel name="clock-label" text="SURVIVE" warmup-text="HUNT STARTING" over-text="ROUND OVER" no-match-text="NO MATCH" class="clock-label cb"/>
+            <fg:HudClockLabel name="clock-label" text="SURVIVE" warmup-text="HUNT STARTING" over-text="ROUND OVER" no-match-text="NO MATCH" shark-text="HUNT" shark-hunt-text="FINAL HUNT" class="clock-label cb"/>
             <ui:Label name="clock-time" text="10:00" class="clock-time xbi"/>
             <ui:VisualElement class="clock-bar">
                 <ui:VisualElement name="clock-fill" class="clock-fill"/>

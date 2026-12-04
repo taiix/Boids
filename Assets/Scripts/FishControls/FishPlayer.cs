@@ -443,6 +443,8 @@ public class FishPlayer : NetworkBehaviour
         // Health / hunger / round clock for whoever we are (fish or shark).
         MatchHud.Show();
         GameFeel.Ensure();
+        // Behind the loading screen: the first trip above the water, its splash and the first sounds made ready.
+        FirstUseWarmup.Run();
     }
 
     /// <summary>

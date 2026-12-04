@@ -223,6 +223,7 @@ namespace FishGame
             s_round = m;
             s_markers.Clear();
             SharkOriginUntil = -1f;
+            if (m != null) ReefPulseWave.Prepare();
         }
 
         /// <summary>How visible a marker is now, 0-1 (0 before the wave gets there).</summary>
@@ -264,10 +265,55 @@ namespace FishGame
         static readonly int OriginId = Shader.PropertyToID("_Origin");
         static readonly int WidthId = Shader.PropertyToID("_Width");
 
-        public static void Spawn(Vector3 origin, double start)
+        static ReefPulseWave s_warming;
+        int _warmFrames;          // > 0: the warm-up copy (Prepare), drawn at no strength for this many frames
+        float _warmGiveUpAt;
+
+        static bool LoadParts()
         {
             if (s_material == null) s_material = Resources.Load<Material>("WorldEvents/ReefPulseWave");
             if (s_sphere == null) s_sphere = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+            return s_material != null && s_sphere != null;
+        }
+
+        static ReefPulseWave Make(string name, Vector3 at)
+        {
+            var go = new GameObject(name);
+            go.transform.position = at;
+            go.AddComponent<MeshFilter>().sharedMesh = s_sphere;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            var w = go.AddComponent<ReefPulseWave>();
+            w._mat = new Material(s_material);
+            mr.sharedMaterial = w._mat;
+            return w;
+        }
+
+        /// <summary>
+        /// As a round starts (behind the loading screen): load the wave and its sounds, and draw the wave once
+        /// around the camera at no strength (it adds nothing to the picture). The first real pulse then doesn't
+        /// stall on reading them from disk or on the graphics driver building the wave's shader - that stall
+        /// was the pulse's hitch in builds.
+        /// </summary>
+        public static void Prepare()
+        {
+            var lib = GameAudio.Lib;
+            if (lib != null)
+            {
+                if (lib.sonar != null) lib.sonar.LoadAudioData();
+                if (lib.rumble != null) lib.rumble.LoadAudioData();
+            }
+            if (s_warming != null || !LoadParts()) return;
+            s_warming = Make("ReefPulseWave (warm-up)", Vector3.zero);
+            s_warming._warmFrames = 3;
+            s_warming._warmGiveUpAt = Time.unscaledTime + 60f;
+            s_warming._mat.SetFloat(FadeId, 0f);
+        }
+
+        public static void Spawn(Vector3 origin, double start)
+        {
+            LoadParts();
             var lib = GameAudio.Lib;
             if (lib != null)
             {
@@ -281,17 +327,9 @@ namespace FishGame
                 Debug.LogWarning("[ReefPulse] Resources/WorldEvents/ReefPulseWave.mat is missing - no wave drawn.");
                 return;
             }
-            var go = new GameObject("ReefPulseWave");
-            go.transform.position = origin;
-            go.AddComponent<MeshFilter>().sharedMesh = s_sphere;
-            var mr = go.AddComponent<MeshRenderer>();
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mr.receiveShadows = false;
-            var w = go.AddComponent<ReefPulseWave>();
+            var w = Make("ReefPulseWave", origin);
             w._origin = origin;
             w._start = start;
-            w._mat = new Material(s_material);
-            mr.sharedMaterial = w._mat;
             w.Tick();
             WaterFx.Shockwave(origin, 6f, 0.6f);
             WaterFx.BubbleBurst(origin, 14, 0.6f, 1.6f, new Vector2(0.05f, 0.14f));
@@ -301,6 +339,7 @@ namespace FishGame
 
         void Tick()
         {
+            if (_warmFrames > 0) { Warm(); return; }
             float t = Mathf.Max(0f, (float)(MatchManager.Now - _start));
             float radius = t * ReefPulse.WaveSpeed;
             float life = radius / ReefPulse.WaveRange;
@@ -325,9 +364,29 @@ namespace FishGame
             }
         }
 
+        // The warm-up copy: a small sphere around the camera (every pixel runs the shader) with no strength,
+        // for a few frames once there's a camera to draw for, then gone.
+        void Warm()
+        {
+            var cam = WaterFx.ViewCamera;
+            if (cam == null)
+            {
+                if (Time.unscaledTime > _warmGiveUpAt) Destroy(gameObject);
+                return;
+            }
+            transform.position = cam.transform.position;
+            transform.localScale = new Vector3(6f, 6f, 6f);
+            _mat.SetFloat(FadeId, 0f);
+            _mat.SetFloat(RadiusId, 1f);
+            _mat.SetFloat(WidthId, 1.8f);
+            _mat.SetVector(OriginId, cam.transform.position);
+            if (--_warmFrames <= 0) Destroy(gameObject);
+        }
+
         void OnDestroy()
         {
             if (_mat != null) Destroy(_mat);
+            if (s_warming == this) s_warming = null;
         }
     }
 }

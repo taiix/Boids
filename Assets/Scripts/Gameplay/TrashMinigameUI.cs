@@ -138,11 +138,19 @@ namespace FishGame
             _doc.panelSettings = settings;
             _doc.sortingOrder = 5;          // above MatchHud (0), below the pause menu (10)
             _doc.visualTreeAsset = layout;
+            UnityEngine.SceneManagement.SceneManager.activeSceneChanged += OnSceneChanged;
         }
 
         void OnDestroy()
         {
+            UnityEngine.SceneManagement.SceneManager.activeSceneChanged -= OnSceneChanged;
             if (s_instance == this) s_instance = null;
+        }
+
+        // This overlay outlives scenes: a push that was open belonged to the last one, so it never carries over.
+        void OnSceneChanged(UnityEngine.SceneManagement.Scene from, UnityEngine.SceneManagement.Scene to)
+        {
+            if (s_instance == this && _open) CloseInternal();
         }
 
         void Build()

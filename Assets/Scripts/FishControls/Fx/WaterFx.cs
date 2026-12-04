@@ -432,6 +432,21 @@ namespace FishGame
             }
         }
 
+        /// <summary>Make the splash pieces ahead of time (FirstUseWarmup, as a round starts): the effect systems and
+        /// the full pools of 3D splashes and sea displacements, so the first body to break the surface doesn't
+        /// build them mid-leap.</summary>
+        public static void PreparePools()
+        {
+            if (!EnsureSystems()) return;
+            var lib = WaterFxLibrary.Get();
+            if (lib.splashWater != null)
+                while (s_splashes.Count < SplashPool) s_splashes.Add(NewSplash(lib));
+            _ = SurfaceY;   // finds the water: the displacements need it
+            if (lib.waterCrater != null && lib.waterRing != null && s_water != null && s_water.deformation)
+                while (s_displacements.Count < SplashPool)
+                    s_displacements.Add(SurfaceDisplacement.Create(s_root, lib.waterCrater, lib.waterRing));
+        }
+
         // A splash that isn't playing (or the one that has played longest), from a small pool of 3D splashes.
         static MeshSplash FreeSplash(WaterFxLibrary lib)
         {
@@ -440,19 +455,24 @@ namespace FishGame
                 if (sp != null && !sp.Playing) return sp;
             if (s_splashes.Count < SplashPool)
             {
-                var go = new GameObject("Splash");
-                go.transform.SetParent(s_root, false);
-                go.SetActive(false);
-                go.AddComponent<MeshFilter>();
-                var r = go.AddComponent<MeshRenderer>();
-                r.sharedMaterial = lib.splashWater;
-                r.shadowCastingMode = ShadowCastingMode.Off;
-                r.receiveShadows = false;
-                var sp = go.AddComponent<MeshSplash>();
+                var sp = NewSplash(lib);
                 s_splashes.Add(sp);
                 return sp;
             }
             return s_splashes[Random.Range(0, s_splashes.Count)];
+        }
+
+        static MeshSplash NewSplash(WaterFxLibrary lib)
+        {
+            var go = new GameObject("Splash");
+            go.transform.SetParent(s_root, false);
+            go.SetActive(false);
+            go.AddComponent<MeshFilter>();
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = lib.splashWater;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return go.AddComponent<MeshSplash>();
         }
 
         // Spray hanging over a splash: billows out a little, slows, and thins away.

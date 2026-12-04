@@ -96,11 +96,11 @@ namespace FishGame
                 MatchHud.ShowPrompt($"Press {GameInput.Interact.Token} to {Prompt}");
             if (!Playing) return;
 
-            if (_done || Fish == null || !Fish.isActiveAndEnabled || Fish.IsOut || Fish.IsBeingEaten ||
+            if (_done || Fish == null || !Fish.isActiveAndEnabled || Fish.IsOut || Fish.IsBeingEaten || MatchHud.RoundOver ||
                 (Fish.TryGetComponent(out FishVitals v) && v.IsDead) ||
                 (Fish.transform.position - transform.position).sqrMagnitude > MaxUseDistance * MaxUseDistance)
             {
-                Leave(_done ? "done" : "fish gone, dead or too far");
+                Leave(_done ? "done" : MatchHud.RoundOver ? "round over" : "fish gone, caught, dead or too far");
                 return;
             }
             if (Time.unscaledTime - _startedAt > 0.3f && PlayerWantsToMove(UsesSideKeys)) { Leave("swam off"); return; }

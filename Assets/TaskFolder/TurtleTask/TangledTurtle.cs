@@ -681,7 +681,7 @@ namespace FishGame
         void UpdateLocalFish()
         {
             var me = LocalFish();
-            bool fish = me != null && !IsShark(me) && !Gone(me);
+            bool fish = me != null && !IsShark(me) && !Gone(me) && !MatchHud.RoundOver;   // (no knot = the net closes)
             int rope = fish && _built && !_freed ? NearestKnot(me.transform.position) : -1;
             if (rope >= 0 || _net.open) s_atRopeFrame = Time.frameCount;
 

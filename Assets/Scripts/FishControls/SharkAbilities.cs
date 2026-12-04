@@ -542,7 +542,9 @@ namespace FishGame
         public void SetHolding(bool holding)
         {
             _holding = holding;
-            if (animator != null && !string.IsNullOrEmpty(holdingBool))
+            if (animator == null) return;
+            if (holding) CancelBiteSwing();   // a pending swing would cut into the thrash
+            if (!string.IsNullOrEmpty(holdingBool))
                 animator.SetBool(_holdingId, holding);
         }
 
@@ -560,16 +562,27 @@ namespace FishGame
             _eatWindow = 0f;
         }
 
+        // The bite swing and the devour are both Any State triggers. When a bite catches on the very frame it's
+        // swung - the usual case when boosting, the fish already in the jaws as the click lands - both are set
+        // at once: the devour won, and the swing left pending then cut it off 0.06 s in, so the eat never
+        // showed. The catch replaces the swing (and a swing arriving after a catch is dropped).
         void TriggerBite()
         {
-            if (animator != null && !string.IsNullOrEmpty(biteTrigger))
-                animator.SetTrigger(_biteId);
+            if (animator == null || string.IsNullOrEmpty(biteTrigger)) return;
+            if (!string.IsNullOrEmpty(devourTrigger) && animator.GetBool(_devourId)) return;   // already eating
+            animator.SetTrigger(_biteId);
         }
 
         void TriggerDevour()
         {
-            if (animator != null && !string.IsNullOrEmpty(devourTrigger))
-                animator.SetTrigger(_devourId);
+            if (animator == null || string.IsNullOrEmpty(devourTrigger)) return;
+            CancelBiteSwing();
+            animator.SetTrigger(_devourId);
+        }
+
+        void CancelBiteSwing()
+        {
+            if (!string.IsNullOrEmpty(biteTrigger)) animator.ResetTrigger(_biteId);
         }
 
         void OnDrawGizmosSelected()

@@ -332,18 +332,25 @@ namespace FishGame
         // ================================================================== buttons
 
         // Every button on every UI Toolkit screen clicks. Close / back buttons get the softer "back" sound.
+        // The click is caught on each panel's top element, which every screen on that panel shares (now and
+        // later), so a screen opened on a known panel clicks at once. Finding new panels means searching the scene
+        // (~1 ms on the island), so after a scene's first seconds that only happens every few seconds.
         void HookButtons()
         {
+            var scene = SceneManager.GetActiveScene();
+            if (scene != _uiScanScene) { _uiScanScene = scene; _uiSceneAt = Time.unscaledTime; _nextUiScan = 0f; }
             if (Time.unscaledTime < _nextUiScan) return;
-            _nextUiScan = Time.unscaledTime + 1f;
+            _nextUiScan = Time.unscaledTime + (Time.unscaledTime - _uiSceneAt < 20f ? 1f : 5f);
             _hookedRoots.RemoveWhere(r => r == null || r.panel == null);
             foreach (var doc in FindObjectsByType<UIDocument>())
             {
-                var root = doc != null ? doc.rootVisualElement : null;
-                if (root == null || !_hookedRoots.Add(root)) continue;
-                root.RegisterCallback<ClickEvent>(OnUiClick, TrickleDown.TrickleDown);
+                var top = doc != null ? doc.rootVisualElement?.panel?.visualTree : null;   // (not on a panel yet: next time)
+                if (top == null || !_hookedRoots.Add(top)) continue;
+                top.RegisterCallback<ClickEvent>(OnUiClick, TrickleDown.TrickleDown);
             }
         }
+        Scene _uiScanScene;
+        float _uiSceneAt;
 
         static void OnUiClick(ClickEvent e)
         {

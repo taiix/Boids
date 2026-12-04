@@ -20,6 +20,10 @@ namespace FishGame
     [RequireComponent(typeof(NetworkIdentity))]
     public class NetworkedSequenceTask : NetworkBehaviour
     {
+        /// <summary>Every puzzle in the world (enabled ones), for <see cref="ReefTasks"/> - searching the scene
+        /// for them cost ~1 ms on the island each time.</summary>
+        public static readonly List<NetworkedSequenceTask> All = new List<NetworkedSequenceTask>();
+
         enum Phase : byte { Idle, Show, Input, Done }
 
         [Header("Rounds")]
@@ -135,6 +139,7 @@ namespace FishGame
 
         void OnEnable()
         {
+            All.Add(this);
             _reset.Enable();
             TerrainNetSync.SeabedChanged += QueueRest;
             _restPending = true;
@@ -142,6 +147,7 @@ namespace FishGame
 
         void OnDisable()
         {
+            All.Remove(this);
             _reset.Disable();
             TerrainNetSync.SeabedChanged -= QueueRest;
             Park(null); // never leave the local fish stuck
@@ -329,11 +335,12 @@ namespace FishGame
         {
             bool holding = Time.time < _messageUntil;
             var lf = LocalFish;
-            bool inIt = lf != null && !lf.IsShark && !Gone(lf) && !_consumed &&
+            bool inIt = lf != null && !lf.IsShark && !Gone(lf) && !_consumed && !MatchHud.RoundOver &&
                         (_phase == Phase.Idle ? IAmJoined : _phase != Phase.Done && (IAmSeer || IAmInputter));
             if (!inIt)
             {
-                if (!holding) SequencePuzzleView.Close(this);   // a shout keeps the last board up for its time
+                // a shout keeps the last board up for its time (not once caught or the round's over)
+                if (!holding || MatchHud.RoundOver || (lf != null && lf.IsBeingEaten)) SequencePuzzleView.Close(this);
                 return;
             }
 

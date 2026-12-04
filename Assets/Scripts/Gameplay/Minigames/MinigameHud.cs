@@ -95,11 +95,20 @@ namespace FishGame
             _doc = gameObject.AddComponent<UIDocument>();
             _doc.panelSettings = settings;
             _doc.sortingOrder = 6;   // above MatchHud (0) and the trash minigame (5), below the pause menu (10)
+            UnityEngine.SceneManagement.SceneManager.activeSceneChanged += OnSceneChanged;
         }
 
         void OnDestroy()
         {
+            UnityEngine.SceneManagement.SceneManager.activeSceneChanged -= OnSceneChanged;
             if (s_instance == this) { RestoreCursor(); s_instance = null; }
+        }
+
+        // This overlay outlives scenes: whatever game was open belonged to the last one (back to the menu, the
+        // lobby or a new round), so it never carries over.
+        void OnSceneChanged(UnityEngine.SceneManagement.Scene from, UnityEngine.SceneManagement.Scene to)
+        {
+            if (s_instance == this && _open) CloseInternal();
         }
 
         VisualElement OpenInternal(string layout, bool freeCursor, bool takesMouse)
