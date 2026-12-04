@@ -146,6 +146,17 @@ namespace FishGame
             _mesh.RecalculateNormals();
         }
 
+        /// <summary>Read a simulated frame out of its mesh ahead of time (FirstUseWarmup, as a round starts). Done
+        /// the first time each frame played instead, it made ~150 KB of garbage a frame through the first leap
+        /// and the first dive, enough to set off a collection mid-splash.</summary>
+        /// <returns>True if it had to read it (false: already read, or nothing to read).</returns>
+        public static bool Prepare(Mesh mesh)
+        {
+            if (mesh == null || !mesh.isReadable || s_frameData.ContainsKey(mesh)) return false;
+            FrameOf(mesh);
+            return true;
+        }
+
         static Frame FrameOf(Mesh mesh)
         {
             if (s_frameData.TryGetValue(mesh, out var frame)) return frame;

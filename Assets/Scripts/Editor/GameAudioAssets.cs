@@ -123,7 +123,11 @@ namespace FishGame
 
         // Music streams (long, played one at a time); effects load decompressed so they start instantly;
         // anything placed in the world is mono so it pans and fades with distance. The long stereo beds (tension
-        // layers, the deep ambience) stay stereo and compressed in memory instead of decompressing ~10 MB each.
+        // layers, the deep ambience) stay stereo and compressed in memory instead of decompressing ~10 MB each -
+        // and so does any other long loop (the trawler's engine, the quake's rumble: 85 s each, which decompressed
+        // whole the moment their event began, stalling the game).
+        const float LongLoopSeconds = 20f;
+
         static void ConfigureImports()
         {
             foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { Root }))
@@ -133,9 +137,11 @@ namespace FishGame
                 bool music = path.Contains("/Music/");
                 bool bed = path.Contains("/Tension/Tension_Drone") || path.Contains("/Tension/Tension_Near") || path.EndsWith("/AmbientDeep.ogg");
                 bool flat = music || bed || path.Contains("/Jingles/") || path.Contains("/Ui/") || path.Contains("/Tension/");
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                bool longLoop = clip != null && clip.length > LongLoopSeconds;
                 var s = imp.defaultSampleSettings;
                 s.loadType = music ? AudioClipLoadType.Streaming
-                           : bed ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+                           : bed || longLoop ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
                 s.compressionFormat = AudioCompressionFormat.Vorbis;
                 s.quality = music ? 0.6f : 0.7f;
                 imp.defaultSampleSettings = s;

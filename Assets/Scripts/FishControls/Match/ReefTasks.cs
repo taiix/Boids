@@ -41,9 +41,6 @@ namespace FishGame
             public bool Complete => total > 0 && done >= total;
         }
 
-        static readonly List<NetworkedSequenceTask> s_puzzles = new List<NetworkedSequenceTask>();
-        static int s_puzzlesFrame = -10;
-
         /// <summary>Every task in this round (done ones too when <paramref name="includeDone"/>), into
         /// <paramref name="into"/> (cleared first).</summary>
         public static void Collect(List<Entry> into, bool includeDone = false)
@@ -68,17 +65,9 @@ namespace FishGame
             into.Add(new Entry { task = task, kind = kind, at = at, done = !open });
         }
 
-        // The reef puzzles have no list of their own; look them up at most once a frame.
-        static List<NetworkedSequenceTask> Puzzles()
-        {
-            if (s_puzzlesFrame != Time.frameCount)
-            {
-                s_puzzlesFrame = Time.frameCount;
-                s_puzzles.Clear();
-                s_puzzles.AddRange(Object.FindObjectsByType<NetworkedSequenceTask>(FindObjectsInactive.Exclude));
-            }
-            return s_puzzles;
-        }
+        // The reef puzzles (their own list: searching the scene for them took ~1 ms on the island, every time the
+        // objectives panel, the hints or the pulse asked).
+        static List<NetworkedSequenceTask> Puzzles() => NetworkedSequenceTask.All;
 
         public static ReefTaskKind KindOf(MinigameStation station) => station switch
         {

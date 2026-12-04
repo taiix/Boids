@@ -143,6 +143,13 @@ namespace ReefRun
                 waited += Time.unscaledDeltaTime;
                 yield return null;
             }
+            // Our own machine making the first trip above the water ready (a second or so; it gives up by
+            // itself), so its stalls happen under the cover rather than mid-round.
+            while (FishGame.FirstUseWarmup.Busy && waited < MaxWaitSeconds)
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
             yield return FadeOutWhenSettled(dur);
         }
 

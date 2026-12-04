@@ -412,8 +412,8 @@ namespace FishGame
                         break;
                     }
 
-            // a school to hide in
-            if (me.TryGetComponent(out FishFlockBlend blend) && blend.FlockInReach)
+            // a school to hide in (looking for one walks every schooling fish: only while the hint is still to come)
+            if (!Seen("school") && me.TryGetComponent(out FishFlockBlend blend) && blend.FlockInReach)
                 if (Offer("school", "SCHOOL", "Press {flock_blend} to hide in this school for a few seconds", 6f, () => blend != null && blend.IsBlending)) return;
 
             // a task close by: what it is and how it works

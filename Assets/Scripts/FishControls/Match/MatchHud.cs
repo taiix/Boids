@@ -119,7 +119,7 @@ namespace FishGame
         HudVoiceLabel _voiceLabel;
         string _clockPlaying, _hungerNormal, _voiceQuiet;   // their usual wordings, as laid out
         ReefGlyph _micIcon;
-        VisualElement _vignette, _whitePop, _vitals, _hungerRow;
+        VisualElement _hud, _vignette, _whitePop, _vitals, _hungerRow;
         FishVitals _feelVitals;
         float _lastHealth = -1f, _lastHunger = -1f;
         float _healthHitAt = -10f, _hungerPopAt = -10f, _lungeReadyAt = -10f, _sonarReadyAt = -10f;
@@ -159,6 +159,7 @@ namespace FishGame
         {
             _root = _doc.rootVisualElement;
             if (_root == null || _root.Q("hud") == null) return;   // not laid out yet
+            _hud = _root.Q("hud");
             // A HUD never takes the mouse - nothing in it, whatever gets added in the UI Builder.
             _root.pickingMode = PickingMode.Ignore;
             _root.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
@@ -250,9 +251,14 @@ namespace FishGame
             _root.style.display = PauseMenu.IsOpen || gameOver ? DisplayStyle.None : DisplayStyle.Flex;
             if (gameOver) return;
 
+            // In the shark's jaws: the break-free meter (RoundScreen) is the only thing on screen. The panels,
+            // tasks and prompts step aside until the fish tears free; the hurt flashes still show.
+            var vitals = FindLocalVitals();
+            bool caught = vitals != null && vitals.TryGetComponent(out FishPlayer me) && RoundScreen.Caught(me);
+            _hud.style.display = caught ? DisplayStyle.None : DisplayStyle.Flex;
+
             UpdateClock();
             UpdateEvent();
-            var vitals = FindLocalVitals();
             UpdateVitals(vitals);
             UpdateFeel(vitals);
             UpdateVoice();
@@ -273,8 +279,11 @@ namespace FishGame
             int s = Mathf.CeilToInt(left);
             if (s != _shownSeconds) { _shownSeconds = s; _clockTime.text = $"{s / 60:00}:{s % 60:00}"; } // no new string every frame
             bool hunt = m.Phase == MatchPhase.Hunt;
+            bool shark = FindLocalShark() != null;   // the fish survive the clock; the shark hunts against it
             _clockLabel.text = m.Phase == MatchPhase.Warmup ? _clockLabel.warmupText
-                             : m.IsPlaying ? _clockPlaying : hunt ? _clockLabel.huntText : _clockLabel.overText;
+                             : m.IsPlaying ? (shark ? _clockLabel.sharkText : _clockPlaying)
+                             : hunt ? (shark ? _clockLabel.sharkHuntText : _clockLabel.huntText)
+                             : _clockLabel.overText;
             bool low = hunt || m.IsPlaying && left <= 60f;
             _clockTime.EnableInClassList("clock-time--low", low);
             _clockFill.EnableInClassList("clock-fill--low", low);

@@ -75,7 +75,7 @@ namespace FishGame
             if (LocalBuried) { TickBuried(); return; }
 
             // Not buried: hold C on the seabed (with the shark about) to dig in.
-            bool canHide = !MinigameHud.IsOpen && !TrashMinigameUI.IsOpen && !_fish.IsOut && !_fish.IsBeingEaten
+            bool canHide = !MinigameHud.IsOpen && !TrashMinigameUI.IsOpen && !_fish.IsOut && !_fish.IsBeingEaten && !MatchHud.RoundOver
                            && !PauseMenu.IsOpen && OnSeabed(out _) && (!RequireShark || SharkClose());
             if (!canHide) { _hold = 0f; return; }
 
@@ -166,7 +166,7 @@ namespace FishGame
 
         void TickBuried()
         {
-            if (_fish.IsOut || _fish.IsBeingEaten) { Unbury(false); return; }
+            if (_fish.IsOut || _fish.IsBeingEaten || MatchHud.RoundOver) { Unbury(false); return; }
             // C dug us in: it only counts as "come out" once it's been let go.
             if (!GameInput.Descend.IsPressed()) _descendReleased = true;
             Vector2 keys = GameInput.Move.ReadPointer();

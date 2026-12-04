@@ -44,12 +44,29 @@ namespace FishGame
         VisualElement _struggle, _struggleFill, _struggleTimeFill;
         Label _struggleSub;
         VisualElement _allyLayer;
-        readonly List<(VisualElement root, Label name, Label distance)> _allyTags = new List<(VisualElement, Label, Label)>();
+        readonly List<Mark> _allyTags = new List<Mark>();
         VisualElement _tagLayer;
-        readonly List<(VisualElement root, Label label)> _taskTags = new List<(VisualElement, Label)>();
+        readonly List<Mark> _taskTags = new List<Mark>();
         VisualElement _pulseLayer, _pulseOrigin;
         Label _pulseOriginLabel;
-        readonly List<(VisualElement root, VisualElement icon, Label label, Label distance)> _pulseMarks = new List<(VisualElement, VisualElement, Label, Label)>();
+        readonly List<Mark> _pulseMarks = new List<Mark>();
+        int _markerMetres = int.MinValue, _pulseOriginMetres = int.MinValue;
+
+        // A marker over something in the world, and what its labels last said: a frame only writes text when
+        // it changes (a new string, a re-layout and a redraw of the panel each time).
+        class Mark
+        {
+            public VisualElement root, icon;
+            public Label label, distance;
+            public int metres = int.MinValue;
+            public int kind = -1;
+            public string text;
+            public bool caught;
+        }
+
+        // Pulse markers made up front, so the pulse's frame doesn't build them (one per task; more are made if
+        // a map has more).
+        const int PulseMarksReady = 24;
         float _struggleShown;
         bool _wasHeld;
         Label _bannerEyebrow, _bannerTitle, _bannerSub, _markerLabel, _spectateName, _spectateHint;
@@ -109,6 +126,7 @@ namespace FishGame
             if (icons != null) _root.styleSheets.Add(icons);
             _pulseLayer = Box(_root, "rs-tag-layer");
             _pulseLayer.pickingMode = PickingMode.Ignore;
+            for (int i = 0; i < PulseMarksReady; i++) _pulseMarks.Add(NewPulseMark());
             _pulseOrigin = Box(_root, "rs-pulse-origin");
             Box(_pulseOrigin, "rs-pulse-origin-ring");
             _pulseOriginLabel = Text(Slab(_pulseOrigin, "rs-pulse-origin-slab"), "rs-pulse-origin-label");
@@ -217,6 +235,32 @@ namespace FishGame
             e.pickingMode = PickingMode.Ignore;
             foreach (var child in e.Children()) SetPickingIgnore(child);
         }
+
+        Mark NewPulseMark()
+        {
+            var k = new Mark { root = Box(_pulseLayer, "rs-pulse") };
+            k.icon = Box(Box(k.root, "rs-pulse-badge"), "task-icon");
+            var slab = Slab(k.root, "rs-pulse-slab");
+            k.label = Text(slab, "rs-pulse-label");
+            k.distance = Text(slab, "rs-pulse-distance");
+            SetPickingIgnore(k.root);
+            k.root.style.display = DisplayStyle.None;
+            return k;
+        }
+
+        // "12 m" on a marker, written only when the whole metres change.
+        static void ShowMetres(Mark k, float metres)
+        {
+            int m = Mathf.RoundToInt(metres);
+            if (m == k.metres) return;
+            k.metres = m;
+            k.distance.text = m + " m";
+        }
+
+        /// <summary>This machine's fish is in the shark's jaws (struggling, or being swallowed): the break-free
+        /// meter is all it sees - no task markers, tags, exit marker or HUD panels.</summary>
+        public static bool Caught(FishPlayer me) =>
+            me != null && !me.IsSharkBody && !me.IsOut && (me.IsHeld || me.IsBeingEaten);
 
         // ------------------------------------------------------------------ per frame
 
@@ -391,14 +435,15 @@ namespace FishGame
             var walls = ArenaWalls.Instance;
             var cam = ViewCamera(me);
             bool show = m != null && walls != null && cam != null && m.ExitWall >= 0 && !m.IsOver
-                        && me != null && !me.IsOut && !ShowingResults;
+                        && me != null && !me.IsOut && !Caught(me) && !ShowingResults;
             _marker.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             if (!show) return;
 
             Vector3 eye = cam.transform.position;
             Vector3 exit = walls.ExitPointNear(m.ExitWall, eye);
             Place(_marker, cam, exit, 0.08f);
-            _markerLabel.text = $"EXIT  {Vector3.Distance(eye, exit):0} m";
+            int metres = Mathf.RoundToInt(Vector3.Distance(eye, exit));
+            if (metres != _markerMetres) { _markerMetres = metres; _markerLabel.text = $"EXIT  {metres} m"; }
         }
 
         // Put a marker over a world point; when that's off to the side or behind, hold it at the edge of the
@@ -432,33 +477,40 @@ namespace FishGame
         void UpdateAllies(FishPlayer me)
         {
             var cam = ViewCamera(me);
-            bool show = cam != null && me != null && !me.IsSharkBody && !me.IsOut && !me.IsHeld && !ShowingResults;
+            bool show = cam != null && me != null && !me.IsSharkBody && !me.IsOut && !Caught(me) && !ShowingResults;
             int n = show ? FishAllies.Marked.Count : 0;
 
             while (_allyTags.Count < n)
             {
-                var tag = Box(_allyLayer, "rs-ally");
-                Box(tag, "rs-ally-pip");
-                var tagSlab = Slab(tag, "rs-ally-slab");
-                var name = Text(tagSlab, "rs-ally-name");
-                var distance = Text(tagSlab, "rs-ally-distance");
-                SetPickingIgnore(tag);
-                _allyTags.Add((tag, name, distance));
+                var a = new Mark { root = Box(_allyLayer, "rs-ally") };
+                Box(a.root, "rs-ally-pip");
+                var tagSlab = Slab(a.root, "rs-ally-slab");
+                a.label = Text(tagSlab, "rs-ally-name");
+                a.distance = Text(tagSlab, "rs-ally-distance");
+                SetPickingIgnore(a.root);
+                _allyTags.Add(a);
             }
 
             Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
             for (int i = 0; i < _allyTags.Count; i++)
             {
-                var (tag, name, distance) = _allyTags[i];
-                if (i >= n) { tag.style.display = DisplayStyle.None; continue; }
+                var a = _allyTags[i];
+                if (i >= n) { a.root.style.display = DisplayStyle.None; continue; }
                 var fish = FishAllies.Marked[i];
-                tag.style.display = DisplayStyle.Flex;
+                a.root.style.display = DisplayStyle.Flex;
                 Vector3 above = fish.transform.position + Vector3.up * 0.8f;
-                bool inView = Place(tag, cam, above, 0.08f);
-                tag.EnableInClassList("edge", !inView);
-                tag.EnableInClassList("caught", fish.IsBeingEaten);
-                name.text = fish.IsBeingEaten ? $"{fish.PlayerName}  CAUGHT!" : fish.PlayerName;
-                distance.text = $"{Vector3.Distance(eye, fish.transform.position):0} m";
+                bool inView = Place(a.root, cam, above, 0.08f);
+                a.root.EnableInClassList("edge", !inView);
+                bool caught = fish.IsBeingEaten;
+                a.root.EnableInClassList("caught", caught);
+                string who = fish.PlayerName;
+                if (caught != a.caught || a.text != who)
+                {
+                    a.caught = caught;
+                    a.text = who;
+                    a.label.text = caught ? $"{who}  CAUGHT!" : who;
+                }
+                ShowMetres(a, Vector3.Distance(eye, fish.transform.position));
             }
         }
 
@@ -467,29 +519,35 @@ namespace FishGame
         void UpdateTaskTags(FishPlayer me)
         {
             var cam = ViewCamera(me);
-            bool show = cam != null && me != null && !me.IsSharkBody && !me.IsOut && !ShowingResults;
+            bool show = cam != null && me != null && !me.IsSharkBody && !me.IsOut && !Caught(me) && !ShowingResults;
             var tags = TaskTags.Active;
             int n = show ? tags.Count : 0;
 
             while (_taskTags.Count < n)
             {
-                var marker = Box(_tagLayer, "rs-tag");
-                Box(marker, "rs-tag-diamond");
-                var label = Text(Slab(marker, "rs-tag-slab"), "rs-tag-label");
-                SetPickingIgnore(marker);
-                _taskTags.Add((marker, label));
+                var t = new Mark { root = Box(_tagLayer, "rs-tag") };
+                Box(t.root, "rs-tag-diamond");
+                t.label = Text(Slab(t.root, "rs-tag-slab"), "rs-tag-label");
+                SetPickingIgnore(t.root);
+                _taskTags.Add(t);
             }
 
             Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
             for (int i = 0; i < _taskTags.Count; i++)
             {
-                var (marker, label) = _taskTags[i];
-                if (i >= n || !TaskTags.Where(tags[i].task, out Vector3 at)) { marker.style.display = DisplayStyle.None; continue; }
-                marker.style.display = DisplayStyle.Flex;
-                bool inView = Place(marker, cam, at + Vector3.up * 1.5f, 0.08f);
-                marker.EnableInClassList("edge", !inView);
-                label.text = $"{tags[i].label.ToUpperInvariant()}  {Vector3.Distance(eye, at):0} m";
-                marker.style.opacity = Mathf.Clamp01((tags[i].until - Time.time) / 5f);
+                var t = _taskTags[i];
+                if (i >= n || !TaskTags.Where(tags[i].task, out Vector3 at)) { t.root.style.display = DisplayStyle.None; continue; }
+                t.root.style.display = DisplayStyle.Flex;
+                bool inView = Place(t.root, cam, at + Vector3.up * 1.5f, 0.08f);
+                t.root.EnableInClassList("edge", !inView);
+                int metres = Mathf.RoundToInt(Vector3.Distance(eye, at));
+                if (metres != t.metres || t.text != tags[i].label)
+                {
+                    t.metres = metres;
+                    t.text = tags[i].label;
+                    t.label.text = $"{t.text.ToUpperInvariant()}  {metres} m";
+                }
+                t.root.style.opacity = Mathf.Clamp01((tags[i].until - Time.time) / 5f);
             }
         }
 
@@ -499,37 +557,31 @@ namespace FishGame
         void UpdatePulseMarkers(FishPlayer me)
         {
             var cam = ViewCamera(me);
-            bool show = cam != null && me != null && !me.IsSharkBody && !me.IsOut && !ShowingResults;
+            bool show = cam != null && me != null && !me.IsSharkBody && !me.IsOut && !Caught(me) && !ShowingResults;
             var marks = ReefPulse.Markers;
             int n = show ? marks.Count : 0;
 
-            while (_pulseMarks.Count < n)
-            {
-                var root = Box(_pulseLayer, "rs-pulse");
-                var icon = Box(Box(root, "rs-pulse-badge"), "task-icon");
-                var slab = Slab(root, "rs-pulse-slab");
-                var label = Text(slab, "rs-pulse-label");
-                var distance = Text(slab, "rs-pulse-distance");
-                SetPickingIgnore(root);
-                _pulseMarks.Add((root, icon, label, distance));
-            }
+            while (_pulseMarks.Count < n) _pulseMarks.Add(NewPulseMark());
 
             Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
             for (int i = 0; i < _pulseMarks.Count; i++)
             {
-                var (root, icon, label, distance) = _pulseMarks[i];
+                var p = _pulseMarks[i];
                 float a = i < n ? ReefPulse.Alpha(marks[i]) : 0f;
-                if (a <= 0f) { root.style.display = DisplayStyle.None; continue; }
+                if (a <= 0f) { p.root.style.display = DisplayStyle.None; continue; }
                 var k = marks[i];
                 Vector3 at = k.task != null && ReefTasks.Where(k.task, out Vector3 live) ? live : k.at;
-                root.style.display = DisplayStyle.Flex;
-                bool inView = Place(root, cam, at + Vector3.up * 1.6f, 0.07f);
-                root.EnableInClassList("edge", !inView);
-                TaskIcon(icon, k.kind);
-                string name = ReefTasks.Label(k.kind).ToUpperInvariant();
-                if (label.text != name) label.text = name;
-                distance.text = $"{Vector3.Distance(eye, at):0} m";
-                root.style.opacity = a;
+                p.root.style.display = DisplayStyle.Flex;
+                bool inView = Place(p.root, cam, at + Vector3.up * 1.6f, 0.07f);
+                p.root.EnableInClassList("edge", !inView);
+                if (p.kind != (int)k.kind)
+                {
+                    p.kind = (int)k.kind;
+                    TaskIcon(p.icon, k.kind);
+                    p.label.text = ReefTasks.Label(k.kind).ToUpperInvariant();
+                }
+                ShowMetres(p, Vector3.Distance(eye, at));
+                p.root.style.opacity = a;
             }
             if (n > 0) SpreadEdgeMarks();
         }
@@ -546,8 +598,9 @@ namespace FishGame
             float pw = _root.resolvedStyle.width, ph = _root.resolvedStyle.height;
             if (!(pw > 0f) || !(ph > 0f)) return;
             _edgeMarks.Clear(); _edgeAt.Clear(); _edgeSize.Clear();
-            foreach (var (root, _, _, _) in _pulseMarks)
+            foreach (var mark in _pulseMarks)
             {
+                var root = mark.root;
                 if (root.style.display != DisplayStyle.Flex || !root.ClassListContains("edge")) continue;
                 _edgeMarks.Add(root);
                 _edgeAt.Add(new Vector2(root.style.left.value.value, root.style.top.value.value));
@@ -609,7 +662,15 @@ namespace FishGame
                 icon.EnableInClassList(TaskIconClass((ReefTaskKind)k), k == (int)kind);
         }
 
-        public static string TaskIconClass(ReefTaskKind kind) => "task-icon--" + kind.ToString().ToLowerInvariant();
+        public static string TaskIconClass(ReefTaskKind kind) => s_iconClasses[(int)kind];
+
+        static readonly string[] s_iconClasses = IconClasses();
+        static string[] IconClasses()
+        {
+            var names = new string[ReefTasks.KindCount];
+            for (int k = 0; k < names.Length; k++) names[k] = "task-icon--" + ((ReefTaskKind)k).ToString().ToLowerInvariant();
+            return names;
+        }
 
         // The shark: where the last Reef Pulse came from, for a few seconds (the wave itself shows it too).
         void UpdatePulseOrigin(FishPlayer me)
@@ -622,7 +683,8 @@ namespace FishGame
             Vector3 at = ReefPulse.SharkOrigin;
             bool inView = Place(_pulseOrigin, cam, at, 0.08f);
             _pulseOrigin.EnableInClassList("edge", !inView);
-            _pulseOriginLabel.text = $"PULSE  {Vector3.Distance(cam.transform.position, at):0} m";
+            int metres = Mathf.RoundToInt(Vector3.Distance(cam.transform.position, at));
+            if (metres != _pulseOriginMetres) { _pulseOriginMetres = metres; _pulseOriginLabel.text = $"PULSE  {metres} m"; }
             _pulseOrigin.style.opacity = Mathf.Clamp01(left / 2f);
         }
 

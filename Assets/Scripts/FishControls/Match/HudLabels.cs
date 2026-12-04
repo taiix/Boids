@@ -6,7 +6,8 @@ namespace FishGame
     // other wordings are set beside it in the layout (Resources/Hud/MatchHud.uxml - select the label in the UI
     // Builder and they're in its Inspector), so none of it lives in code. MatchHud picks which to show.
 
-    /// <summary>The word over the survival clock: its text during the round, and these the rest of the time.</summary>
+    /// <summary>The word over the survival clock: its text during the round, and these the rest of the time.
+    /// The shark isn't surviving anything: it gets its own words for the round and for the final hunt.</summary>
     [UxmlElement]
     public partial class HudClockLabel : Label
     {
@@ -14,6 +15,8 @@ namespace FishGame
         [UxmlAttribute] public string overText = "ROUND OVER";
         [UxmlAttribute] public string huntText = "HUNTED";
         [UxmlAttribute] public string noMatchText = "NO MATCH";
+        [UxmlAttribute] public string sharkText = "HUNT";
+        [UxmlAttribute] public string sharkHuntText = "FINAL HUNT";
     }
 
     /// <summary>The hunger bar's name: its text normally, these once hunger has run out / while it's paused

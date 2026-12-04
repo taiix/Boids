@@ -121,9 +121,9 @@ public class TrashMinigame : NetworkBehaviour, IInteractable
 
     void Minigame()
     {
-        // Stop when the trash is gone, or our fish can't play any more.
-        if (!CanInteract || _fish == null || !_fish.isActiveAndEnabled ||
-            (_fish.TryGetComponent(out FishVitals vitals) && vitals.IsDead) ||
+        // Stop when the trash is gone, or our fish can't play any more (out, caught by the shark, the round over).
+        if (!CanInteract || _fish == null || !_fish.isActiveAndEnabled || _fish.IsOut || _fish.IsBeingEaten ||
+            MatchHud.RoundOver || (_fish.TryGetComponent(out FishVitals vitals) && vitals.IsDead) ||
             (_fish.transform.position - transform.position).sqrMagnitude > maxPushDistance * maxPushDistance)
         {
             EndMinigame();
