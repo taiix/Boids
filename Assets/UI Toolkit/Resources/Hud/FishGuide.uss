@@ -1,0 +1,98 @@
+/* ============================================================
+   REEF RUN - the fish's guide on the HUD (FishGuide.cs, built into MatchHud's "hud" element):
+   objectives panel (top left), Reef Pulse chip (bottom right, where the shark's abilities sit),
+   round briefing (upper middle, under the role banner) and hints (bottom left, over the vitals).
+   Flat look = ReefSlab blocks like the rest of MatchHud.uss; the painted look is at the bottom,
+   under .hud.painted, with the Krita kit's sprites on each panel's paint-plate (HudPaint).
+   Colour jobs: orange = act on this (keys, the count still to do), teal = the team / ready,
+   dim = how-to text. Authored at 1920x1080.
+   ============================================================ */
+
+/* ---------- objectives (out of the left edge) ---------- */
+.fg-panel { position: absolute; left: -24px; top: 24px; width: 340px; padding: 12px 26px 14px 50px; }
+.fg-panel--open { width: 470px; }
+.fg-head { flex-direction: row; align-items: center; }
+.hud .fg-head-title { font-size: 17px; letter-spacing: 2px; color: var(--orange); flex-grow: 1; }
+.hud .fg-head-count { font-size: 24px; color: var(--text); margin-right: 4px; }
+.hud .fg-head-key { height: 26px; min-width: 26px; padding: 0 6px; margin: 0 0 0 8px; font-size: 13px; }
+.fg-bar { height: 6px; margin: 6px 0 8px 0; background-color: var(--track); }
+.fg-bar-fill { height: 6px; width: 0%; background-color: var(--teal-l); }
+
+.fg-row { margin: 2px 0; }
+.fg-row-line { flex-direction: row; align-items: center; height: 30px; }
+.fg-row-icon { width: 28px; height: 28px; margin-right: 10px; }
+.hud .fg-row-name { font-size: 18px; flex-grow: 1; -unity-font-definition: url("../../Fonts/Barlow-SemiBold.ttf"); }
+.hud .fg-row-count { font-size: 20px; color: var(--orange); }
+.fg-row--done { opacity: 0.5; }
+.fg-row-count--done { width: 20px; height: 20px; -unity-background-scale-mode: scale-to-fit;
+                      background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_check.png?fileID=21300000&guid=42b947cadf135244e926d69db90c1b51&type=3#icon_check"); }
+.fg-row-how { margin: 0 0 4px 38px; }
+.fg-row-how .fg-keys-text { color: var(--dim); }
+.fg-row--sub { margin-left: 22px; }
+.fg-row--sub .fg-row-line { height: 26px; }
+.fg-row--sub .fg-row-icon { width: 22px; height: 22px; }
+.hud .fg-row--sub .fg-row-name { font-size: 16px; }
+.hud .fg-row--sub .fg-row-count { font-size: 17px; }
+
+.fg-more { margin-top: 8px; }
+.hud .fg-goal { font-size: 16px; white-space: normal; color: var(--text); margin-bottom: 10px;
+                -unity-font-definition: url("../../Fonts/Barlow-SemiBold.ttf"); }
+.hud .fg-guide-title { font-size: 16px; letter-spacing: 2px; color: var(--teal-l); margin-bottom: 4px; }
+.fg-guide-line { margin: 2px 0; }
+
+/* words and key tiles in a line (MatchHud.FillKeys) */
+.fg-keys { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.hud .fg-keys-text { font-size: 15px; white-space: normal; flex-shrink: 1; margin-right: 6px; }
+.hud .fg-keys .key { height: 24px; min-width: 24px; padding: 0 6px; margin: 0 7px 0 0; font-size: 13px; }
+
+/* ---------- Reef Pulse (out of the right edge, where the shark's ability panel would be) ---------- */
+.fg-pulse { position: absolute; right: -24px; bottom: 102px; flex-direction: row; align-items: center;
+            padding: 8px 64px 8px 26px; opacity: 0.55; }
+.fg-pulse--ready { opacity: 1; }
+.fg-pulse--used { opacity: 0.45; }
+.fg-pulse-icon { width: 40px; height: 40px; -unity-background-scale-mode: scale-to-fit;
+                 background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_reef_pulse.png?fileID=21300000&guid=4ba67d5ef6fd4b73b6ba4ca06c0f16fe&type=3#icon_reef_pulse"); }
+.hud .fg-pulse-key { margin: 0 10px 0 10px; }
+.fg-pulse-words { flex-direction: column; }
+.hud .fg-pulse-label { font-size: 18px; letter-spacing: 2px; color: var(--text); }
+.hud .fg-pulse--ready .fg-pulse-label { color: var(--teal-l); }
+.hud .fg-pulse-by { font-size: 13px; letter-spacing: 1px; color: var(--dim); -unity-font-definition: url("../../Fonts/BarlowCondensed-Bold.ttf"); }
+
+/* ---------- briefing (under the role banner, for the first seconds of a round) ---------- */
+.fg-brief { position: absolute; top: 33%; left: 50%; translate: -50% 0; padding: 16px 36px 16px 36px; align-items: center; }
+.fg-beats { flex-direction: row; }
+.fg-beat { flex-direction: row; align-items: flex-start; width: 270px; margin: 0 10px; }
+.hud .fg-beat-n { font-size: 46px; color: var(--orange); margin: -6px 12px 0 0; }
+.fg-beat-words { flex-shrink: 1; }
+.hud .fg-beat-title { font-size: 24px; letter-spacing: 1px; color: var(--text); }
+.hud .fg-beat-sub { font-size: 16px; color: var(--dim); white-space: normal;
+                    -unity-font-definition: url("../../Fonts/Barlow-SemiBold.ttf"); }
+.fg-brief-foot { flex-direction: row; justify-content: center; margin-top: 12px; }
+.fg-brief-line { margin: 0 14px; }
+.fg-brief-line .fg-keys-text { font-size: 16px; }
+.fg-brief--short { top: 31%; padding: 10px 30px 12px 30px; }
+
+/* ---------- hint (out of the left edge, over the vitals) ---------- */
+.fg-hint { position: absolute; left: -24px; bottom: 154px; max-width: 700px; flex-direction: row; align-items: center;
+           padding: 8px 20px 10px 50px; }
+.hud .fg-hint-tag { font-size: 16px; letter-spacing: 2px; color: var(--orange); margin-right: 14px; }
+.fg-hint-text { flex-direction: row; align-items: center; flex-wrap: wrap; flex-shrink: 1; }
+.hud .fg-hint-words { font-size: 17px; white-space: normal; margin-right: 6px; -unity-font-definition: url("../../Fonts/Barlow-SemiBold.ttf"); }
+.hud .fg-hint-text .key { height: 26px; min-width: 26px; padding: 0 6px; margin: 0 7px 0 0; font-size: 14px; }
+.hud .fg-hint-key { height: 24px; min-width: 24px; padding: 0 6px; margin: 0 0 0 12px; font-size: 12px; opacity: 0.6; }
+
+/* ============================================================ painted (Krita Waterline kit) */
+.hud.painted .fg-panel { left: 26px; top: 20px; padding: 16px 26px 20px 26px; }
+.hud.painted .fg-panel > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_dark.png?fileID=21300000&guid=60713cf7be4231f4598005745dd890e6&type=3#panel_dark"); }
+.hud.painted .fg-bar { background-color: rgba(0, 0, 0, 0); height: 10px;
+                       background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/bar_track.png?fileID=21300000&guid=ad5f921ebf673ed42a1e9d045ae8f56a&type=3#bar_track"); -unity-slice-scale: 0.6px; }
+.hud.painted .fg-bar-fill { height: 10px; background-color: rgba(0, 0, 0, 0);
+                            background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_primary.png?fileID=21300000&guid=82991b0003b91534e865353098dac3f7&type=3#button_primary"); -unity-slice-scale: 0.26px; }
+.hud.painted .fg-pulse { right: 32px; bottom: 108px; padding: 10px 26px 14px 20px; }
+.hud.painted .fg-pulse > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark"); }
+.hud.painted .fg-pulse--ready > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/card_selected.png?fileID=21300000&guid=c27c8cba9f6e7a0459f6e06de9a70752&type=3#card_selected"); -unity-slice-scale: 0.6px; }
+.hud.painted .fg-brief { padding: 20px 40px 24px 40px; }
+.hud.painted .fg-brief > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_dark.png?fileID=21300000&guid=60713cf7be4231f4598005745dd890e6&type=3#panel_dark"); }
+.hud.painted .fg-hint { left: 26px; bottom: 158px; padding: 10px 24px 14px 22px; }
+.hud.painted .fg-hint > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark"); }
+.hud.painted .fg-keys .key, .hud.painted .fg-hint-text .key, .hud.painted .fg-head-key, .hud.painted .fg-hint-key { padding: 0 7px 4px 7px; }

@@ -57,10 +57,6 @@ namespace FishGame
         [Header("Reward")]
         [Tooltip("Points needed to complete the task (a light piece is worth 1, a big one 2).")]
         [SerializeField] int goal = 9;
-        [Tooltip("Seconds off the survival clock for every point of trash sunk.")]
-        [SerializeField] float secondsPerPoint = 4f;
-        [Tooltip("Extra seconds off the clock when the task is completed.")]
-        [SerializeField] float completionSeconds = 30f;
 
         [Header("HUD")]
         [Tooltip("A fish within this many metres of a sinkhole sees how the clean-up is going.")]
@@ -225,15 +221,10 @@ namespace FishGame
             _collected += points;
             MatchLog.Write("trash_sunk", "Trash push", -1f, $"points={points} total={_collected}/{_goal}");
             var match = MatchManager.Instance;
-            if (match != null) match.ReduceRemaining(secondsPerPoint * points);
             if (!_complete && _collected >= _goal)
             {
                 _complete = true;
-                if (match != null)
-                {
-                    match.ReduceRemaining(completionSeconds);
-                    match.TaskCompleted(where, "Reef cleaned");
-                }
+                if (match != null) match.TaskCompleted(where, "Reef cleaned");
                 Debug.Log($"[TrashTask] Reef cleared! ({_collected}/{_goal})");
             }
             PushProgress();

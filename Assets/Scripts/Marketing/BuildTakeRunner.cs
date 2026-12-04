@@ -16,7 +16,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
-public class BuildTakeRunner : MonoBehaviour
+public partial class BuildTakeRunner : MonoBehaviour
 {
     const string Flag = "-reefrun-takes";
     const BindingFlags BF = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static;
@@ -62,6 +62,16 @@ public class BuildTakeRunner : MonoBehaviour
         yield return WaitFor(() => MatchManager.Instance != null && MatchManager.Instance.Phase == MatchPhase.Playing, 240, "round start");
         yield return new WaitForSecondsRealtime(12f);   // the "YOU ARE A FISH" banner
         Log("in the round as " + (Me() != null && Me().IsSharkBody ? "shark" : "fish"));
+
+        // ---- second set (-reefrun-takes2): the minigames played through real input, then shark chases ----
+        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-reefrun-takes2") >= 0)
+        {
+            yield return MinigameTakes();
+            Log("all takes done; quitting");
+            yield return new WaitForSecondsRealtime(2f);
+            Application.Quit();
+            yield break;
+        }
 
         // ---- fish shots (a solo lobby always deals a fish) ----
         if (Me() != null && Me().IsSharkBody) yield return Swap();

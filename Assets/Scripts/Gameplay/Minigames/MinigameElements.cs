@@ -127,14 +127,17 @@ namespace FishGame
             }
             float Y(float v) => Mathf.Lerp(bot - tubeW / 2, top + tubeW / 2, Mathf.Clamp01(v));
 
-            // danger at both ends, warmer as it nears bursting
-            float dz = (bot - top) * 0.07f;
-            Rect(p, x0 + 4, x1 - 4, top + 4, top + dz, Mg.A(Mg.Red, 0.35f + 0.55f * danger));
-            Rect(p, x0 + 4, x1 - 4, bot - dz, bot - 4, Mg.A(Mg.Red, 0.35f + 0.55f * danger));
+            // danger at both ends, warmer as it nears bursting: the round end caps of the glass, filled to
+            // their shape (the needle never goes past where they start)
+            float gx0 = x0 + 4, gx1 = x1 - 4, gt = top + 4, gb = bot - 4;
+            float dz = (gx1 - gx0) / 2 + 2f;
+            Color dc = Mg.A(Mg.Red, 0.35f + 0.55f * danger);
+            CapsuleBand(p, gx0, gx1, gt, gb, gt, gt + dz, dc);
+            CapsuleBand(p, gx0, gx1, gt, gb, gb - dz, gb, dc);
 
-            // the safe band: what to aim for
+            // the safe band: what to aim for (follows the glass's curve if it reaches into a cap)
             float b0 = Y(bandCentre + bandWidth / 2), b1 = Y(bandCentre - bandWidth / 2);
-            Rect(p, x0 + 4, x1 - 4, b0, b1, Mg.A(Mg.Orange, 0.32f));
+            CapsuleBand(p, gx0, gx1, gt, gb, b0, b1, Mg.A(Mg.Orange, 0.32f));
             p.strokeColor = Mg.Orange; p.lineWidth = 3f;
             p.BeginPath(); p.MoveTo(new Vector2(x0 - 6, b0)); p.LineTo(new Vector2(x1 + 6, b0)); p.Stroke();
             p.BeginPath(); p.MoveTo(new Vector2(x0 - 6, b1)); p.LineTo(new Vector2(x1 + 6, b1)); p.Stroke();
@@ -185,6 +188,37 @@ namespace FishGame
             p.fillColor = c; p.BeginPath();
             p.MoveTo(new Vector2(a, t)); p.LineTo(new Vector2(b, t)); p.LineTo(new Vector2(b, u)); p.LineTo(new Vector2(a, u));
             p.ClosePath(); p.Fill();
+        }
+
+        /// <summary>Fill the part of an upright capsule (a..b wide, t..u tall) between heights ya and yb, so a band
+        /// that reaches into a round end follows the curve instead of poking out of it as a rectangle.</summary>
+        static void CapsuleBand(Painter2D p, float a, float b, float t, float u, float ya, float yb, Color c)
+        {
+            float r = (b - a) / 2, cx = (a + b) / 2;
+            ya = Mathf.Max(ya, t); yb = Mathf.Min(yb, u);
+            if (yb - ya < 0.5f) return;
+            float Half(float y)
+            {
+                float cy = y < t + r ? t + r : y > u - r ? u - r : y;
+                float dy = y - cy;
+                return Mathf.Sqrt(Mathf.Max(0f, r * r - dy * dy));
+            }
+            const int n = 24;
+            p.fillColor = c;
+            p.BeginPath();
+            for (int i = 0; i <= n; i++)                 // down the right side
+            {
+                float y = Mathf.Lerp(ya, yb, i / (float)n);
+                var pt = new Vector2(cx + Half(y), y);
+                if (i == 0) p.MoveTo(pt); else p.LineTo(pt);
+            }
+            for (int i = n; i >= 0; i--)                 // back up the left side
+            {
+                float y = Mathf.Lerp(ya, yb, i / (float)n);
+                p.LineTo(new Vector2(cx - Half(y), y));
+            }
+            p.ClosePath();
+            p.Fill();
         }
 
         static void CapsulePath(Painter2D p, float a, float b, float t, float u)

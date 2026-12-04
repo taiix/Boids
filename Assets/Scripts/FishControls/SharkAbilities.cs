@@ -173,6 +173,15 @@ namespace FishGame
         public float LungeCharge => lungeCooldown > 0f ? 1f - Mathf.Clamp01(_lungeCd / lungeCooldown) : 1f;
         public float SonarCharge => sonarCooldown > 0f ? 1f - Mathf.Clamp01(_sonarCd / sonarCooldown) : 1f;
         public float SonarRadius => sonarRadius;
+        /// <summary>How far a lunge carries (metres), for the lock's "in reach" look.</summary>
+        public float LungeReach => lungeSpeed * lungeDuration;
+        /// <summary>Seconds until the jaws can bite again after a catch tore free (0 = free to bite).</summary>
+        public float DazedFor => Mathf.Max(0f, _noBitesUntil - Time.time);
+        /// <summary>The bite's own short cooldown, 0 = just used, 1 = ready (or 0 while holding / dazed).</summary>
+        public float BiteCharge => _holding ? 0f : _noBitesUntil > Time.time ? 1f - Mathf.Clamp01((_noBitesUntil - Time.time) / _lastDaze)
+                                 : attackCooldown > 0f ? 1f - Mathf.Clamp01(_attackCd / attackCooldown) : 1f;
+        public bool BiteReady => !_holding && Time.time >= _noBitesUntil && AttackReady;
+        float _lastDaze = 1f;
 
         /// <summary>A caught player fish is in our jaws (being shaken until it's swallowed or breaks free).</summary>
         public bool IsHolding => _holding;
@@ -314,7 +323,6 @@ namespace FishGame
             // The tell: the body coils and kicks, a thump of the tail and a puff of water off it - fish nearby
             // see and hear it go, though the lunge itself isn't held back.
             _lungingUntil = Time.time + lungeDuration;
-            if (TryGetComponent(out BodyJuice juice)) juice.Punch(-0.09f);
             Vector3 tail = transform.position - transform.forward * 2.2f;
             WaterFx.BubbleBurst(tail, 22, 0.5f, 2.2f, new Vector2(0.03f, 0.08f), -transform.forward * 1.5f);
             WaterFx.Shockwave(tail, 5f, 0.4f);
@@ -527,14 +535,12 @@ namespace FishGame
         {
             GameFeel.HitStop(player ? 0.09f : 0.04f, gameObject);
             GameFeel.Shake(player ? 0.45f : 0.2f);
-            if (TryGetComponent(out BodyJuice juice)) juice.Punch(player ? -0.1f : -0.06f);
         }
 
         /// <summary>Every machine: shake a caught player fish in the jaws (the thrash loop), or stop. While
         /// holding, this shark (on its owner's machine) can't bite anything else.</summary>
         public void SetHolding(bool holding)
         {
-            if (holding && !_holding && TryGetComponent(out BodyJuice juice)) juice.Punch(-0.1f); // the jaws clamp
             _holding = holding;
             if (animator != null && !string.IsNullOrEmpty(holdingBool))
                 animator.SetBool(_holdingId, holding);
@@ -544,13 +550,13 @@ namespace FishGame
         public void PlayDevour()
         {
             TriggerDevour();
-            if (TryGetComponent(out BodyJuice juice)) juice.Punch(-0.08f);
         }
 
         /// <summary>The catch tore free: no bites for <paramref name="seconds"/>, so it gets a head start.</summary>
         public void Stun(float seconds)
         {
             _noBitesUntil = Time.time + seconds;
+            _lastDaze = Mathf.Max(0.1f, seconds);
             _eatWindow = 0f;
         }
 

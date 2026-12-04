@@ -1,0 +1,97 @@
+/* ============================================================
+   REEF RUN - the shark's guide on the HUD (SharkGuide.cs, built into MatchHud's "hud" element):
+   hunt panel (top left, where the fish's objectives sit), bite / lock rows on the ability panel,
+   round briefing (upper middle), hints (bottom left) and the jaws overlay (screen edges).
+   The fish's guide is navy and teal; the shark's is near-black and blood red, its plate bitten.
+   Colour jobs: red = the hunt (what to stop, what you sensed), orange = keys, dim = how-to.
+   Painted look at the bottom, under .hud.painted (Krita: panel_shark_bite, jaws_strip, prey_*,
+   icon_lock, sources .kra beside the PNGs). Authored at 1920x1080.
+   ============================================================ */
+
+/* ---------- hunt panel (out of the left edge) ---------- */
+.sg-panel { position: absolute; left: -24px; top: 24px; width: 380px; padding: 12px 30px 14px 50px; --slab-color: #0c0e14; }
+.sg-head { flex-direction: row; align-items: center; }
+.sg-prey { flex-direction: row; flex-grow: 1; }
+.sg-pip { width: 40px; height: 40px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/prey_alive.png?fileID=21300000&guid=4be5749f372240989e1c7cb6390abde1&type=3#prey_alive"); }
+.sg-pip--gone { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/prey_eaten.png?fileID=21300000&guid=d77467bbda2944d582bebbe25b2d0852&type=3#prey_eaten"); }
+.sg-pip--out { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/prey_escaped.png?fileID=21300000&guid=2ee3455238514b729c8bcf7f9fbf65d4&type=3#prey_escaped"); opacity: 0.75; }
+.hud .sg-objective { font-size: 17px; white-space: normal; margin: 4px 0 6px 0; -unity-font-definition: url("../../Fonts/Barlow-SemiBold.ttf"); }
+.sg-exit { flex-direction: row; align-items: center; }
+.hud .sg-exit-label { font-size: 14px; letter-spacing: 2px; color: var(--dim); width: 96px; }
+.sg-bar { flex-grow: 1; height: 6px; background-color: rgba(255, 107, 107, 0.14); }
+.sg-bar-fill { height: 6px; width: 0%; background-color: rgba(255, 107, 107, 0.55); }
+.sg-bar-fill--hot { background-color: var(--shark); }
+
+/* what the shark sensed lately: icon, what, which way, how far */
+.sg-intel { margin-top: 10px; border-top-width: 1px; border-top-color: rgba(255, 107, 107, 0.25); padding-top: 6px; }
+.sg-intel-row { flex-direction: row; align-items: center; height: 28px; }
+.sg-intel-icon { width: 24px; height: 24px; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.sg-intel-icon--voice { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_heard.png?fileID=21300000&guid=42a0fbb9995930640a96db65c1b59c79&type=3#icon_heard"); -unity-background-image-tint-color: rgb(166, 235, 255); }
+.sg-intel-icon--noise { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_heard.png?fileID=21300000&guid=42a0fbb9995930640a96db65c1b59c79&type=3#icon_heard"); -unity-background-image-tint-color: rgb(237, 209, 153); }
+.sg-intel-icon--task { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_bite.png?fileID=21300000&guid=6f9d7eb29f09c104d8bbd6382f27c980&type=3#icon_bite"); -unity-background-image-tint-color: rgb(255, 184, 77); }
+.sg-intel-icon--pulse { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_reef_pulse.png?fileID=21300000&guid=4ba67d5ef6fd4b73b6ba4ca06c0f16fe&type=3#icon_reef_pulse"); }
+.sg-intel-icon--sonar { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_sonar.png?fileID=21300000&guid=003d50ec29d48fd44b36d393f05955e4&type=3#icon_sonar"); -unity-background-image-tint-color: rgb(255, 107, 107); }
+.hud .sg-intel-what { font-size: 15px; letter-spacing: 1px; flex-grow: 1; color: var(--text); }
+.hud .sg-intel-row--voice .sg-intel-what { color: rgb(166, 235, 255); }
+.hud .sg-intel-row--pulse .sg-intel-what { color: var(--teal-l); }
+.sg-intel-row--new { background-color: rgba(255, 107, 107, 0.16); }
+.sg-intel-arrow { width: 18px; height: 18px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit;
+                   background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/edge_arrow_danger.png?fileID=21300000&guid=8fb0ded5048db2f4a82ca97e9d9034b9&type=3#edge_arrow_danger"); }
+.hud .sg-intel-dist { font-size: 17px; min-width: 52px; -unity-text-align: middle-right; }
+
+/* ---------- ability rows: the bite and the lock join the lunge and sonar; every row gets its icon ---------- */
+.sg-abilities { width: 320px; }
+.sg-aicon { position: absolute; right: 8px; width: 28px; height: 28px; -unity-background-scale-mode: scale-to-fit; }
+.sg-aicon--bite { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_bite.png?fileID=21300000&guid=6f9d7eb29f09c104d8bbd6382f27c980&type=3#icon_bite"); }
+.sg-aicon--lunge { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_lunge.png?fileID=21300000&guid=32d53b73dd1a76b408b1a7c783908ffd&type=3#icon_lunge"); -unity-background-image-tint-color: rgb(255, 255, 255); }
+.sg-aicon--sonar { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_sonar.png?fileID=21300000&guid=003d50ec29d48fd44b36d393f05955e4&type=3#icon_sonar"); }
+.sg-aicon--lock { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_lock.png?fileID=21300000&guid=1f580814ea8140b7a645ab07dc3737c3&type=3#icon_lock"); width: 30px; height: 30px; }
+.sg-arow--lock .afill { width: 100%; }
+.sg-arow--lost { opacity: 1; }
+.hud .sg-arow--lost .alabel { color: var(--shark); }
+
+/* ---------- briefing (under the role banner) ---------- */
+.sg-brief { position: absolute; top: 31%; left: 50%; translate: -50% 0; padding: 14px 40px 18px 40px; align-items: center; --slab-color: #0c0e14; }
+.hud .sg-brief-title { font-size: 30px; letter-spacing: 6px; color: var(--shark); margin-bottom: 8px; }
+.sg-beats { flex-direction: row; }
+.sg-beat { flex-direction: row; align-items: flex-start; width: 280px; margin: 0 10px; }
+.sg-beat-mark { width: 34px; height: 34px; margin: 2px 12px 0 0; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit;
+                 background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_bite.png?fileID=21300000&guid=6f9d7eb29f09c104d8bbd6382f27c980&type=3#icon_bite"); -unity-background-image-tint-color: rgb(255, 107, 107); }
+.sg-beat-words { flex-shrink: 1; }
+.hud .sg-beat-title { font-size: 24px; letter-spacing: 2px; color: var(--text); }
+.hud .sg-beat-sub { font-size: 16px; color: var(--dim); white-space: normal; -unity-font-definition: url("../../Fonts/Barlow-SemiBold.ttf"); }
+.sg-brief-foot { flex-direction: row; justify-content: center; margin-top: 12px; }
+.sg-brief-line { margin: 0 12px; }
+.sg-brief-line .fg-keys-text { font-size: 16px; }
+.sg-brief--short { top: 29%; padding: 10px 30px 12px 30px; }
+
+/* ---------- hint (out of the left edge, over the vitals) ---------- */
+.sg-hint { position: absolute; left: -24px; bottom: 154px; max-width: 720px; flex-direction: row; align-items: center;
+            padding: 8px 22px 10px 50px; --slab-color: #0c0e14; }
+.hud .sg-hint-tag { font-size: 16px; letter-spacing: 2px; color: var(--shark); margin-right: 14px; }
+.sg-hint-text { flex-direction: row; align-items: center; flex-wrap: wrap; flex-shrink: 1; }
+.hud .sg-hint-words { font-size: 17px; white-space: normal; margin-right: 6px; -unity-font-definition: url("../../Fonts/Barlow-SemiBold.ttf"); }
+.hud .sg-hint-text .key { height: 26px; min-width: 26px; padding: 0 6px; margin: 0 7px 0 0; font-size: 14px; }
+
+/* ---------- the jaws: a row of teeth in from the top and bottom edges (SharkGuide moves them) ---------- */
+.sg-jaws { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.sg-jaws-strip { position: absolute; left: 0; right: 0; height: 120px; background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/jaws_strip.png?fileID=21300000&guid=93f0aaf4b8844f0a85826e74b210d4a1&type=3#jaws_strip");
+                  background-repeat: repeat-x; background-size: 512px 120px; }
+.sg-jaws-top { top: 0; }
+.sg-jaws-bottom { bottom: 0; rotate: 180deg; }
+
+/* ============================================================ painted (Krita Waterline kit) */
+.hud.painted .sg-panel { left: 26px; top: 20px; padding: 18px 40px 22px 28px; }
+.hud.painted .sg-panel > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_shark_bite.png?fileID=21300000&guid=5c0045edfd9f4a44b8abf426619ff0dd&type=3#panel_shark_bite"); }
+.hud.painted .sg-bar { height: 8px; background-color: rgba(0, 0, 0, 0);
+                       background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/bar_track_shark.png?fileID=21300000&guid=63a0a3c9d11d5b3458d33c1b2f773594&type=3#bar_track_shark"); -unity-slice-scale: 0.5px; }
+.hud.painted .sg-bar-fill { height: 8px; background-color: rgba(0, 0, 0, 0);
+                            background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_red.png?fileID=21300000&guid=62ad87eae019c0e41831798aba33d6f5&type=3#chip_red"); -unity-slice-scale: 0.2px;
+                            -unity-background-image-tint-color: rgba(255, 255, 255, 0.55); }
+.hud.painted .sg-bar-fill--hot { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.hud.painted .sg-brief { padding: 20px 48px 26px 40px; }
+.hud.painted .sg-brief > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_shark_bite.png?fileID=21300000&guid=5c0045edfd9f4a44b8abf426619ff0dd&type=3#panel_shark_bite"); }
+.hud.painted .sg-hint { left: 26px; bottom: 158px; padding: 10px 26px 14px 22px; }
+.hud.painted .sg-hint > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_shark.png?fileID=21300000&guid=c2705a79134d8274995006028ca4fc54&type=3#panel_shark"); -unity-slice-scale: 0.45px; }
+.hud.painted .sg-abilities { width: 300px; }
+.hud.painted .sg-hint-text .key, .hud.painted .sg-brief .key { padding: 0 7px 4px 7px; }

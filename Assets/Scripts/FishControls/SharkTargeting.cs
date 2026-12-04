@@ -14,7 +14,8 @@ namespace FishGame
     /// Picking is done in screen space rather than with a physics raycast: flock fish have no colliders,
     /// and a fish-sized ray target would be near impossible to hit anyway.
     ///
-    /// Once the exit opens (MatchManager.FishRevealed) every player fish still in the water is revealed:
+    /// During the hunt and once the exit opens (MatchManager.FishRevealed) every player fish still in the
+    /// water is revealed, except one hiding in a school:
     /// tinted and marked on screen at any distance, through rocks and fog, with arrows at the screen edge
     /// for those off to the side or behind - and any of them can be locked, however far away.
     ///
@@ -89,7 +90,30 @@ namespace FishGame
         readonly List<Ripple> _ripples = new List<Ripple>();
         static Texture2D s_ring;
 
-        struct Ripple { public Vector3 pos; public float error; public float born; }
+        /// <summary>What a ripple on the shark's screen is: each has its own look, so a voice never reads as a
+        /// sonar ring or the water moving.</summary>
+        public enum Sense : byte { Voice, Noise, Sonar, Pulse }
+
+        struct Ripple { public Vector3 pos; public float error; public float born; public Sense kind; }
+
+        /// <summary>The local shark sensed something (for SharkGuide's intel and hints): what, where, how rough.</summary>
+        public static event System.Action<Sense, Vector3, float> Sensed;
+        /// <summary>The local shark's lock changed: the new target (null = none) and whether the old one was lost
+        /// (eaten, escaped, out of range) rather than let go.</summary>
+        public static event System.Action<GameObject, bool> LockChanged;
+        /// <summary>A sonar sweep finished counting: how many moving fish it caught.</summary>
+        public static event System.Action<int> SonarDone;
+
+        // Lock feedback: when it landed, and where / when a lost one let go.
+        float _lockedAt = -10f, _lostAt = -10f;
+        Vector3 _lostPos;
+        float _lastPreyCue = -10f;
+        SharkAbilities _jaws;
+        // Sonar contacts, shown as the pulse's front reaches them.
+        readonly List<(FishPlayer fp, float at)> _sonarPending = new List<(FishPlayer, float)>();
+        float _sonarSummaryAt = -1f;
+        int _sonarFound;
+        const float SonarFrontSpeed = 60f;   // m/s: how fast the pulse's front seems to travel
 
         // How fast each player fish is moving, measured here from frame to frame (remote bodies have no
         // velocity of their own), for the sonar.
@@ -111,6 +135,7 @@ namespace FishGame
         {
             if (aimCam == null) aimCam = GetComponentInChildren<Camera>(true);
             _body = GetComponents<Collider>();
+            TryGetComponent(out _jaws);
         }
 
         void OnEnable()
@@ -124,6 +149,9 @@ namespace FishGame
             ProximityVoice.SharkHeard -= OnHeard;
             MatchManager.TaskDone -= OnTaskDone;
             ClearLock();
+            _sonarPending.Clear();
+            _blips.Clear();
+            _sonarSummaryAt = -1f;
             foreach (var f in _revealed) _fx.Remove(f);
             _revealed.Clear();
             foreach (var f in _heard.Keys) _fx.Remove(f);
@@ -139,11 +167,12 @@ namespace FishGame
             TrackMotion();
 
             // Drop the lock if the fish was eaten, destroyed, or got away.
-            if (LockedTarget != null && !StillValid(LockedTarget)) ClearLock();
+            if (LockedTarget != null && !StillValid(LockedTarget)) ClearLock(lost: true);
+            TickSonar();
 
             if (GameInput.LockTarget.WasPressedThisFrame())
             {
-                if (LockedTarget != null) ClearLock();
+                if (LockedTarget != null) ClearLock(lost: false);
                 else LockNearestToCentre();
             }
 
@@ -159,7 +188,11 @@ namespace FishGame
         {
             GatherVisible(requireNearCentre: true);
             if (_visible.Count > 0) SetLock(_visible[0].go);
-            else Flash("Fish is too far");
+            else
+            {
+                Flash("Nothing in reach to lock");
+                if (GameAudio.Lib != null) GameAudio.PlayPitched(GameAudio.Lib.uiBack, 0.35f, 0.8f);
+            }
         }
 
         void CycleTarget()
@@ -255,18 +288,52 @@ namespace FishGame
         void SetLock(GameObject fish)
         {
             if (fish == LockedTarget) return;
-            ClearLock();
+            var was = LockedTarget;
+            LockedTarget = null;
+            if (was != null) Retint(was);
             LockedTarget = fish;
+            _lockedAt = Time.unscaledTime;
             _fx.Remove(fish); // a revealed fish swaps its reveal tint for the lock's
             _fx.Apply(fish, glowColor, tintStrength, solidTint);
+            // the jaws set on it: a hard, low click
+            var lib = GameAudio.Lib;
+            if (lib != null)
+            {
+                GameAudio.PlayPitched(lib.uiConfirm, 0.45f, 0.62f);
+                GameAudio.PlayPitched(GameAudio.Pick(lib.bites), 0.18f, 1.5f);
+            }
+            GameFeel.FovKick(-1.5f);
+            LockChanged?.Invoke(fish, false);
         }
 
-        void ClearLock()
+        /// <summary>Let go of the lock. <paramref name="lost"/>: the fish got away (or was eaten) rather than
+        /// being let go, so the brackets burst off where it was.</summary>
+        void ClearLock(bool lost = false)
         {
             var was = LockedTarget;
             LockedTarget = null;
             if (was == null) return;
             Retint(was);
+            if (!isActiveAndEnabled) return;
+            if (lost)
+            {
+                _lostAt = Time.unscaledTime;
+                _lostPos = was.transform.position;
+                if (GameAudio.Lib != null) GameAudio.PlayPitched(GameAudio.Lib.uiBack, 0.4f, 0.7f);
+            }
+            else if (GameAudio.Lib != null) GameAudio.PlayPitched(GameAudio.Lib.uiClick, 0.3f, 0.75f);
+            LockChanged?.Invoke(null, lost);
+        }
+
+        /// <summary>How long ago (unscaled seconds) the current lock landed.</summary>
+        public float LockAge => Time.unscaledTime - _lockedAt;
+
+        /// <summary>Is any fish (a school fish or a player, the shark can't tell which) near the middle of the
+        /// screen and lockable right now? For SharkGuide's first hint. Not cheap: a few times a second at most.</summary>
+        public bool HasLockableNearCentre()
+        {
+            GatherVisible(requireNearCentre: true);
+            return _visible.Count > 0;
         }
 
         /// <summary>Give a fish the tint it should have now: the lock's, the open exit's, a heard fish's, or none.</summary>
@@ -280,29 +347,49 @@ namespace FishGame
         }
 
         // ---- hearing ----
-        void OnHeard(Vector3 heardAt, float error, GameObject fish) => Reveal(heardAt, error, fish, heardSeconds);
+        void OnHeard(Vector3 heardAt, float error, GameObject fish) => Reveal(heardAt, error, fish, heardSeconds, Sense.Voice);
 
         /// <summary>Every shark on this machine hears a noise (e.g. a fish twitching in the sand): a ripple at
         /// <paramref name="at"/>, and the fish tinted and lockable for a moment.</summary>
         public static void HearNoise(Vector3 at, float error, GameObject fish)
         {
             foreach (var t in FindObjectsByType<SharkTargeting>(FindObjectsInactive.Exclude))
-                if (t.isActiveAndEnabled) t.Reveal(at, error, fish, t.heardSeconds);
+                if (t.isActiveAndEnabled) t.Reveal(at, error, fish, t.heardSeconds, Sense.Noise);
+        }
+
+        /// <summary>Every shark on this machine is shown where a Reef Pulse was sent from (its own ripple look).</summary>
+        public static void HearPulse(Vector3 origin)
+        {
+            foreach (var t in FindObjectsByType<SharkTargeting>(FindObjectsInactive.Exclude))
+                if (t.isActiveAndEnabled) t.Reveal(origin, 0f, null, 0f, Sense.Pulse);
         }
 
         // Buried in the sand and not heard (or revealed): the shark doesn't see it.
         static bool Buried(GameObject f) => f.TryGetComponent(out FishPlayer fp) && fp.IsBuried;
 
         // A ripple at heardAt; a named fish is also tinted and lockable for `seconds`.
-        void Reveal(Vector3 at, float error, GameObject fish, float seconds)
+        void Reveal(Vector3 at, float error, GameObject fish, float seconds, Sense kind)
         {
-            _ripples.Add(new Ripple { pos = at, error = error, born = Time.time });
+            _ripples.Add(new Ripple { pos = at, error = error, born = Time.time, kind = kind });
             if (_ripples.Count > 16) _ripples.RemoveAt(0);
+            if (kind != Sense.Sonar) Sensed?.Invoke(kind, at, error);
             if (fish == null || fish == gameObject) return;
             bool fresh = !_heard.ContainsKey(fish);
             float until = Time.time + seconds;
             if (fresh || _heard[fish] < until) _heard[fish] = until;
-            if (fresh) Retint(fish);
+            if (fresh)
+            {
+                Retint(fish);
+                PreyCue();
+            }
+        }
+
+        // A fish has just given itself away: a low double beat, felt more than heard (not too often).
+        void PreyCue()
+        {
+            if (Time.unscaledTime - _lastPreyCue < 2.5f || GameAudio.Lib == null) return;
+            _lastPreyCue = Time.unscaledTime;
+            GameAudio.PlayPitched(GameAudio.Lib.heartbeat, 0.35f, 0.8f);
         }
 
         // ---- sonar ----
@@ -312,20 +399,55 @@ namespace FishGame
         public int SonarSweep(Vector3 from, float radius, float movingSpeed, float seconds)
         {
             // The pulse itself: one wide ring spreading from the shark.
-            _ripples.Add(new Ripple { pos = from, error = radius * 0.5f, born = Time.time });
+            _ripples.Add(new Ripple { pos = from, error = radius * 0.5f, born = Time.time, kind = Sense.Sonar });
+            // Who it caught is decided now; each one lights up as the pulse's front reaches it.
+            _sonarPending.Clear();
             int found = 0;
             foreach (var kv in _motion)
             {
                 var fp = kv.Key;
                 if (fp == null || !IsHuntable(fp)) continue;
-                if ((fp.transform.position - from).sqrMagnitude > radius * radius) continue;
+                float d = Vector3.Distance(fp.transform.position, from);
+                if (d > radius) continue;
                 if (kv.Value.speed < movingSpeed) continue;
-                Reveal(fp.transform.position, 0f, fp.gameObject, seconds);
+                _sonarPending.Add((fp, Time.unscaledTime + d / SonarFrontSpeed));
                 found++;
             }
-            Flash(found == 0 ? "Sonar: nothing moving" : found == 1 ? "Sonar: 1 fish moving!" : $"Sonar: {found} fish moving!");
+            _sonarFound = found;
+            _sonarSeconds = seconds;
+            _sonarSummaryAt = Time.unscaledTime + radius / SonarFrontSpeed + 0.1f;
             return found;
         }
+
+        float _sonarSeconds;
+
+        // The sweep's contacts, one by one as its front passes them, each with a ping; then the count.
+        void TickSonar()
+        {
+            float now = Time.unscaledTime;
+            for (int i = _sonarPending.Count - 1; i >= 0; i--)
+            {
+                var (fp, at) = _sonarPending[i];
+                if (now < at) continue;
+                _sonarPending.RemoveAt(i);
+                if (fp == null || !IsHuntable(fp)) continue;
+                Reveal(fp.transform.position, 0f, fp.gameObject, _sonarSeconds, Sense.Sonar);
+                _blips.Add((fp.transform.position, now));
+                if (GameAudio.Lib != null) GameAudio.PlayPitched(GameAudio.Lib.sonar, 0.35f, 1.9f + 0.15f * _blips.Count);
+            }
+            if (_sonarSummaryAt > 0f && now >= _sonarSummaryAt && _sonarPending.Count == 0)
+            {
+                _sonarSummaryAt = -1f;
+                int n = _sonarFound;
+                Flash(n == 0 ? "Nothing moving" : n == 1 ? "1 fish moving" : $"{n} fish moving");
+                if (n == 0 && GameAudio.Lib != null) GameAudio.PlayPitched(GameAudio.Lib.uiBack, 0.3f, 0.6f);
+                SonarDone?.Invoke(n);
+            }
+            _blips.RemoveAll(b => now - b.at > 1.2f);
+        }
+
+        // Sonar contacts on screen: a hard red ping where each one was caught.
+        readonly List<(Vector3 pos, float at)> _blips = new List<(Vector3, float)>();
 
         bool IsHuntable(FishPlayer fp) =>
             fp.gameObject != gameObject && fp.isActiveAndEnabled && !fp.IsSharkBody && !fp.IsOut && !fp.IsBeingEaten && !fp.IsBuried;
@@ -353,8 +475,11 @@ namespace FishGame
         void OnTaskDone(Vector3 where, string what)
         {
             _tasks.Add(new TaskMark { pos = where, what = what, until = Time.time + taskMarkerSeconds });
-            Flash($"The fish finished a task: {what}!");
+            Flash($"Task done: {what}");
         }
+
+        /// <summary>Where the fish finished tasks lately (for SharkGuide's intel).</summary>
+        public float TaskMarkerSeconds => taskMarkerSeconds;
 
         // Heard fish stop being lockable once the time runs out (or they leave the water).
         void RefreshHeard()
@@ -373,7 +498,8 @@ namespace FishGame
             }
         }
 
-        // Once the exit opens, every player fish still in the water is revealed to the shark.
+        // During the hunt and the escape, every player fish still in the water is revealed to the shark, except
+        // those hiding in a school: they drop off the shark's screen until they swim out of it.
         void RefreshRevealed()
         {
             _revealScratch.Clear();
@@ -381,7 +507,7 @@ namespace FishGame
             if (match != null && match.FishRevealed)
                 foreach (var fp in FishPlayer.All)
                     if (fp != null && fp.gameObject != gameObject && fp.gameObject.activeInHierarchy && !fp.IsSharkBody
-                        && !fp.IsOut && !fp.IsBeingEaten)
+                        && !fp.IsOut && !fp.IsBeingEaten && !fp.InSchool)
                         _revealScratch.Add(fp.gameObject);
 
             _dropScratch.Clear();
@@ -407,15 +533,80 @@ namespace FishGame
             if (cam != null && _ripples.Count > 0) DrawRipples(cam);
             if (cam != null && _tasks.Count > 0) DrawTasks(cam);
             if (cam != null && _revealed.Count > 0) DrawRevealed(cam);
-            if (showMarker && LockedTarget != null && cam != null)
+            if (cam != null && _blips.Count > 0) DrawBlips(cam);
+            if (showMarker && cam != null) DrawLock(cam);
+        }
+
+        GUIStyle _lockStyle;
+
+        // The lock: brackets that snap in from wide when it lands, tighten and turn white-hot while the fish is in
+        // lunge reach, with the distance under them. A lost lock's brackets burst outward and fade where it was.
+        void DrawLock(Camera cam)
+        {
+            float now = Time.unscaledTime;
+            if (_lockStyle == null)
+                _lockStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = 13, fontStyle = FontStyle.Bold };
+            if (LockedTarget != null)
             {
-                Vector3 sp = cam.WorldToScreenPoint(LockedTarget.transform.position);
+                Vector3 pos = LockedTarget.transform.position;
+                Vector3 sp = cam.WorldToScreenPoint(pos);
+                float dist = Vector3.Distance(transform.position, pos);
                 if (sp.z > 0f)
                 {
                     // Brackets shrink with distance, but never below a readable size.
                     float size = Mathf.Clamp(600f / sp.z, 28f, 90f);
-                    DrawBrackets(new Vector2(sp.x, Screen.height - sp.y), size, glowColor);
+                    float t = Mathf.Clamp01((now - _lockedAt) / 0.18f);
+                    size *= Mathf.Lerp(2.4f, 1f, 1f - (1f - t) * (1f - t));
+                    bool reach = _jaws != null && _jaws.LungeReady && dist <= _jaws.LungeReach;
+                    var col = glowColor;
+                    if (t < 1f) col = Color.Lerp(Color.white, glowColor, t);
+                    else if (reach)
+                    {
+                        size *= 0.82f + 0.05f * Mathf.Sin(now * 14f);
+                        col = Color.Lerp(glowColor, new Color(1f, 0.9f, 0.8f), 0.5f);
+                    }
+                    var c = new Vector2(sp.x, Screen.height - sp.y);
+                    DrawBrackets(c, size, col, reach ? 3f : 2f);
+                    _lockStyle.normal.textColor = col;
+                    GUI.Label(new Rect(c.x - 50f, c.y + size * 0.5f + 3f, 100f, 20f), $"{dist:0} m", _lockStyle);
                 }
+                else
+                {
+                    // behind us: a marker held at the screen's edge
+                    var at = EdgePoint(sp, Mathf.Min(Screen.width, Screen.height) * 0.06f);
+                    DrawBrackets(at, 26f, glowColor, 2f);
+                }
+            }
+
+            float lost = now - _lostAt;
+            if (LockedTarget == null && lost < 0.5f)
+            {
+                Vector3 sp = cam.WorldToScreenPoint(_lostPos);
+                if (sp.z > 0f)
+                {
+                    float a = 1f - lost / 0.5f;
+                    float size = Mathf.Clamp(600f / sp.z, 28f, 90f) * (1f + lost * 2.5f);
+                    var c = new Vector2(sp.x, Screen.height - sp.y);
+                    DrawBrackets(c, size, new Color(glowColor.r, glowColor.g, glowColor.b, a), 2f);
+                    _lockStyle.normal.textColor = new Color(1f, 1f, 1f, a);
+                    GUI.Label(new Rect(c.x - 50f, c.y - 9f, 100f, 20f), "LOST", _lockStyle);
+                }
+            }
+        }
+
+        // Sonar contacts: a red diamond that punches in and shrinks away where each fish was caught moving.
+        void DrawBlips(Camera cam)
+        {
+            float now = Time.unscaledTime, inset = Mathf.Min(Screen.width, Screen.height) * 0.06f;
+            foreach (var (pos, at) in _blips)
+            {
+                float t = Mathf.Clamp01((now - at) / 1.2f);
+                Vector3 sp = cam.WorldToScreenPoint(pos);
+                bool on = sp.z > 0f && sp.x > inset && sp.x < Screen.width - inset && sp.y > inset && sp.y < Screen.height - inset;
+                Vector2 c = on ? new Vector2(sp.x, Screen.height - sp.y) : EdgePoint(sp, inset);
+                float s = Mathf.Lerp(34f, 12f, t);
+                DrawDiamond(c, s, new Color(revealColor.r, revealColor.g, revealColor.b, 1f - t));
+                if (on) DrawBrackets(c, Mathf.Lerp(20f, 70f, t), new Color(1f, 1f, 1f, 0.8f * (1f - t)), 2f);
             }
         }
 
@@ -493,6 +684,7 @@ namespace FishGame
         void DrawRipples(Camera cam)
         {
             var ring = RingTexture();
+            var waves = SoundTexture();
             float h = Screen.height, inset = Mathf.Min(Screen.width, h) * 0.06f;
             float pxPerMetreAt1 = h / (2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad));
             var prev = GUI.color;
@@ -514,23 +706,83 @@ namespace FishGame
                     radius = 26f;
                 }
 
+                Color col = RippleColor(r.kind);
                 // The rough area, faint and steady, so a far voice reads as "somewhere in here".
-                if (onScreen && r.error > 1.5f)
+                if (onScreen && r.error > 1.5f && r.kind != Sense.Sonar)
                 {
-                    GUI.color = new Color(heardColor.r, heardColor.g, heardColor.b, 0.22f * (1f - age));
+                    GUI.color = new Color(col.r, col.g, col.b, 0.22f * (1f - age));
                     GUI.DrawTexture(new Rect(c.x - radius, c.y - radius, radius * 2f, radius * 2f), ring);
                 }
-                // Two rings spreading out, the second a beat behind the first.
-                for (int i = 0; i < 2; i++)
+                // A voice is drawn as sound, not water: arcs thrown out to both sides, three beats, and a solid
+                // dot where it came from. Everything else spreads as rings (sonar one hard ring, a noise two).
+                bool voice = r.kind == Sense.Voice;
+                int beats = voice ? 3 : r.kind == Sense.Sonar ? 1 : 2;
+                for (int i = 0; i < beats; i++)
                 {
-                    float t = Mathf.Clamp01((age - i * 0.25f) / 0.75f);
+                    float t = Mathf.Clamp01((age - i * (voice ? 0.18f : 0.25f)) / 0.75f);
                     if (t <= 0f) continue;
-                    float s = radius * Mathf.Lerp(0.15f, 1f, 1f - (1f - t) * (1f - t));
-                    GUI.color = new Color(heardColor.r, heardColor.g, heardColor.b, 0.9f * (1f - t));
-                    GUI.DrawTexture(new Rect(c.x - s, c.y - s, s * 2f, s * 2f), ring);
+                    float s = radius * Mathf.Lerp(voice ? 0.25f : 0.15f, 1f, 1f - (1f - t) * (1f - t));
+                    GUI.color = new Color(col.r, col.g, col.b, 0.95f * (1f - t));
+                    GUI.DrawTexture(new Rect(c.x - s, c.y - s, s * 2f, s * 2f), voice ? waves : ring);
+                }
+                if (voice)
+                {
+                    GUI.color = new Color(col.r, col.g, col.b, 1f - age);
+                    float d = Mathf.Lerp(9f, 6f, age);
+                    GUI.DrawTexture(new Rect(c.x - d * 0.5f, c.y - d * 0.5f, d, d), DotTexture());
                 }
             }
             GUI.color = prev;
+        }
+
+        Color RippleColor(Sense kind) => kind switch
+        {
+            Sense.Voice => heardColor,
+            Sense.Noise => new Color(0.93f, 0.82f, 0.6f),   // sand
+            Sense.Sonar => revealColor,
+            _ => new Color(0.17f, 0.76f, 0.77f),            // the fish's pulse teal
+        };
+
+        static Texture2D s_sound, s_dot;
+
+        // Sound arcs: a pair of thick arcs opening left and right, like the voice glyph, made once.
+        static Texture2D SoundTexture()
+        {
+            if (s_sound != null) return s_sound;
+            const int size = 128;
+            const float outer = size * 0.5f - 2f, width = 3.5f;
+            s_sound = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    Vector2 v = new Vector2(x + 0.5f - size * 0.5f, y + 0.5f - size * 0.5f);
+                    float d = v.magnitude;
+                    float ang = Mathf.Abs(Mathf.Atan2(v.y, Mathf.Abs(v.x))) * Mathf.Rad2Deg;   // 0 = straight out to a side
+                    float arc = Mathf.Clamp01((48f - ang) / 8f);
+                    float a = Mathf.Clamp01(1f - Mathf.Abs(d - (outer - width)) / width) * arc;
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+                }
+            s_sound.SetPixels32(px);
+            s_sound.Apply();
+            return s_sound;
+        }
+
+        static Texture2D DotTexture()
+        {
+            if (s_dot != null) return s_dot;
+            const int size = 32;
+            s_dot = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(size * 0.5f, size * 0.5f));
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(size * 0.5f - 1f - d) * 255f));
+                }
+            s_dot.SetPixels32(px);
+            s_dot.Apply();
+            return s_dot;
         }
 
         // A thin white ring with soft edges, made once.
@@ -564,9 +816,9 @@ namespace FishGame
             GUI.color = prevColor;
         }
 
-        internal static void DrawBrackets(Vector2 c, float size, Color col)
+        internal static void DrawBrackets(Vector2 c, float size, Color col, float t = 2f)
         {
-            float h = size * 0.5f, len = size * 0.3f, t = 2f;
+            float h = size * 0.5f, len = size * 0.3f;
             var tex = Texture2D.whiteTexture;
             var prev = GUI.color;
             GUI.color = col;

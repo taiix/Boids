@@ -14,7 +14,6 @@ namespace FishGame
         protected override string Layout => "Leak";
         protected override string Prompt => "seal the leak";
         protected override string TaskName => "Leak sealed";
-        protected override float RewardSeconds => 20f;
         protected override bool UsesSideKeys => true;
         protected override string DoneWord => "PLUGGED";
 

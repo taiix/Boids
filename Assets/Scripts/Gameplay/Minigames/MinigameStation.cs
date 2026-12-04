@@ -10,7 +10,7 @@ namespace FishGame
     /// trigger and press E (<see cref="FishInteract"/>): your fish stops and faces it, the camera turns to
     /// it, and the minigame's overlay opens (<see cref="MinigameHud"/>). Moving (WASD / stick / D-pad /
     /// down), pressing E again, dying or drifting off ends it. Solve it and the server checks you're
-    /// really there, marks it done for everyone, takes time off the survival clock and tells the shark
+    /// really there, marks it done for everyone, counts it toward opening the exit and tells the shark
     /// where (<see cref="MatchManager.TaskCompleted"/>) - finishing a task is loud.
     ///
     /// Subclasses build their own look (<see cref="BuildLooks"/>) - they're made in code, not prefabs
@@ -34,7 +34,6 @@ namespace FishGame
         protected abstract string Layout { get; }          // Resources/Hud/Minigames/<Layout>.uxml
         protected abstract string Prompt { get; }          // "seal the leak" -> "Press E to seal the leak"
         protected abstract string TaskName { get; }        // shown to everyone (and the shark) when done
-        protected virtual float RewardSeconds => 20f;      // off the survival clock
         protected virtual float TriggerRadius => 2.6f;
         protected virtual bool FreeCursor => false;
         protected virtual bool TakesMouse => false;
@@ -190,12 +189,8 @@ namespace FishGame
             if (_done) return;
             _done = true;
             if (Offline) OnDoneChanged(false, true);   // no SyncVar hook offline
-            if (MatchManager.Instance != null)
-            {
-                MatchManager.Instance.ReduceRemaining(RewardSeconds);
-                MatchManager.Instance.TaskCompleted(transform.position, TaskName);
-            }
-            Debug.Log($"[Minigame] {name}: {TaskName} - {RewardSeconds:0} s off the clock.");
+            if (MatchManager.Instance != null) MatchManager.Instance.TaskCompleted(transform.position, TaskName);
+            Debug.Log($"[Minigame] {name}: {TaskName} done.");
         }
 
         // ------------------------------------------------------------------ helpers

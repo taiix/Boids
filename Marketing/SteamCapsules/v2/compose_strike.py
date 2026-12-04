@@ -25,32 +25,49 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = Path(__file__).parent
 ASSETS = HERE / "editor" / "assets"
 OUT = HERE / "final"
-TITLE = Image.open(ASSETS / "title_B.png").convert("RGBA")
+# PHOTO mode (python compose_strike.py photo): the original v2 strike render exactly as it came out of Unity
+# (plates/v2_strike_<format>.png: shark, clownfish and school where the camera saw them), with only the
+# painted title and its scrim added. Written to final_photo/.
+import sys
+PHOTO = len(sys.argv) > 1 and sys.argv[1] == "photo"
+if PHOTO:
+    OUT = HERE / "final_photo"
+# where the photo's own fish and shark leave room for the title (only used in PHOTO mode)
+PHOTO_TITLE = {
+    "header_capsule_920x430": ((0.56, 0.57, 0.775), (0.78, 0.46, 0.57, 0.79, 0.62)),
+    "vertical_capsule_748x896": ((0.8, 0.55, 0.905), (1.0, 0.28, 0.55, 0.9, 0.68)),
+    "library_capsule_600x900": ((0.8, 0.55, 0.905), (1.0, 0.28, 0.55, 0.9, 0.68)),
+}
+# The title, painted in Krita over the M3 letter shapes (painted/plan_title.py; Krita source title_painted.kra)
+TITLE = Image.open(ASSETS / "title_painted.png").convert("RGBA")
 SCRIM_RGB = (6, 44, 64)
 
 # Per format, in format pixels / fractions:
 #   title: (width as fraction of W, centre x frac, centre y frac) or None
 #   scrim: (w frac, h frac, cx frac, cy frac, opacity)
 #   shark: (dx, dy, scale)   moves the shark layer (and its fins) about its own centre
-#   fish:  (dx, dy, scale, rotate deg) or None to leave it out
-#   Layers the render cut at the frame edge (vertical/library fish and shark) stay flush with that edge:
-#   dx 0, scale 1, no rotation, so the cut never shows.
+#   fish:  (length, gap, rise, tilt) or None to leave it out. The fish is placed from the shark's jaw, found
+#          in the shark render itself (the pink of its open mouth): it flees just ahead of the bite, nose away.
+#          length = fish length as a multiple of the shark's height (so it's a small fish, not a second shark),
+#          gap = space between the fish's tail and the teeth (x shark height), rise = up (-) / down (+),
+#          tilt = degrees, nose up. One clean side-on render of the fish is used for every format.
+#   The shark render is cut at the frame edge in the tall formats: it stays flush with that edge (dx 0, scale 1).
 LAYOUT = {
     # the main capsule keeps the placement you made in the editor (layouts/main_capsule_1232x706.json)
     "main_capsule_1232x706": dict(title=(0.58, 0.531, 0.725), scrim=(0.78, 0.46, 0.53, 0.73, 0.6),
-                                  shark=(-39, -3, 1.0), fish=(75, -18, 0.735, -7.8)),
+                                  shark=(-39, -3, 1.0), fish=(0.7, 0.16, -0.03, -8.0)),
     "header_capsule_920x430": dict(title=(0.58, 0.54, 0.735), scrim=(0.8, 0.5, 0.54, 0.75, 0.62),
-                                   shark=(-20, -28, 1.0), fish=(-38, -30, 0.72, -7.8)),
+                                   shark=(-20, -28, 1.0), fish=(0.7, 0.16, -0.03, -8.0)),
     "small_capsule_462x174": dict(title=(0.66, 0.37, 0.56), scrim=(0.82, 0.9, 0.37, 0.56, 0.7),
                                   shark=(78, 6, 0.95), fish=None),
     "vertical_capsule_748x896": dict(title=(0.86, 0.5, 0.86), scrim=(1.0, 0.34, 0.5, 0.86, 0.65),
-                                     shark=(0, -95, 1.0), fish=(0, -95, 1.0, 0.0)),
+                                     shark=(0, -95, 1.0), fish=(0.7, 0.16, -0.05, -8.0)),
     "library_capsule_600x900": dict(title=(0.86, 0.5, 0.86), scrim=(1.0, 0.34, 0.5, 0.86, 0.65),
-                                    shark=(0, -95, 1.0), fish=(0, -95, 1.0, 0.0)),
+                                    shark=(0, -95, 1.0), fish=(0.7, 0.16, -0.05, -8.0)),
     "keyart_3840x2160": dict(title=(0.58, 0.531, 0.72), scrim=(0.78, 0.46, 0.53, 0.73, 0.6),
-                             shark=(-120, -40, 1.0), fish=(160, -10, 0.74, -7.8)),
-    "library_hero_3840x1240": dict(title=None, scrim=None, shark=(0, 0, 1.0), fish=(0, 0, 0.85, -6.0)),
-    "page_background_1438x810": dict(title=None, scrim=None, shark=(0, 0, 1.0), fish=(0, 0, 0.8, -7.8)),
+                             shark=(-120, -40, 1.0), fish=(0.7, 0.16, -0.03, -8.0)),
+    "library_hero_3840x1240": dict(title=None, scrim=None, shark=(0, 0, 1.0), fish=(0.7, 0.16, -0.03, -8.0)),
+    "page_background_1438x810": dict(title=None, scrim=None, shark=(0, 0, 1.0), fish=(0.7, 0.16, -0.03, -8.0)),
 }
 OUTPUT = {
     "main_capsule_1232x706": "store/main_capsule_1232x706", "header_capsule_920x430": "store/header_capsule_920x430",
@@ -70,11 +87,49 @@ def place(canvas, layer, rect, dx=0, dy=0, scale=1.0, rot=0.0):
     canvas.alpha_composite(im, (round(cx - im.width / 2), round(cy - im.height / 2)))
 
 
+FISH = None
+
+
+def fish_render():
+    """The cleanest, biggest side-on render of the player fish (the 4K key art's), trimmed to the fish."""
+    global FISH
+    if FISH is None:
+        f = Image.open(ASSETS / "keyart_3840x2160" / "fish.png").convert("RGBA")
+        FISH = f.crop(f.getbbox())
+    return FISH
+
+
+def jaw_point(d, rect, dx, dy, scale):
+    """Front of the shark's open mouth (the pink inside of it), in format pixels, after moving the shark."""
+    x, y, w, h = rect
+    s = np.asarray(Image.open(d / "shark.png").convert("RGBA")).astype(int)
+    r, g, b, a = s[..., 0], s[..., 1], s[..., 2], s[..., 3]
+    ys, xs = np.nonzero((a > 200) & (r > g + 15) & (r > b + 25) & (r > 90))
+    if len(xs) < 20:
+        return None
+    fx, fy = np.percentile(xs, 3) / s.shape[1], ys.mean() / s.shape[0]
+    cx, cy = x + w / 2 + dx, y + h / 2 + dy
+    return (cx + (x + fx * w - (x + w / 2)) * scale, cy + (y + fy * h - (y + h / 2)) * scale)
+
+
+def put_fish(canvas, bg, jaw, shark_h, spec):
+    length, gap, rise, tilt = spec
+    f = fish_render()
+    fw = shark_h * length
+    fh = fw * f.height / f.width
+    tail_x = jaw[0] - shark_h * gap
+    cx, cy = tail_x - fw / 2, jaw[1] + shark_h * rise
+    rect = (round(cx - fw / 2), round(cy - fh / 2), round(fw), round(fh))
+    g = grade_fish(f.resize((rect[2], rect[3]), Image.LANCZOS), bg, rect)
+    g = g.rotate(-tilt, resample=Image.BICUBIC, expand=True)
+    canvas.alpha_composite(g, (round(cx - g.width / 2), round(cy - g.height / 2)))
+
+
 def grade_fish(fish, bg, rect):
     """Pull the scene's water into the in-engine fish render so it sits in the water instead of on it."""
     x, y, w, h = rect
     a = np.asarray(fish).astype(np.float32)
-    around = np.asarray(bg.crop((max(0, x - 40), max(0, y - 40), x + w + 40, y + h + 40)).convert("RGB")).reshape(-1, 3)
+    around = np.asarray(bg.crop((max(0, x - 40), max(0, y - 40), max(1, x + w + 40), max(1, y + h + 40))).convert("RGB")).reshape(-1, 3)
     water = np.median(around, axis=0)
     rgb = a[:, :, :3]
     grey = rgb @ np.array([0.3, 0.59, 0.11])
@@ -108,6 +163,19 @@ def compose(fmt):
     layers = {k: (v["x"], v["y"], v["w"], v["h"]) for k, v in man["layers"].items()}
     d = ASSETS / fmt
     bg = Image.open(d / "background.png").convert("RGBA")
+    if PHOTO:
+        canvas = Image.open(HERE / "plates" / f"v2_strike_{fmt}.png").convert("RGBA")
+        if fmt in PHOTO_TITLE:
+            L = dict(L, title=PHOTO_TITLE[fmt][0], scrim=PHOTO_TITLE[fmt][1])
+        if L["scrim"]:
+            canvas.alpha_composite(scrim((W, H), L["scrim"]))
+        if L["title"]:
+            tw_f, tcx, tcy = L["title"]
+            tw = W * tw_f
+            th = tw * TITLE.height / TITLE.width
+            canvas.alpha_composite(TITLE.resize((round(tw), round(th)), Image.LANCZOS),
+                                   (round(W * tcx - tw / 2), round(H * tcy - th / 2)))
+        return canvas.convert("RGB")
     canvas = bg.copy()
     if L["scrim"]:
         canvas.alpha_composite(scrim((W, H), L["scrim"]))
@@ -123,10 +191,7 @@ def compose(fmt):
               sdx + (ncx - scx) * (ss - 1), sdy + (ncy - scy) * (ss - 1), ss)
 
     shark_part("shark")
-    fish_img = None
-    if L["fish"]:
-        fx = layers["fish"]
-        fish_img = grade_fish(Image.open(d / "fish.png").convert("RGBA"), bg, fx)
+    jaw = jaw_point(d, layers["shark"], sdx, sdy, ss)
     title_rect = None
     if L["title"]:
         tw_f, tcx, tcy = L["title"]
@@ -134,9 +199,8 @@ def compose(fmt):
         th = tw * TITLE.height / TITLE.width
         title_rect = (W * tcx - tw / 2, H * tcy - th / 2, tw, th)
     # fish is in front of the shark; title over the fish only where they'd meet (they're laid out apart)
-    if fish_img is not None:
-        dx, dy, s, r = L["fish"]
-        place(canvas, fish_img, layers["fish"], dx, dy, s, r)
+    if L["fish"] and jaw:
+        put_fish(canvas, bg, jaw, layers["shark"][3] * ss, L["fish"])
     if title_rect:
         x, y, w, h = title_rect
         canvas.alpha_composite(TITLE.resize((round(w), round(h)), Image.LANCZOS), (round(x), round(y)))

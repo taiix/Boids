@@ -65,3 +65,28 @@
 .mg-hide { bottom: 34px; left: 50%; translate: -50% 0; align-items: center; }
 .mg-hide-beat { width: 760px; height: 120px; }
 .mg-hide-bubbles { width: 360px; height: 40px; margin-top: 6px; }
+
+/* the reef puzzle (two fish, a row of arrows): in the middle, a little high - one fish reads, one enters */
+.mg-seq { top: 230px; left: 50%; translate: -50% 0; }
+.mg-seq-board { width: 640px; height: 170px; align-items: center; justify-content: center;
+                background-color: rgba(6, 28, 41, 0.88); border-radius: 12px; }
+.mg-seq-slots { flex-direction: row; align-items: center; }
+.mg-seq-slot { width: 104px; height: 104px; margin: 0 7px; background-color: rgba(0, 10, 16, 0.85); border-radius: 16px; }
+/* the arrow and the amber "next" ring are painted glyphs (Krita, plan_sequence.py) in both skins */
+.mg-seq-arrow { position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+                background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/mg_seq_arrow.png"); -unity-background-scale-mode: scale-to-fit; }
+.mg-seq-arrow--dim { -unity-background-image-tint-color: rgba(255, 255, 255, 0.35); }
+.mg-seq-next { position: absolute; left: -6px; top: -6px; right: -6px; bottom: -6px;
+               background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/mg_seq_next.png"); -unity-background-scale-mode: scale-to-fit; }
+/* waiting for a partner: your fish in its seat, the empty one beside it */
+.mg-seq-seats { position: absolute; flex-direction: row; align-items: center; }
+.mg-seq-seat { width: 118px; height: 74px; margin: 0 30px; -unity-background-scale-mode: scale-to-fit; opacity: 0.3;
+               background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_fish_plain.png"); }
+.mg-seq-seat--in { opacity: 1; background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_fish_clown.png"); }
+/* how long the reader has left */
+.mg-seq-timer { width: 560px; height: 16px; margin-top: 10px; align-self: center; background-color: rgba(6, 28, 41, 0.8); border-radius: 8px; }
+.mg-seq-timer-fill { height: 100%; width: 100%; background-color: #FFB547; border-radius: 8px; }
+.mg-seq-keyrow { flex-direction: row; align-items: center; }
+.hud .mg-keys .mg-seq-arrowkey { margin-right: 4px; }
+.mg-seq-seat--in.mg-seq-seat--butterfly { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_fish_butterfly.png"); }
+.mg-seq-seat--in.mg-seq-seat--other { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_fish_plain.png"); }

@@ -457,8 +457,7 @@ namespace FishGame
             Cloud(new Vector3(_arenaCentre.x, _coldY, _arenaCentre.z), new Vector3(_arenaHalf.x * 2f + 20f, coldThickness, _arenaHalf.y * 2f + 20f),
                   new Color(0.78f, 0.92f, 1f), Mathf.Lerp(400f, 45f, _k), new Vector3(0f, 0.25f, 0f));
 
-            var cam = WaterFx.ViewCamera;
-            if (cam != null && Mathf.Abs(cam.transform.position.y - _coldY) < half)
+            if (Viewer(out Vector3 eye) && Mathf.Abs(eye.y - _coldY) < half)
             {
                 filter = Color.Lerp(Color.white, new Color(0.8f, 0.93f, 1f), _k);
                 saturation = -20f * _k;
@@ -595,10 +594,8 @@ namespace FishGame
                   new Vector3(_arenaHalf.x * 2f + 20f, top - (_seabed - 15f), _arenaHalf.y * 2f + 20f),
                   new Color(0.95f, 0.84f, 0.62f), Mathf.Lerp(300f, sandThickness, _k), new Vector3(0f, 0.12f, 0f));
 
-            var cam = WaterFx.ViewCamera;
-            if (cam != null)
+            if (Viewer(out Vector3 c))
             {
-                Vector3 c = cam.transform.position;
                 if (InSand(c))
                 {
                     filter = Color.Lerp(Color.white, new Color(1f, 0.9f, 0.72f), _k);
@@ -646,8 +643,7 @@ namespace FishGame
 
             // This player: inside, the water turns red and murky, and they're told it's hurting them.
             var me = Local();
-            var cam = WaterFx.ViewCamera;
-            if (cam != null && InTide(cam.transform.position))
+            if (Viewer(out Vector3 eye) && InTide(eye))
             {
                 filter = Color.Lerp(Color.white, new Color(1f, 0.6f, 0.5f), _k);
                 saturation = -10f * _k;
@@ -664,6 +660,18 @@ namespace FishGame
                 MatchHud.Flash("TOXIC WATER - you're losing health!", 1.8f);
             }
             MatchHud.ShowEvent($"RED TIDE  -  TOXIC WATER, STAY OUT  {Mathf.CeilToInt((float)(_end - MatchManager.Now))}s");
+        }
+
+        /// <summary>Where this player is for the murk, tint and view range of a layer or patch: the body they play,
+        /// not the camera. The camera orbits behind and above the fish, so it could be out of the sand while the
+        /// fish is buried in it, or the other way round. Spectating (out of the round): the camera.</summary>
+        static bool Viewer(out Vector3 at)
+        {
+            var me = Local();
+            if (me != null && !me.IsOut && me.isActiveAndEnabled) { at = me.transform.position; return true; }
+            var cam = WaterFx.ViewCamera;
+            at = cam != null ? cam.transform.position : default;
+            return cam != null;
         }
 
         static FishPlayer Local()

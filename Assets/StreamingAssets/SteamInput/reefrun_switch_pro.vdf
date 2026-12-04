@@ -354,6 +354,48 @@
 	}
 	"group"
 	{
+		"id"		"14"
+		"mode"		"trigger"
+		"inputs"
+		{
+			"edge"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action FishControls reef_pulse, Reef Pulse"
+						}
+					}
+				}
+			}
+		}
+	}
+	"group"
+	{
+		"id"		"15"
+		"mode"		"dpad"
+		"inputs"
+		{
+			"dpad_north"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action FishControls objectives, Objectives"
+						}
+					}
+				}
+			}
+		}
+	}
+	"group"
+	{
 		"id"		"20"
 		"mode"		"four_buttons"
 		"inputs"
@@ -841,6 +883,8 @@
 			"11"		"joystick active"
 			"12"		"right_joystick active"
 			"13"		"switch active"
+			"14"		"left_trigger active"
+			"15"		"dpad active"
 		}
 	}
 	"preset"

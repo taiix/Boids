@@ -7,8 +7,7 @@
         <ui:VisualElement name="shade-bottom" picking-mode="Ignore" class="mm-shade mm-shade--bottom"/>
         <ui:VisualElement name="ui" picking-mode="Ignore" class="mm-ui">
             <ui:VisualElement picking-mode="Ignore" class="mm-title">
-                <ui:Label text="REEF" class="mm-logo-word mm-logo-word--reef"/>
-                <ui:Label text="RUN" class="mm-logo-word mm-logo-word--run"/>
+                <ui:VisualElement name="title-art" picking-mode="Ignore" class="mm-title-art"/>
             </ui:VisualElement>
             <ui:VisualElement name="nav" picking-mode="Ignore" class="mm-nav">
                 <ui:Button name="play-btn" class="mm-host">

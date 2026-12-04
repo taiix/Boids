@@ -177,7 +177,6 @@ public class TrashMinigame : NetworkBehaviour, IInteractable
         if (Together) return;   // together, the shove waits for IN SYNC
         GameFeel.Shake(0.05f);
         _shove = 1f;   // a shove into the trash
-        if (_fish != null && _fish.TryGetComponent(out BodyJuice juice)) juice.Punch(0.06f);
     }
 
     void OnHit(float accuracy)

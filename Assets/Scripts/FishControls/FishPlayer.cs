@@ -166,6 +166,9 @@ public class FishPlayer : NetworkBehaviour
     /// NetworkTransform, which syncs scale on PlayerFish.)
     /// </summary>
     [SyncVar(hook = nameof(OnBlendFlockChanged))] public byte BlendFlock;
+
+    /// <summary>Hiding in a school right now, on every machine (our own copy knows first).</summary>
+    public bool InSchool => BlendFlock != 0 || (_flockBlend != null && _flockBlend.enabled && _flockBlend.IsBlending);
     private byte _sentBlendFlock;
     private BoidsManager _influencedFlock; // other players' copies of us: the school we registered with
 
@@ -230,7 +233,7 @@ public class FishPlayer : NetworkBehaviour
         if (!TryGetComponent(out SurfaceSplash _)) gameObject.AddComponent<SurfaceSplash>();
         if (TryGetComponent(out SharkAbilities _) && !TryGetComponent(out SharkEatFx _)) gameObject.AddComponent<SharkEatFx>();
         if (TryGetComponent(out SharkAbilities _) && !TryGetComponent(out SharkCondition _)) gameObject.AddComponent<SharkCondition>();
-        if (!TryGetComponent(out BodyJuice _)) gameObject.AddComponent<BodyJuice>();
+        if (!TryGetComponent(out BodyBumps _)) gameObject.AddComponent<BodyBumps>();
 
         // Offline (a fish placed in a sandbox scene, no network): be a random species straight away, before
         // anything measures the body. Networked bodies get theirs from the server (OnStartServer/OnStartClient).
@@ -479,7 +482,6 @@ public class FishPlayer : NetworkBehaviour
                 if (GameAudio.Lib != null)
                     GameAudio.PlayPitched(GameAudio.Pick(GameAudio.Lib.bubbles), 0.7f, 0.85f + 0.6f * Mathf.Clamp01(StruggleMeter));
                 GameFeel.Shake(0.12f);
-                if (TryGetComponent(out BodyJuice thrash)) thrash.Punch(Random.value < 0.5f ? 0.08f : -0.08f);
             }
         }
 
@@ -721,7 +723,6 @@ public class FishPlayer : NetworkBehaviour
         MatchHud.Flash("HIT BY AN ORCA!", 1.5f);
         GameFeel.HitStop(0.08f, gameObject);
         GameFeel.Shake(0.9f);
-        if (TryGetComponent(out BodyJuice juice)) juice.Punch(-0.12f);
         var lib = GameAudio.Lib;
         if (lib != null)
         {
@@ -768,7 +769,6 @@ public class FishPlayer : NetworkBehaviour
         if (GameAudio.Lib != null) GameAudio.Play(GameAudio.Lib.netCatch, 0.9f, 0.05f);
         MatchHud.Flash(IsSharkBody ? "CAUGHT IN THE NET!" : "CAUGHT IN THE NET! You're hurt", 2.5f);
         GameFeel.Shake(0.55f);
-        if (TryGetComponent(out BodyJuice juice)) juice.Punch(-0.1f);
         StartCoroutine(DropBehindNet(seconds, carry));
     }
 
@@ -834,6 +834,44 @@ public class FishPlayer : NetworkBehaviour
 
     [Command] private void CmdNoise(float error) => RpcNoise(transform.position, Mathf.Clamp(error, 0f, 10f));
     [ClientRpc] private void RpcNoise(Vector3 at, float error) => FishGame.SharkTargeting.HearNoise(at, error, gameObject);
+
+    // ---- Reef Pulse: the fish team's one sonar wave a round (FishGame.ReefPulse decides and draws it) ----
+
+    /// <summary>Local fish: ask the host for the team's Reef Pulse (offline it goes off here).</summary>
+    public void RequestReefPulse()
+    {
+        if (IsOffline) FishGame.ReefPulse.ServerActivate(this);
+        else CmdReefPulse();
+    }
+
+    [Command] private void CmdReefPulse() => FishGame.ReefPulse.ServerActivate(this);
+
+    /// <summary>Server: tell every machine the wave went off from <paramref name="origin"/> (all the shark gets).</summary>
+    [Server] public void ServerReefPulseWave(Vector3 origin, double at, string by) => RpcReefPulseWave(origin, at, by);
+
+    [ClientRpc] private void RpcReefPulseWave(Vector3 origin, double at, string by) =>
+        FishGame.ReefPulse.ShowWave(origin, at, by, this);
+
+    /// <summary>Server: send this fish - and only its own connection - where the tasks are.</summary>
+    [Server]
+    public void ServerReefPulseTasks(FishGame.ReefPulse.Spot[] spots, Vector3 origin, double at)
+    {
+        if (connectionToClient == null || IsSharkBody || IsOut) return;   // never to the shark or a ghost
+        TargetReefPulseTasks(connectionToClient, spots, origin, at);
+    }
+
+    [TargetRpc] private void TargetReefPulseTasks(NetworkConnectionToClient target, FishGame.ReefPulse.Spot[] spots, Vector3 origin, double at) =>
+        FishGame.ReefPulse.ShowTasks(spots, origin, at);
+
+    /// <summary>Server: this fish's pulse was turned down (another fish beat it to it).</summary>
+    [Server]
+    public void ServerReefPulseRefused(string why)
+    {
+        if (connectionToClient != null) TargetReefPulseRefused(connectionToClient, why);
+    }
+
+    [TargetRpc] private void TargetReefPulseRefused(NetworkConnectionToClient target, string why) =>
+        MatchHud.Flash(why.ToUpperInvariant(), 1.8f);
 
     [SyncVar] private bool _ghostHintUsed;
 
@@ -911,7 +949,6 @@ public class FishPlayer : NetworkBehaviour
         BloodInWater.Spill(transform.position, null, bloodSeed);
         var lib = GameAudio.Lib;
         if (lib != null) GameAudio.PlayAt(lib.graze, transform.position, 0.9f, 30f);
-        if (TryGetComponent(out BodyJuice juice)) juice.Punch(-0.1f);
         if (isLocalPlayer)
         {
             MatchHud.Flash("GRAZED! You're bleeding - one more bite and you can't break free", 3f);
@@ -964,7 +1001,6 @@ public class FishPlayer : NetworkBehaviour
         if (jaws != null) jaws.SetHolding(true);
         var lib = GameAudio.Lib;
         if (lib != null) GameAudio.PlayAt(lib.scream, transform.position, 0.8f, 30f, 0.1f);
-        if (TryGetComponent(out BodyJuice juice)) juice.Punch(-0.12f);
         // The shark's own player already felt the bite land (SharkAbilities); everyone else sees the jaws freeze on it.
         if (shark != null && !shark.isLocalPlayer) GameFeel.HitStop(0.09f, shark.gameObject, gameObject);
 
@@ -1136,7 +1172,6 @@ public class FishPlayer : NetworkBehaviour
         GameFeel.Shake(0.5f);
         GameFeel.FovKick(10f);
         MatchHud.WhiteFlash(0.5f);
-        if (TryGetComponent(out BodyJuice juice)) juice.Punch(0.12f);
     }
 
     // ---- Never under the seabed ----

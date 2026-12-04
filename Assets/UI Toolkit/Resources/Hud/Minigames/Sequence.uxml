@@ -1,0 +1,36 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:rr="ReefRun" editor-extension-mode="False">
+    <Style src="../MatchHud.uss"/>
+    <Style src="Minigame.uss"/>
+    <ui:VisualElement name="minigame" class="hud mg">
+        <!-- The two-fish direction puzzle (NetworkedSequenceTask). One fish reads the arrows out, the other
+             enters them; SequencePuzzleView fills the slots, seats and keys per turn. -->
+        <ui:VisualElement class="mg-piece mg-seq">
+            <rr:ReefSlab class="slab slab--orange mg-tab">
+                <ui:Label name="seq-job" text="READ IT OUT" class="mg-tab-text cb"/>
+                <ui:Label name="seq-round" text="1/3" class="mg-tab-extra cb"/>
+            </rr:ReefSlab>
+            <ui:VisualElement class="mg-seq-board">
+                <ui:VisualElement name="seq-slots" class="mg-seq-slots"/>
+                <ui:VisualElement name="seq-seats" class="mg-seq-seats">
+                    <ui:VisualElement name="seq-seat-me" class="mg-seq-seat mg-seq-seat--in"/>
+                    <ui:VisualElement name="seq-seat-you" class="mg-seq-seat"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="seq-timer" class="mg-seq-timer"><ui:VisualElement name="seq-timer-fill" class="mg-seq-timer-fill"/></ui:VisualElement>
+            <rr:ReefSlab name="seq-keys" class="slab mg-keys">
+                <ui:VisualElement name="seq-keys-enter" class="mg-seq-keyrow">
+                    <ui:Label name="k-up" text="W" class="key mg-seq-arrowkey"/><ui:Label name="k-left" text="A" class="key mg-seq-arrowkey"/><ui:Label name="k-down" text="S" class="key mg-seq-arrowkey"/><ui:Label name="k-right" text="D" class="key"/><ui:Label text="arrows" class="mg-key-word"/>
+                    <ui:Label name="k-undo" text="BACKSPACE" class="key"/><ui:Label text="undo" class="mg-key-word"/>
+                    <ui:Label name="k-send" text="ENTER" class="key"/><ui:Label text="send" class="mg-key-word mg-key-word--last"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="seq-keys-leave" class="mg-seq-keyrow">
+                    <ui:Label name="k-leave" text="E" class="key"/><ui:Label text="leave" class="mg-key-word mg-key-word--last"/>
+                </ui:VisualElement>
+            </rr:ReefSlab>
+        </ui:VisualElement>
+        <ui:VisualElement name="mg-flash" class="mg-flash" style="top: 470px;">
+            <rr:ReefSlab class="slab slab--orange flash-slab"><ui:Label name="mg-flash-text" text="RIGHT!" class="flash-text xbi"/></rr:ReefSlab>
+        </ui:VisualElement>
+        <ui:Label name="mg-onboard" text="" class="mg-onboard"/>
+    </ui:VisualElement>
+</ui:UXML>

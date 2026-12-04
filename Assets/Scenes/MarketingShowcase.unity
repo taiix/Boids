@@ -260,6 +260,70 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2137203942}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
+--- !u!1 &39594417
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 39594418}
+  - component: {fileID: 39594419}
+  m_Layer: 0
+  m_Name: Clownfish (you)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &39594418
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39594417}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.23958291, y: -0.7523628, z: -0.30169144, w: 0.53435254}
+  m_LocalPosition: {x: -1.1250067, y: 0.41500157, z: 4.262}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 647535437}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &39594419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39594417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 1
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1.15
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: 0
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
+  schoolGoalInterval: 12
 --- !u!1 &54988517
 GameObject:
   m_ObjectHideFlags: 0
@@ -499,6 +563,86 @@ Light:
   m_LightUnit: 0
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &62236908
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 62236909}
+  - component: {fileID: 62236910}
+  m_Layer: 0
+  m_Name: Plate v3 - Eclipse Strike page_background_1438x810
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &62236909
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 62236908}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.25115713, y: 0.7051476, z: 0.29931742, w: 0.59168917}
+  m_LocalPosition: {x: 12, y: -55.7, z: -254}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 597242130}
+  - {fileID: 1987964906}
+  - {fileID: 1783029065}
+  m_Father: {fileID: 1452438990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &62236910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 62236908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f5641cca000a764880d70eb7c1bb840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseShot
+  slug: v3_page_background_1438x810
+  purpose: 'Capsule v3: the Eclipse light, but a story. The shark close, dark against the sun, jaws open; the player''s clownfish fleeing in the foreground; the school balled up beside the shark.'
+  includeInCaptureAll: 0
+  output: 1
+  resolution: {x: 1438, y: 810}
+  supersample: 2
+  fieldOfView: 62
+  grade: 2
+  seabedClearance: 0.8
+  cameraHeightAboveSeabed: 0
+  cameraMountBone: 
+  cameraMountPosition: {x: 0, y: 0, z: 0}
+  cameraMountEuler: {x: 0, y: 0, z: 0}
+  nearClip: 0
+  nearBlurStart: 0
+  nearBlurEnd: 0
+  farBlurStart: 0
+  farBlurEnd: 0
+  exposure: -0.9
+  contrast: 14
+  saturation: 0
+  chromaticAberration: 0.03
+  sunIntensity: 1
+  overrideSunDirection: 0
+  sunEuler: {x: 52, y: 285, z: 0}
+  settleSeconds: 4
+  seed: 205
+  worldEvent: 0
+  eventAge: 8
+  eventHeading: 0
+  trawlerWall: 0
+  hideObjects:
+  - BubblesParticles
 --- !u!1 &72124501
 GameObject:
   m_ObjectHideFlags: 0
@@ -558,6 +702,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -700,6 +845,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -1267,9 +1413,74 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 16, y: 6, z: 14}
   schoolSeed: 31
+  schoolGoalInterval: 12
+--- !u!1 &154139244
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 154139245}
+  - component: {fileID: 154139246}
+  m_Layer: 0
+  m_Name: Shark
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &154139245
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 154139244}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.23253419, y: -0.7555803, z: -0.25126567, w: 0.5584728}
+  m_LocalPosition: {x: 1.2839915, y: 0.18400133, z: 6.0000005}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1473072309}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &154139246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 154139244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 0
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1
+  animSpeed: 1
+  boosting: 1
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 1
+  predator: 1
+  dashWakeSeconds: 1.2
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
   schoolGoalInterval: 12
 --- !u!1 &155190307
 GameObject:
@@ -1330,6 +1541,7 @@ MonoBehaviour:
   dashWakeSeconds: 1
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -1756,6 +1968,7 @@ MonoBehaviour:
   dashWakeSeconds: 1.2
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -1896,6 +2109,8 @@ MonoBehaviour:
   seabedLayers:
     serializedVersion: 2
     m_Bits: 8
+  pokeReach: 12
+  impactSpeed: 3
 --- !u!21 &238619086
 Material:
   serializedVersion: 8
@@ -1961,6 +2176,70 @@ Material:
     - _Wave_Blend: {r: 0.45, g: 0.5, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
+--- !u!1 &239252480
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 239252481}
+  - component: {fileID: 239252482}
+  m_Layer: 0
+  m_Name: School
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &239252481
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 239252480}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.25115713, y: -0.7051476, z: -0.29931742, w: 0.59168917}
+  m_LocalPosition: {x: -5.480006, y: 2.555, z: 12.136002}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1226201420}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &239252482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 239252480}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 2
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 0
+  turnRate: 0
+  scale: 1
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 240
+  schoolArea: {x: 5, y: 2.5, z: 4}
+  schoolSeed: 7
+  schoolGoalInterval: 14
 --- !u!1 &245125830
 GameObject:
   m_ObjectHideFlags: 0
@@ -2099,6 +2378,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 170
   schoolArea: {x: 8, y: 5, z: 6}
   schoolSeed: 45
@@ -2162,6 +2442,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -2225,6 +2506,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -2288,6 +2570,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 14, y: 5, z: 10}
   schoolSeed: 3
@@ -2417,6 +2700,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -2559,10 +2843,91 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 200
   schoolArea: {x: 14, y: 5, z: 10}
   schoolSeed: 5
   schoolGoalInterval: 12
+--- !u!1 &393825413
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 393825414}
+  - component: {fileID: 393825415}
+  m_Layer: 0
+  m_Name: Plate v3 - Eclipse Strike header_capsule_920x430
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &393825414
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 393825413}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.25631097, y: 0.70250875, z: 0.30545953, w: 0.58947486}
+  m_LocalPosition: {x: 12, y: -55.7, z: -254}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 980983804}
+  - {fileID: 1033035957}
+  - {fileID: 833363810}
+  m_Father: {fileID: 1452438990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &393825415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 393825413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f5641cca000a764880d70eb7c1bb840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseShot
+  slug: v3_header_capsule_920x430
+  purpose: 'Capsule v3: the Eclipse light, but a story. The shark close, dark against the sun, jaws open; the player''s clownfish fleeing in the foreground; the school balled up beside the shark.'
+  includeInCaptureAll: 0
+  output: 1
+  resolution: {x: 920, y: 430}
+  supersample: 2
+  fieldOfView: 54
+  grade: 2
+  seabedClearance: 0.8
+  cameraHeightAboveSeabed: 0
+  cameraMountBone: 
+  cameraMountPosition: {x: 0, y: 0, z: 0}
+  cameraMountEuler: {x: 0, y: 0, z: 0}
+  nearClip: 0
+  nearBlurStart: 0
+  nearBlurEnd: 0
+  farBlurStart: 0
+  farBlurEnd: 0
+  exposure: -0.9
+  contrast: 14
+  saturation: 0
+  chromaticAberration: 0.03
+  sunIntensity: 1
+  overrideSunDirection: 0
+  sunEuler: {x: 52, y: 285, z: 0}
+  settleSeconds: 4
+  seed: 205
+  worldEvent: 0
+  eventAge: 8
+  eventHeading: 0
+  trawlerWall: 0
+  hideObjects:
+  - BubblesParticles
 --- !u!1 &401743993
 GameObject:
   m_ObjectHideFlags: 0
@@ -2622,6 +2987,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 200
   schoolArea: {x: 14, y: 5, z: 10}
   schoolSeed: 32
@@ -2685,6 +3051,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -3526,6 +3893,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -3646,6 +4014,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -3709,6 +4078,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -3772,10 +4142,75 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 170
   schoolArea: {x: 9, y: 3.5, z: 7}
   schoolSeed: 7
   schoolGoalInterval: 90
+--- !u!1 &504806914
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 504806915}
+  - component: {fileID: 504806916}
+  m_Layer: 0
+  m_Name: Clownfish (you)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &504806915
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 504806914}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.23958291, y: -0.7523628, z: -0.30169144, w: 0.53435254}
+  m_LocalPosition: {x: -1.1559954, y: 0.41499984, z: 4.262002}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1226201420}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &504806916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 504806914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 1
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1.15
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: 0
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
+  schoolGoalInterval: 12
 --- !u!1 &505044920
 GameObject:
   m_ObjectHideFlags: 0
@@ -3835,6 +4270,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -3898,6 +4334,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 160
   schoolArea: {x: 8, y: 5, z: 6}
   schoolSeed: 45
@@ -4186,6 +4623,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -4269,6 +4707,70 @@ MonoBehaviour:
   trawlerWall: 0
   hideObjects:
   - BubblesParticles
+--- !u!1 &569176363
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 569176364}
+  - component: {fileID: 569176365}
+  m_Layer: 0
+  m_Name: Shark
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &569176364
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 569176363}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.25158715, y: -0.7494516, z: -0.26532286, w: 0.551933}
+  m_LocalPosition: {x: 1.8130121, y: 1.6999991, z: 7.800001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1456460374}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &569176365
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 569176363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 0
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1
+  animSpeed: 1
+  boosting: 1
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 1
+  predator: 1
+  dashWakeSeconds: 1.2
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
+  schoolGoalInterval: 12
 --- !u!1 &577877672
 GameObject:
   m_ObjectHideFlags: 0
@@ -4348,6 +4850,70 @@ MonoBehaviour:
   trawlerWall: 0
   hideObjects:
   - BubblesParticles
+--- !u!1 &597242129
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 597242130}
+  - component: {fileID: 597242131}
+  m_Layer: 0
+  m_Name: Shark
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &597242130
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 597242129}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.26422533, y: -0.74508965, z: -0.27461874, w: 0.5473673}
+  m_LocalPosition: {x: 1.7070007, y: 0.36099863, z: 5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 62236909}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &597242131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 597242129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 0
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1
+  animSpeed: 1
+  boosting: 1
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 1
+  predator: 1
+  dashWakeSeconds: 1.2
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
+  schoolGoalInterval: 12
 --- !u!1 &614866894
 GameObject:
   m_ObjectHideFlags: 0
@@ -4407,6 +4973,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -4709,6 +5276,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 160
   schoolArea: {x: 8, y: 5, z: 6}
   schoolSeed: 45
@@ -4768,6 +5336,86 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &647535436
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 647535437}
+  - component: {fileID: 647535438}
+  m_Layer: 0
+  m_Name: Plate v3 - Eclipse Strike keyart_3840x2160
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &647535437
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647535436}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.25115713, y: 0.7051476, z: 0.29931742, w: 0.59168917}
+  m_LocalPosition: {x: 12, y: -55.7, z: -254}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1150893313}
+  - {fileID: 39594418}
+  - {fileID: 1905005420}
+  m_Father: {fileID: 1452438990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &647535438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647535436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f5641cca000a764880d70eb7c1bb840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseShot
+  slug: v3_keyart_3840x2160
+  purpose: 'Capsule v3: the Eclipse light, but a story. The shark close, dark against the sun, jaws open; the player''s clownfish fleeing in the foreground; the school balled up beside the shark.'
+  includeInCaptureAll: 0
+  output: 1
+  resolution: {x: 3840, y: 2160}
+  supersample: 1
+  fieldOfView: 62
+  grade: 2
+  seabedClearance: 0.8
+  cameraHeightAboveSeabed: 0
+  cameraMountBone: 
+  cameraMountPosition: {x: 0, y: 0, z: 0}
+  cameraMountEuler: {x: 0, y: 0, z: 0}
+  nearClip: 0
+  nearBlurStart: 0
+  nearBlurEnd: 0
+  farBlurStart: 0
+  farBlurEnd: 0
+  exposure: -0.9
+  contrast: 14
+  saturation: 0
+  chromaticAberration: 0.03
+  sunIntensity: 1
+  overrideSunDirection: 0
+  sunEuler: {x: 52, y: 285, z: 0}
+  settleSeconds: 4
+  seed: 205
+  worldEvent: 0
+  eventAge: 8
+  eventHeading: 0
+  trawlerWall: 0
+  hideObjects:
+  - BubblesParticles
 --- !u!1 &666987918
 GameObject:
   m_ObjectHideFlags: 0
@@ -4827,10 +5475,75 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 200
   schoolArea: {x: 10, y: 6, z: 8}
   schoolSeed: 44
   schoolGoalInterval: 12
+--- !u!1 &711008190
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 711008191}
+  - component: {fileID: 711008192}
+  m_Layer: 0
+  m_Name: School
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &711008191
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 711008190}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.22510898, y: -0.7175325, z: -0.26827443, w: 0.6020813}
+  m_LocalPosition: {x: -5.873999, y: 2.3790007, z: 13.1360035}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1473072309}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &711008192
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 711008190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 2
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 0
+  turnRate: 0
+  scale: 1
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 240
+  schoolArea: {x: 5, y: 2.5, z: 4}
+  schoolSeed: 7
+  schoolGoalInterval: 14
 --- !u!1 &713660814
 GameObject:
   m_ObjectHideFlags: 0
@@ -4890,6 +5603,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 1
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -5015,10 +5729,89 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 160
   schoolArea: {x: 8, y: 5, z: 6}
   schoolSeed: 45
   schoolGoalInterval: 12
+--- !u!1 &729943015
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 729943016}
+  - component: {fileID: 729943017}
+  m_Layer: 0
+  m_Name: Plate v3 - Eclipse Strike small_capsule_462x174
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &729943016
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 729943015}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.16094114, y: -0.74164414, z: -0.19180216, w: -0.6223134}
+  m_LocalPosition: {x: 12, y: -55.7, z: -254}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1417103275}
+  m_Father: {fileID: 1452438990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &729943017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 729943015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f5641cca000a764880d70eb7c1bb840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseShot
+  slug: v3_small_capsule_462x174
+  purpose: 'Capsule v3: the Eclipse light, but a story. The shark close, dark against the sun, jaws open; the player''s clownfish fleeing in the foreground; the school balled up beside the shark.'
+  includeInCaptureAll: 0
+  output: 1
+  resolution: {x: 462, y: 174}
+  supersample: 2
+  fieldOfView: 40
+  grade: 2
+  seabedClearance: 0.8
+  cameraHeightAboveSeabed: 0
+  cameraMountBone: 
+  cameraMountPosition: {x: 0, y: 0, z: 0}
+  cameraMountEuler: {x: 0, y: 0, z: 0}
+  nearClip: 0
+  nearBlurStart: 0
+  nearBlurEnd: 0
+  farBlurStart: 0
+  farBlurEnd: 0
+  exposure: -1.3
+  contrast: 14
+  saturation: 0
+  chromaticAberration: 0.03
+  sunIntensity: 1
+  overrideSunDirection: 0
+  sunEuler: {x: 52, y: 285, z: 0}
+  settleSeconds: 4
+  seed: 205
+  worldEvent: 0
+  eventAge: 8
+  eventHeading: 0
+  trawlerWall: 0
+  hideObjects:
+  - BubblesParticles
 --- !u!21 &732628531
 Material:
   serializedVersion: 8
@@ -5383,6 +6176,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 160
   schoolArea: {x: 8, y: 5, z: 6}
   schoolSeed: 45
@@ -5512,6 +6306,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 16, y: 6, z: 16}
   schoolSeed: 9
@@ -5803,6 +6598,7 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   roundDurationSeconds: 600
+  taskRewardScale: 1.5
   autoStartDelay: 2
   skipClockKey: 100
   logTransitions: 1
@@ -5838,6 +6634,70 @@ MonoBehaviour:
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
+--- !u!1 &833363809
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 833363810}
+  - component: {fileID: 833363811}
+  m_Layer: 0
+  m_Name: School
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &833363810
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 833363809}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.25631097, y: -0.70250875, z: -0.30545953, w: 0.58947486}
+  m_LocalPosition: {x: -5.342997, y: 2.7780006, z: 12.336}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 393825414}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &833363811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 833363809}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 2
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 0
+  turnRate: 0
+  scale: 1
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 240
+  schoolArea: {x: 5, y: 2.5, z: 4}
+  schoolSeed: 7
+  schoolGoalInterval: 14
 --- !u!1 &838711648
 GameObject:
   m_ObjectHideFlags: 0
@@ -6111,6 +6971,86 @@ Transform:
   - {fileID: 1500757101}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &885370616
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 885370617}
+  - component: {fileID: 885370618}
+  m_Layer: 0
+  m_Name: Plate v3 - Eclipse Strike vertical_capsule_748x896
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &885370617
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 885370616}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.24598421, y: 0.7077328, z: 0.29315257, w: 0.59385836}
+  m_LocalPosition: {x: 12, y: -55.7, z: -254}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1544113830}
+  - {fileID: 2049629524}
+  - {fileID: 1192908364}
+  m_Father: {fileID: 1452438990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &885370618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 885370616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f5641cca000a764880d70eb7c1bb840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseShot
+  slug: v3_vertical_capsule_748x896
+  purpose: 'Capsule v3: the Eclipse light, but a story. The shark close, dark against the sun, jaws open; the player''s clownfish fleeing in the foreground; the school balled up beside the shark.'
+  includeInCaptureAll: 0
+  output: 1
+  resolution: {x: 748, y: 896}
+  supersample: 2
+  fieldOfView: 70
+  grade: 2
+  seabedClearance: 0.8
+  cameraHeightAboveSeabed: 0
+  cameraMountBone: 
+  cameraMountPosition: {x: 0, y: 0, z: 0}
+  cameraMountEuler: {x: 0, y: 0, z: 0}
+  nearClip: 0
+  nearBlurStart: 0
+  nearBlurEnd: 0
+  farBlurStart: 0
+  farBlurEnd: 0
+  exposure: -0.9
+  contrast: 14
+  saturation: 0
+  chromaticAberration: 0.03
+  sunIntensity: 1
+  overrideSunDirection: 0
+  sunEuler: {x: 52, y: 285, z: 0}
+  settleSeconds: 4
+  seed: 205
+  worldEvent: 0
+  eventAge: 8
+  eventHeading: 0
+  trawlerWall: 0
+  hideObjects:
+  - BubblesParticles
 --- !u!1 &916320996
 GameObject:
   m_ObjectHideFlags: 0
@@ -6170,6 +7110,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -6233,6 +7174,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -6296,6 +7238,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -6381,6 +7324,70 @@ MonoBehaviour:
   eventHeading: 0
   trawlerWall: 0
   hideObjects: []
+--- !u!1 &980983803
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 980983804}
+  - component: {fileID: 980983805}
+  m_Layer: 0
+  m_Name: Shark
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &980983804
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 980983803}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.27052453, y: -0.74282587, z: -0.2792435, w: 0.54502237}
+  m_LocalPosition: {x: 1.8139915, y: 0.58300185, z: 5.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 393825414}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &980983805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 980983803}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 0
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1
+  animSpeed: 1
+  boosting: 1
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 1
+  predator: 1
+  dashWakeSeconds: 1.2
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
+  schoolGoalInterval: 12
 --- !u!1 &982658170
 GameObject:
   m_ObjectHideFlags: 0
@@ -6440,6 +7447,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 1
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -6503,6 +7511,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -6697,6 +7706,70 @@ MonoBehaviour:
   damping: 5
   extraReach: 0.3
   plantLean: 0.35
+--- !u!1 &1033035956
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1033035957}
+  - component: {fileID: 1033035958}
+  m_Layer: 0
+  m_Name: Clownfish (you)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1033035957
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1033035956}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.24581428, y: -0.75035006, z: -0.30611268, w: 0.531832}
+  m_LocalPosition: {x: -1.0199989, y: 0.6370008, z: 4.462002}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 393825414}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1033035958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1033035956}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 1
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1.15
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: 0
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
+  schoolGoalInterval: 12
 --- !u!1 &1037221107
 GameObject:
   m_ObjectHideFlags: 0
@@ -7061,6 +8134,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -7124,6 +8198,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -7187,6 +8262,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 200
   schoolArea: {x: 10, y: 6, z: 8}
   schoolSeed: 44
@@ -7308,6 +8384,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -7560,6 +8637,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -7623,9 +8701,74 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 180
   schoolArea: {x: 8, y: 5, z: 6}
   schoolSeed: 45
+  schoolGoalInterval: 12
+--- !u!1 &1150893312
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1150893313}
+  - component: {fileID: 1150893314}
+  m_Layer: 0
+  m_Name: Shark
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1150893313
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1150893312}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.26422533, y: -0.74508965, z: -0.27461874, w: 0.5473673}
+  m_LocalPosition: {x: 1.7090147, y: 0.36099684, z: 5.0000014}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 647535437}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1150893314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1150893312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 0
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1
+  animSpeed: 1
+  boosting: 1
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 1
+  predator: 1
+  dashWakeSeconds: 1.2
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
   schoolGoalInterval: 12
 --- !u!1 &1154554806
 GameObject:
@@ -7766,6 +8909,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -7867,10 +9011,155 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
   schoolGoalInterval: 12
+--- !u!1 &1192908363
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1192908364}
+  - component: {fileID: 1192908365}
+  m_Layer: 0
+  m_Name: School
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1192908364
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1192908363}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.24598421, y: -0.7077328, z: -0.29315257, w: 0.59385836}
+  m_LocalPosition: {x: -4.974998, y: 3.6709979, z: 14.411007}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 885370617}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1192908365
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1192908363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 2
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 0
+  turnRate: 0
+  scale: 1
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 240
+  schoolArea: {x: 5, y: 2.5, z: 4}
+  schoolSeed: 7
+  schoolGoalInterval: 14
+--- !u!1 &1226201419
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1226201420}
+  - component: {fileID: 1226201421}
+  m_Layer: 0
+  m_Name: Plate v3 - Eclipse Strike main_capsule_1232x706
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1226201420
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1226201419}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.25115713, y: 0.7051476, z: 0.29931742, w: 0.59168917}
+  m_LocalPosition: {x: 12, y: -55.7, z: -254}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1532471356}
+  - {fileID: 504806915}
+  - {fileID: 239252481}
+  m_Father: {fileID: 1452438990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1226201421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1226201419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f5641cca000a764880d70eb7c1bb840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseShot
+  slug: v3_main_capsule_1232x706
+  purpose: 'Capsule v3: the Eclipse light, but a story. The shark close, dark against the sun, jaws open; the player''s clownfish fleeing in the foreground; the school balled up beside the shark.'
+  includeInCaptureAll: 0
+  output: 1
+  resolution: {x: 1232, y: 706}
+  supersample: 2
+  fieldOfView: 62
+  grade: 2
+  seabedClearance: 0.8
+  cameraHeightAboveSeabed: 0
+  cameraMountBone: 
+  cameraMountPosition: {x: 0, y: 0, z: 0}
+  cameraMountEuler: {x: 0, y: 0, z: 0}
+  nearClip: 0
+  nearBlurStart: 0
+  nearBlurEnd: 0
+  farBlurStart: 0
+  farBlurEnd: 0
+  exposure: -0.9
+  contrast: 14
+  saturation: 0
+  chromaticAberration: 0.03
+  sunIntensity: 1
+  overrideSunDirection: 0
+  sunEuler: {x: 52, y: 285, z: 0}
+  settleSeconds: 4
+  seed: 205
+  worldEvent: 0
+  eventAge: 8
+  eventHeading: 0
+  trawlerWall: 0
+  hideObjects:
+  - BubblesParticles
 --- !u!1 &1272309313
 GameObject:
   m_ObjectHideFlags: 0
@@ -7930,6 +9219,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 180
   schoolArea: {x: 20, y: 3, z: 6}
   schoolSeed: 41
@@ -7993,6 +9283,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 160
   schoolArea: {x: 8, y: 5, z: 6}
   schoolSeed: 45
@@ -8056,6 +9347,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 160
   schoolArea: {x: 8, y: 5, z: 6}
   schoolSeed: 45
@@ -8358,6 +9650,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -8681,6 +9974,70 @@ MonoBehaviour:
   trawlerWall: 0
   hideObjects:
   - BubblesParticles
+--- !u!1 &1417103274
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1417103275}
+  - component: {fileID: 1417103276}
+  m_Layer: 0
+  m_Name: Shark
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1417103275
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1417103274}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.19416723, y: 0.78278047, z: 0.14234012, w: -0.57384074}
+  m_LocalPosition: {x: 2.4740024, y: 0.36100164, z: 3.2000012}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 729943016}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1417103276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1417103274}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 0
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1
+  animSpeed: 1
+  boosting: 1
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 1
+  predator: 1
+  dashWakeSeconds: 1.2
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
+  schoolGoalInterval: 12
 --- !u!1 &1434163724
 GameObject:
   m_ObjectHideFlags: 0
@@ -8991,6 +10348,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -9030,6 +10388,7 @@ MonoBehaviour:
   convergeFrames: 40
   outputFolder: Marketing/Screenshots
   plateFolder: Marketing/SteamCapsules/plates
+  clipFolder: Marketing/Clips/frames
   activateOnPlay: 1
   startShot: 0
   worldReadySeconds: 3
@@ -9089,8 +10448,96 @@ Transform:
   - {fileID: 1653532550}
   - {fileID: 355615103}
   - {fileID: 517598159}
+  - {fileID: 1226201420}
+  - {fileID: 647535437}
+  - {fileID: 62236909}
+  - {fileID: 393825414}
+  - {fileID: 1473072309}
+  - {fileID: 885370617}
+  - {fileID: 1456460374}
+  - {fileID: 729943016}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1456460373
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1456460374}
+  - component: {fileID: 1456460375}
+  m_Layer: 0
+  m_Name: Plate v3 - Eclipse Strike library_capsule_600x900
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1456460374
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1456460373}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.24079248, y: 0.710264, z: 0.28696528, w: 0.5959823}
+  m_LocalPosition: {x: 12, y: -55.7, z: -254}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 569176364}
+  - {fileID: 1692481192}
+  - {fileID: 1909419068}
+  m_Father: {fileID: 1452438990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1456460375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1456460373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f5641cca000a764880d70eb7c1bb840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseShot
+  slug: v3_library_capsule_600x900
+  purpose: 'Capsule v3: the Eclipse light, but a story. The shark close, dark against the sun, jaws open; the player''s clownfish fleeing in the foreground; the school balled up beside the shark.'
+  includeInCaptureAll: 0
+  output: 1
+  resolution: {x: 600, y: 900}
+  supersample: 2
+  fieldOfView: 72
+  grade: 2
+  seabedClearance: 0.8
+  cameraHeightAboveSeabed: 0
+  cameraMountBone: 
+  cameraMountPosition: {x: 0, y: 0, z: 0}
+  cameraMountEuler: {x: 0, y: 0, z: 0}
+  nearClip: 0
+  nearBlurStart: 0
+  nearBlurEnd: 0
+  farBlurStart: 0
+  farBlurEnd: 0
+  exposure: -0.9
+  contrast: 14
+  saturation: 0
+  chromaticAberration: 0.03
+  sunIntensity: 1
+  overrideSunDirection: 0
+  sunEuler: {x: 52, y: 285, z: 0}
+  settleSeconds: 4
+  seed: 205
+  worldEvent: 0
+  eventAge: 8
+  eventHeading: 0
+  trawlerWall: 0
+  hideObjects:
+  - BubblesParticles
 --- !u!1 &1458817602
 GameObject:
   m_ObjectHideFlags: 0
@@ -9251,6 +10698,86 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 424bc2e1227d88947b612e58a6abd108, type: 3}
+--- !u!1 &1473072308
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1473072309}
+  - component: {fileID: 1473072310}
+  m_Layer: 0
+  m_Name: Plate v3 - Eclipse Strike library_hero_3840x1240
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1473072309
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473072308}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.22510898, y: 0.7175325, z: 0.26827443, w: 0.6020813}
+  m_LocalPosition: {x: 12, y: -55.7, z: -254}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 154139245}
+  - {fileID: 2120993280}
+  - {fileID: 711008191}
+  m_Father: {fileID: 1452438990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1473072310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473072308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f5641cca000a764880d70eb7c1bb840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseShot
+  slug: v3_library_hero_3840x1240
+  purpose: 'Capsule v3: the Eclipse light, but a story. The shark close, dark against the sun, jaws open; the player''s clownfish fleeing in the foreground; the school balled up beside the shark.'
+  includeInCaptureAll: 0
+  output: 1
+  resolution: {x: 3840, y: 1240}
+  supersample: 1
+  fieldOfView: 42
+  grade: 2
+  seabedClearance: 0.8
+  cameraHeightAboveSeabed: 0
+  cameraMountBone: 
+  cameraMountPosition: {x: 0, y: 0, z: 0}
+  cameraMountEuler: {x: 0, y: 0, z: 0}
+  nearClip: 0
+  nearBlurStart: 0
+  nearBlurEnd: 0
+  farBlurStart: 0
+  farBlurEnd: 0
+  exposure: -0.9
+  contrast: 14
+  saturation: 0
+  chromaticAberration: 0.03
+  sunIntensity: 1
+  overrideSunDirection: 0
+  sunEuler: {x: 52, y: 285, z: 0}
+  settleSeconds: 4
+  seed: 205
+  worldEvent: 0
+  eventAge: 8
+  eventHeading: 0
+  trawlerWall: 0
+  hideObjects:
+  - BubblesParticles
 --- !u!1001 &1500159446
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9535,6 +11062,70 @@ MonoBehaviour:
   eventHeading: 0
   trawlerWall: 0
   hideObjects: []
+--- !u!1 &1532471355
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1532471356}
+  - component: {fileID: 1532471357}
+  m_Layer: 0
+  m_Name: Shark
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1532471356
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1532471355}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.26422533, y: -0.74508965, z: -0.27461874, w: 0.5473673}
+  m_LocalPosition: {x: 1.6779957, y: 0.36099887, z: 5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1226201420}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1532471357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1532471355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 0
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1
+  animSpeed: 1
+  boosting: 1
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 1
+  predator: 1
+  dashWakeSeconds: 1.2
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
+  schoolGoalInterval: 12
 --- !u!1 &1535297278
 GameObject:
   m_ObjectHideFlags: 0
@@ -9729,6 +11320,70 @@ MonoBehaviour:
   trawlerWall: 0
   hideObjects:
   - BubblesParticles
+--- !u!1 &1544113829
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1544113830}
+  - component: {fileID: 1544113831}
+  m_Layer: 0
+  m_Name: Shark
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1544113830
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1544113829}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.25791287, y: -0.74729824, z: -0.26997855, w: 0.5496708}
+  m_LocalPosition: {x: 1.8940163, y: 1.5119987, z: 7.2000046}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 885370617}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1544113831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1544113829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 0
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1
+  animSpeed: 1
+  boosting: 1
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 1
+  predator: 1
+  dashWakeSeconds: 1.2
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
+  schoolGoalInterval: 12
 --- !u!1 &1563327116
 GameObject:
   m_ObjectHideFlags: 0
@@ -9788,6 +11443,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -10090,6 +11746,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -10332,9 +11989,74 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 150
   schoolArea: {x: 18, y: 6, z: 10}
   schoolSeed: 33
+  schoolGoalInterval: 12
+--- !u!1 &1692481191
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1692481192}
+  - component: {fileID: 1692481193}
+  m_Layer: 0
+  m_Name: Clownfish (you)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1692481192
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1692481191}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.22707899, y: -0.7562308, z: -0.29279274, w: 0.5392797}
+  m_LocalPosition: {x: -0.7320035, y: 1.7180004, z: 7.1370015}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1456460374}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1692481193
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1692481191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 1
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1.15
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: 0
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
   schoolGoalInterval: 12
 --- !u!1 &1695999740
 GameObject:
@@ -10395,6 +12117,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 180
   schoolArea: {x: 18, y: 4, z: 8}
   schoolSeed: 21
@@ -10458,6 +12181,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -10600,10 +12324,75 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 1
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
   schoolGoalInterval: 12
+--- !u!1 &1783029064
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1783029065}
+  - component: {fileID: 1783029066}
+  m_Layer: 0
+  m_Name: School
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1783029065
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1783029064}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.25115713, y: -0.7051476, z: -0.29931742, w: 0.59168917}
+  m_LocalPosition: {x: -5.451001, y: 2.5549994, z: 12.136002}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 62236909}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1783029066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1783029064}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 2
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 0
+  turnRate: 0
+  scale: 1
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 240
+  schoolArea: {x: 5, y: 2.5, z: 4}
+  schoolSeed: 7
+  schoolGoalInterval: 14
 --- !u!1 &1784742217
 GameObject:
   m_ObjectHideFlags: 0
@@ -10663,6 +12452,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 160
   schoolArea: {x: 14, y: 3, z: 6}
   schoolSeed: 42
@@ -10792,6 +12582,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0.45
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -11301,6 +13092,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -11413,6 +13205,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -11794,6 +13587,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -11857,6 +13651,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -14416,6 +16211,70 @@ Light:
   m_LightUnit: 0
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &1905005419
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1905005420}
+  - component: {fileID: 1905005421}
+  m_Layer: 0
+  m_Name: School
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1905005420
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1905005419}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.25115713, y: -0.7051476, z: -0.29931742, w: 0.59168917}
+  m_LocalPosition: {x: -5.447996, y: 2.5549986, z: 12.136003}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 647535437}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1905005421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1905005419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 2
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 0
+  turnRate: 0
+  scale: 1
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 240
+  schoolArea: {x: 5, y: 2.5, z: 4}
+  schoolSeed: 7
+  schoolGoalInterval: 14
 --- !u!1 &1907313623
 GameObject:
   m_ObjectHideFlags: 0
@@ -14655,6 +16514,70 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &1909419067
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1909419068}
+  - component: {fileID: 1909419069}
+  m_Layer: 0
+  m_Name: School
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1909419068
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909419067}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.24079248, y: -0.710264, z: -0.28696528, w: 0.5959823}
+  m_LocalPosition: {x: -5.0559964, y: 3.858999, z: 15.011002}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1456460374}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1909419069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909419067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 2
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 0
+  turnRate: 0
+  scale: 1
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 240
+  schoolArea: {x: 5, y: 2.5, z: 4}
+  schoolSeed: 7
+  schoolGoalInterval: 14
 --- !u!1 &1911179671
 GameObject:
   m_ObjectHideFlags: 0
@@ -14860,6 +16783,7 @@ MonoBehaviour:
   dashWakeSeconds: 1.5
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -14923,6 +16847,71 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
+  schoolGoalInterval: 12
+--- !u!1 &1987964905
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1987964906}
+  - component: {fileID: 1987964907}
+  m_Layer: 0
+  m_Name: Clownfish (you)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1987964906
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1987964905}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.23958291, y: -0.7523628, z: -0.30169144, w: 0.53435254}
+  m_LocalPosition: {x: -1.1270053, y: 0.41500092, z: 4.262001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 62236909}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1987964907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1987964905}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 1
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1.15
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: 0
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -15057,6 +17046,70 @@ MonoBehaviour:
   eventHeading: 0
   trawlerWall: 0
   hideObjects: []
+--- !u!1 &2049629523
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2049629524}
+  - component: {fileID: 2049629525}
+  m_Layer: 0
+  m_Name: Clownfish (you)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2049629524
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2049629523}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.23333783, y: -0.754323, z: -0.29725146, w: 0.5368351}
+  m_LocalPosition: {x: -0.65200204, y: 1.5309985, z: 6.5370007}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 885370617}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2049629525
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2049629523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 1
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1.15
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: 0
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
+  schoolGoalInterval: 12
 --- !u!1001 &2086837268
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15195,6 +17248,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -15258,6 +17312,71 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
+  schoolSize: 220
+  schoolArea: {x: 18, y: 5, z: 18}
+  schoolSeed: 1
+  schoolGoalInterval: 12
+--- !u!1 &2120993279
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2120993280}
+  - component: {fileID: 2120993281}
+  m_Layer: 0
+  m_Name: Clownfish (you)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2120993280
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2120993279}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.2082215, y: -0.76163876, z: -0.27930477, w: 0.5463873}
+  m_LocalPosition: {x: -1.5500008, y: 0.23899841, z: 5.2619996}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1473072309}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2120993281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2120993279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e5a613d5251f8438c1ffa0db148bc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ShowcaseActor
+  kind: 1
+  snapToSeabed: 0
+  heightAboveSeabed: 2
+  swimSpeed: 5
+  turnRate: 0
+  scale: 1.15
+  animSpeed: 0.5
+  boosting: 0
+  animState: 
+  animStateTime: 0.3
+  jawOpen: 0
+  predator: 1
+  dashWakeSeconds: 0
+  allyGlow: 0
+  eatenBeforeCapture: 0
+  species: 0
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -15321,6 +17440,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 200
   schoolArea: {x: 16, y: 4, z: 8}
   schoolSeed: 46
@@ -15384,6 +17504,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 120
   schoolArea: {x: 10, y: 3, z: 6}
   schoolSeed: 43
@@ -15608,6 +17729,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1
@@ -15671,6 +17793,7 @@ MonoBehaviour:
   dashWakeSeconds: 0
   allyGlow: 0
   eatenBeforeCapture: 0
+  species: -1
   schoolSize: 220
   schoolArea: {x: 18, y: 5, z: 18}
   schoolSeed: 1

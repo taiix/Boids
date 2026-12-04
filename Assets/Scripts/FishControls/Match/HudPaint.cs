@@ -37,8 +37,12 @@ namespace FishGame
         {
             ("clock", Role.Panel), ("vitals", Role.Panel), ("abilities", Role.Panel),
             ("event", Role.Tag), ("voice", Role.Chip), ("prompt-pill", Role.Chip), ("status", Role.Chip),
+            // FishGuide's: the objectives panel, the round's briefing, the Reef Pulse chip and the hint
+            ("objectives", Role.Panel), ("brief", Role.Panel), ("pulse", Role.Chip), ("hint", Role.Chip),
+            // SharkGuide's: the hunt panel, the shark's briefing and its hint
+            ("hunt", Role.Panel), ("sbrief", Role.Panel), ("shint", Role.Chip),
         };
-        static readonly string[] BarClasses = { "clock-bar", "vbar", "abar", "progress" };
+        static readonly string[] BarClasses = { "clock-bar", "vbar", "abar", "progress", "fg-bar", "sg-bar" };
 
         static readonly Color SharkRed = new(0.94f, 0.32f, 0.35f);
         static readonly Color Amber = new(1f, 0.71f, 0.28f);

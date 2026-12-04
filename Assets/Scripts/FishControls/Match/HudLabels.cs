@@ -12,6 +12,7 @@ namespace FishGame
     {
         [UxmlAttribute] public string warmupText = "DIVE STARTING";
         [UxmlAttribute] public string overText = "ROUND OVER";
+        [UxmlAttribute] public string huntText = "HUNTED";
         [UxmlAttribute] public string noMatchText = "NO MATCH";
     }
 

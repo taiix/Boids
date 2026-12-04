@@ -69,7 +69,7 @@
                             <ui:Label text="FISH" class="role-name"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:Label text="Stay alive until the clock hits &lt;color=#ffb84d&gt;0:00&lt;/color&gt;." class="role-goal"/>
+                    <ui:Label text="Finish &lt;color=#ffb84d&gt;10 tasks&lt;/color&gt; and get out alive." class="role-goal"/>
                     <ui:VisualElement class="rr">
                         <ui:Label text="E" class="key"/>
                         <ui:VisualElement class="rr-text">
@@ -91,8 +91,8 @@
                     <ui:VisualElement class="rr">
                         <ui:Label text="E" class="key"/>
                         <ui:VisualElement class="rr-text">
-                            <ui:Label text="Tasks and puzzles take time off the clock" class="rr-title"/>
-                            <ui:Label text="They are scattered around the map. Complete one and the timer drops." class="rr-desc"/>
+                            <ui:Label text="Tasks and puzzles open the exit" class="rr-title"/>
+                            <ui:Label text="Ten done and a wall lifts. Clock at zero first? The shark sees you for a minute." class="rr-desc"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>

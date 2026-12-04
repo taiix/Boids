@@ -61,6 +61,16 @@ namespace ReefRun
             SteamLobby.JoinFailed -= OnJoinFailed;
         }
 
+        bool _awaitSplash;
+
+        // LateUpdate runs after coroutines, so this lands in the same frame SplashUnderMenu stops drawing.
+        void LateUpdate()
+        {
+            if (!_awaitSplash || !SplashUnderMenu.Done || _root == null) return;
+            _awaitSplash = false;
+            _root.style.opacity = 1f;
+        }
+
         IEnumerator BuildNextFrame()
         {
             yield return null;
@@ -86,9 +96,21 @@ namespace ReefRun
             _root.Q("shade-top").style.backgroundImage = new StyleBackground(_shadeTop);
             _root.Q("shade-bottom").style.backgroundImage = new StyleBackground(_shadeBottom);
 
-            // Fade the live shark view in once the first frames are out.
+            // Fade the live shark view in once the first frames are out (and the splash, which draws
+            // over this scene while it loads, has finished; see SplashUnderMenu).
+            // If the splash is still drawing over this scene, the splash's own fade-out reveals the
+            // reef, so the veil is skipped; the overlay stays invisible (UI Toolkit would draw on top
+            // of the logos) and fades in the frame the splash ends (LateUpdate).
             _veil = _root.Q("veil");
-            _veil.schedule.Execute(RevealReef).StartingIn(150);
+            if (!SplashUnderMenu.Done)
+            {
+                _veil.style.display = DisplayStyle.None;
+                _root.style.opacity = 0f;
+                _root.style.transitionProperty = new List<StylePropertyName> { "opacity" };
+                _root.style.transitionDuration = new List<TimeValue> { new(0.5f, TimeUnit.Second) };
+                _awaitSplash = true;
+            }
+            else _veil.schedule.Execute(RevealReef).StartingIn(150);
 
             _friends = _root.Q("friends");
             _hint = _root.Q<Label>("nav-hint");

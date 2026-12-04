@@ -62,3 +62,7 @@
 .painted .rs-buttons { height: 74px; margin-top: 10px; padding: 0 30px 8px 22px; }
 .painted .rs-buttons > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/button_dark.png?fileID=21300000&guid=f9488c51a1a762f438fd3bdcbda6f846&type=3#button_dark"); }
 .painted.rs-root .rs-wait { margin: 12px 0 0 28px; }
+
+/* ---------- Reef Pulse markers (RoundScreen.UpdatePulseMarkers / UpdatePulseOrigin) ---------- */
+.painted .rs-pulse-slab { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark"); -unity-slice-scale: 0.5px; padding: 2px 14px 7px 14px; }
+.painted .rs-pulse-origin-slab { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_red.png?fileID=21300000&guid=62ad87eae019c0e41831798aba33d6f5&type=3#chip_red"); -unity-slice-scale: 0.55px; padding: 2px 16px 7px 16px; }

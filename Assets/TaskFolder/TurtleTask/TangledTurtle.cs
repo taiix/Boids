@@ -56,10 +56,6 @@ namespace FishGame
         [Tooltip("How much of a pair's progress slips away per second while the net pulls tight.")]
         [SerializeField] float slipPerSecond = 0.25f;
 
-        [Header("Reward")]
-        [Tooltip("Seconds off the survival clock when the turtle is freed.")]
-        [SerializeField] float timeReward = 45f;
-
         [Header("The turtle")]
         [Tooltip("How high above the seabed it hangs, held down by the ropes (metres).")]
         [SerializeField] float hoverHeight = 1.3f;
@@ -106,6 +102,8 @@ namespace FishGame
         public static bool LocalAtRope => s_atRopeFrame >= Time.frameCount - 1;
 
         public bool Freed => _freed;
+        /// <summary>How many of the two rope pairs are cut (2 = free).</summary>
+        public int PairsCut => _freed ? 2 : CutCount;
         public float HoverHeight => hoverHeight;
         bool Authority => isServer || !NetworkClient.active;
 
@@ -244,14 +242,11 @@ namespace FishGame
                 _testBiters.Clear();
                 _biting = 0;
                 if (MatchManager.Instance != null)
-                {
-                    MatchManager.Instance.ReduceRemaining(timeReward);
                     MatchManager.Instance.TaskCompleted(transform.position, "Turtle freed");
-                }
                 // Off it goes - up and away first, then roaming the reef like the others.
                 if (_swimmer != null)
                     _swimmer.BeginSwimming(transform.position + transform.forward * 12f + Vector3.up * 5f, 0.4f);
-                Debug.Log($"[TurtleTask] {name}: freed - {timeReward:0} s off the clock.");
+                Debug.Log($"[TurtleTask] {name}: freed.");
             }
         }
 

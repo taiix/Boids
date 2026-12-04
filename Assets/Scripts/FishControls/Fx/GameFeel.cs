@@ -278,7 +278,6 @@ namespace FishGame
         {
             if (body == null) return;
             if (body.TryGetComponent(out FishMotor motor) && motor.enabled) motor.Freeze(seconds);
-            if (body.TryGetComponent(out BodyJuice juice)) juice.Pause(seconds);
             foreach (var swim in body.GetComponentsInChildren<FishBodyAnimator>()) swim.Pause(seconds);
             float until = Time.unscaledTime + seconds;
             foreach (var animator in body.GetComponentsInChildren<Animator>())

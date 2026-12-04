@@ -129,6 +129,8 @@ namespace FishGame
         int _shownPromptGlyphs = -1;
         int _shownSeconds = int.MinValue, _shownHealth = int.MinValue, _shownHunger = int.MinValue;
         bool _built, _paintLook;
+        FishGuide _guide;
+        SharkGuide _sharkGuide;
 
         // {action} is a GameInput action's button (a key tile on keyboard, the controller's own glyph on a pad);
         // "press X" / "[X]" is a literal key.
@@ -149,6 +151,7 @@ namespace FishGame
         void OnDestroy()
         {
             if (s_instance == this) s_instance = null;
+            _sharkGuide?.Dispose();
         }
 
         // The layout's pieces, found by name (MatchHud.uxml).
@@ -161,6 +164,11 @@ namespace FishGame
             _root.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
 
             // The painted skin: same layout, the kit's sprites instead of the flat slabs.
+            // the fish's objectives, Reef Pulse chip, briefing and hints - built before the paint goes on
+            _guide = new FishGuide(_root.Q("hud"));
+            // the shark's hunt panel, briefing, hints, bite / lock rows and jaws
+            _sharkGuide = new SharkGuide(_root.Q("hud"));
+
             var painted = PaintedSkin ? Resources.Load<StyleSheet>("Hud/MatchHudPainted") : null;
             if (painted != null)
             {
@@ -249,6 +257,8 @@ namespace FishGame
             UpdateFeel(vitals);
             UpdateVoice();
             UpdateAbilities();
+            _guide?.Tick();
+            _sharkGuide?.Tick();
             UpdatePrompt();
             UpdateFlash();
             if (_paintLook) HudPaint.Tick();
@@ -262,11 +272,14 @@ namespace FishGame
             float left = m.RemainingSeconds;
             int s = Mathf.CeilToInt(left);
             if (s != _shownSeconds) { _shownSeconds = s; _clockTime.text = $"{s / 60:00}:{s % 60:00}"; } // no new string every frame
-            _clockLabel.text = m.Phase == MatchPhase.Warmup ? _clockLabel.warmupText : m.IsPlaying ? _clockPlaying : _clockLabel.overText;
-            bool low = m.IsPlaying && left <= 60f;
+            bool hunt = m.Phase == MatchPhase.Hunt;
+            _clockLabel.text = m.Phase == MatchPhase.Warmup ? _clockLabel.warmupText
+                             : m.IsPlaying ? _clockPlaying : hunt ? _clockLabel.huntText : _clockLabel.overText;
+            bool low = hunt || m.IsPlaying && left <= 60f;
             _clockTime.EnableInClassList("clock-time--low", low);
             _clockFill.EnableInClassList("clock-fill--low", low);
-            _clockFill.style.width = Length.Percent(m.RoundDuration > 0f ? 100f * left / m.RoundDuration : 0f);
+            float full = hunt ? m.HuntDuration : m.RoundDuration;   // the hunt drains its own bar
+            _clockFill.style.width = Length.Percent(full > 0f ? 100f * left / full : 0f);
         }
 
         void UpdateEvent()
@@ -386,7 +399,7 @@ namespace FishGame
         }
 
         // Scale an element up by `amount` and let it settle back over `seconds`.
-        static void Pop(VisualElement e, float since, float seconds, float amount)
+        internal static void Pop(VisualElement e, float since, float seconds, float amount)
         {
             if (e == null) return;
             if (since >= 0f && since < seconds)
@@ -457,32 +470,58 @@ namespace FishGame
             if (progress) _progressFill.style.width = Length.Percent(s_progress * 100f);
         }
 
-        // "Press E to eat" -> [text "Press"] [key E] [text "to eat"]
-        void FillPrompt(string text)
+        static readonly string[] BlockNames = { "clock", "vitals", "voice", "abilities", "objectives", "pulse", "hunt" };
+
+        /// <summary>Where the HUD's showing panels sit, as fractions of the screen (top-left origin), so another
+        /// panel's markers (RoundScreen's Reef Pulse markers) can keep off them.</summary>
+        public static void Blocks(System.Collections.Generic.List<Rect> into)
         {
-            _promptPill.Clear();
+            into.Clear();
+            var root = s_instance != null ? s_instance._root : null;
+            if (root == null) return;
+            Rect r = root.worldBound;
+            if (!(r.width > 0f) || !(r.height > 0f)) return;
+            foreach (var n in BlockNames)
+            {
+                var e = root.Q(n);
+                if (e == null || e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.opacity < 0.05f) continue;
+                Rect b = e.worldBound;
+                if (!(b.width > 0f) || !(b.height > 0f)) continue;
+                into.Add(new Rect((b.x - r.x) / r.width, (b.y - r.y) / r.height, b.width / r.width, b.height / r.height));
+            }
+        }
+
+        // "Press E to eat" -> [text "Press"] [key E] [text "to eat"]
+        void FillPrompt(string text) => FillKeys(_promptPill, text, "prompt-text");
+
+        /// <summary>Fill <paramref name="into"/> with <paramref name="text"/> as words and key tiles: "{action}" is
+        /// that GameInput action's button (key or controller glyph), "press X" / "[X]" a literal key. Words get
+        /// <paramref name="textClass"/>. (The prompt pill, and FishGuide's hints and guide.)</summary>
+        public static void FillKeys(VisualElement into, string text, string textClass)
+        {
+            into.Clear();
             if (string.IsNullOrEmpty(text)) return;
             int at = 0;
             foreach (Match m in KeyPattern.Matches(text))
             {
-                if (m.Index > at) Text(_promptPill, text.Substring(at, m.Index - at).Trim(), "prompt-text");
+                if (m.Index > at) Text(into, text.Substring(at, m.Index - at).Trim(), textClass);
                 if (m.Groups[1].Success)
                 {
                     // An action: its button on whatever the player is holding.
                     var action = GameInput.Find(m.Groups[1].Value);
-                    if (action != null) _promptPill.Add(InputGlyphs.Tile(action));
-                    else Text(_promptPill, m.Groups[1].Value.ToUpperInvariant(), "key");
+                    if (action != null) into.Add(InputGlyphs.Tile(action));
+                    else Text(into, m.Groups[1].Value.ToUpperInvariant(), "key");
                 }
                 else
                 {
                     string key = m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value;
                     if (m.Value.IndexOf("press", System.StringComparison.OrdinalIgnoreCase) >= 0)
-                        Text(_promptPill, "Press", "prompt-text");
-                    Text(_promptPill, key.ToUpperInvariant(), "key");
+                        Text(into, "Press", textClass);
+                    Text(into, key.ToUpperInvariant(), "key");
                 }
                 at = m.Index + m.Length;
             }
-            if (at < text.Length) Text(_promptPill, text.Substring(at).Trim(), "prompt-text");
+            if (at < text.Length) Text(into, text.Substring(at).Trim(), textClass);
         }
 
         void UpdateFlash()

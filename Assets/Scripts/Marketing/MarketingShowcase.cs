@@ -729,8 +729,21 @@ namespace FishGame
             // The school fish model, minus the flock's per-fish script (the player fish is the same model).
             if (go.TryGetComponent(out Boid boid)) Destroy(boid);
             go.transform.localScale = Vector3.one * playerFishScale * a.scale;
+            if (a.species >= 0)
+            {
+                // Dressed as a species the way the game dresses a player fish: the model sits one level under a
+                // body (PlayerFish > PinkFish), and ApplyToPlayer swaps the model's mesh for the species'.
+                var body = new GameObject("Showcase Player Fish");
+                go.transform.SetParent(body.transform, false);
+                go.transform.localPosition = Vector3.zero;
+                go.transform.localRotation = Quaternion.identity;
+                var school = go.transform.Find("SwimMesh");    // the school's shader mesh: not on a player body
+                if (school != null) school.gameObject.SetActive(false);
+                FishSpecies.ApplyToPlayer(body.transform, a.species);   // e.g. the clownfish
+                go = body;
+            }
             var live = AddLive(a, go, mark, facing);
-            live.edible = go.GetComponent<Edible>();
+            live.edible = go.GetComponentInChildren<Edible>();
             if (live.anim != null) live.anim.applyRootMotion = false;
             if (a.allyGlow) AddAllyGlow(go);
         }

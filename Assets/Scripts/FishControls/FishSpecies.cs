@@ -100,7 +100,7 @@ namespace FishGame
             if (sp != null && (sp.swimMesh == null || sp.swimMaterial == null)) sp = null;
 
             // The original model: its skinned mesh, and the body's child it hangs under (the visual root
-            // that FishBodyAnimator banks and BodyJuice squashes).
+            // that FishBodyAnimator banks).
             var original = FindOriginal(body);
             if (original == null) return;
             Transform root = original.transform;

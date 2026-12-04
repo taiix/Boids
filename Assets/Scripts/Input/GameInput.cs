@@ -137,6 +137,12 @@ namespace FishGame
             new[] { "<Keyboard>/f" }, "<Gamepad>/buttonNorth");
         public static readonly GameAction TagTask = Button("tag_task", new[] { InputSet.Fish }, "G", "RB", EXboxOrigin.k_EXboxOrigin_RightBumper,
             new[] { "<Mouse>/middleButton", "<Keyboard>/g" }, "<Gamepad>/rightShoulder");
+        /// <summary>The team's one Reef Pulse a round (<see cref="ReefPulse"/>).</summary>
+        public static readonly GameAction ReefPulseKey = Button("reef_pulse", new[] { InputSet.Fish }, "R", "LT", EXboxOrigin.k_EXboxOrigin_LeftTrigger_Pull,
+            new[] { "<Keyboard>/r" }, "<Gamepad>/leftTrigger");
+        /// <summary>Open / close the objectives panel, or put away the hint on screen (<see cref="FishGuide"/>).</summary>
+        public static readonly GameAction Objectives = Button("objectives", new[] { InputSet.Fish }, "TAB", "D-Pad Up", EXboxOrigin.k_EXboxOrigin_DPad_North,
+            new[] { "<Keyboard>/tab" }, "<Gamepad>/dpad/up");
 
         // ---- shark ----
         public static readonly GameAction Attack = Button("attack", new[] { InputSet.Shark }, "LMB", "RT", EXboxOrigin.k_EXboxOrigin_RightTrigger_Pull,

@@ -41,13 +41,10 @@
 /* ---------- ReefSlab blocks (ReefSlab.cs). Set these on the slab's own classes; keep this rule first ---------- */
 .mm-slab { --slab-color: #051729; --slab-lean: 0.21; --slab-left: 1; --slab-right: 1; --slab-notch: 0; }
 
-/* ---------- logo (top left): two stacked lines, staggered along the italic ---------- */
-.mm-title { position: absolute; left: 72px; top: 36px; }
-.mm-logo-word { font-size: 190px; letter-spacing: -2px; color: var(--text); -unity-font-definition: url("Fonts/BarlowCondensed-ExtraBoldItalic.ttf");
-                text-shadow: 0 8px 40px rgba(0, 0, 0, 0.55); }
-.mm-ui .mm-logo-word--reef { margin-left: 31px; }
-/* Barlow's line box is 1.2x the size and its capitals 0.7x: this pulls RUN up under REEF */
-.mm-ui .mm-logo-word--run { margin-top: -80px; }
+/* ---------- logo (top left) ---------- */
+.mm-title { position: absolute; left: 72px; top: 30px; }
+/* The painted title (same art as the splash and capsules), stacked REEF / RUN, shadow baked in */
+.mm-title-art { width: 440px; height: 382px; background-image: url("Images/Menu_Title.png"); -unity-background-scale-mode: scale-to-fit; }
 .mm-ui .mm-tagline { font-size: 22px; color: #cfe3e8; margin-top: -10px; max-width: 470px; white-space: normal; }
 
 /* ---------- nav (bottom left). It starts past the screen edge so the hover lunge never opens a gap there ---------- */

@@ -102,6 +102,8 @@
 				"free_look"		"#FreeLook"
 				"first_person"		"#FirstPerson"
 				"tag_task"		"#TagTask"
+				"reef_pulse"		"#ReefPulse"
+				"objectives"		"#Objectives"
 				"pause_menu"		"#Pause"
 			}
 		}
@@ -198,6 +200,8 @@
 			"FreeLook"		"Look Around"
 			"FirstPerson"		"First Person View"
 			"TagTask"		"Tag a Task"
+			"ReefPulse"		"Reef Pulse (once per team)"
+			"Objectives"		"Show / Hide Tasks Info"
 			"Attack"		"Dash + Bite"
 			"Lunge"		"Lunge"
 			"Sonar"		"Sonar"

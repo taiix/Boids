@@ -58,6 +58,8 @@ namespace FishGame
         public bool allyGlow;
         [Tooltip("Seconds before capture the shark catches this fish (Edible.Devour: blood, crunch, into the jaws). 0 = never. Needs a Shark actor in the same shot.")]
         public float eatenBeforeCapture;
+        [Tooltip("Dress the fish as this FishSpecies entry, as the game dresses player fish (0 = Clownfish). -1 = the original model.")]
+        public int species = -1;
 
         [Header("School")]
         [Min(1)] public int schoolSize = 220;

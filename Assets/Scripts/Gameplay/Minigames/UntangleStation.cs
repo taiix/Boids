@@ -14,7 +14,6 @@ namespace FishGame
         protected override string Layout => "Untangle";
         protected override string Prompt => "untangle the line";
         protected override string TaskName => "Line untangled";
-        protected override float RewardSeconds => 15f;
         protected override bool FreeCursor => true;
         protected override string DoneWord => "FREE!";
 

@@ -45,7 +45,7 @@ namespace FishGame
         public static event Action SeabedChanged;
 
         readonly HashSet<int> _sent = new HashSet<int>();
-        bool _clientHooked;
+        NetworkConnection _hookedFor;   // the client connection the handler was registered for
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -61,14 +61,21 @@ namespace FishGame
         void LateUpdate()
         {
             // Register the client handler at the start of every client session (Mirror clears handlers
-            // on shutdown, and an unhandled message disconnects the client).
+            // on shutdown, and an unhandled message disconnects the client). Keyed on the connection, not a
+            // flag: a client restarted between two LateUpdates (DevHost's join retry) never reads as inactive.
             if (NetworkClient.active)
             {
-                if (!_clientHooked) { NetworkClient.ReplaceHandler<TerrainHeightsMsg>(OnHeights); _clientHooked = true; }
+                if (_hookedFor != NetworkClient.connection)
+                {
+                    NetworkClient.ReplaceHandler<TerrainHeightsMsg>(OnHeights);
+                    _hookedFor = NetworkClient.connection;
+                    s_rx = null;              // anything half-received belonged to the last session
+                    s_rxComplete = false;
+                }
             }
             else
             {
-                _clientHooked = false;
+                _hookedFor = null;
                 s_rx = null;
                 s_rxComplete = false;
             }

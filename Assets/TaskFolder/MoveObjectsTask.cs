@@ -251,6 +251,6 @@ public class MoveObjectsTask : TaskBase
 
         if (display != null) { display.SetStatus(null); display.SetControls(null); display.ShowFeedback("Reef repaired!", new Color(0.35f, 0.9f, 0.45f)); }
         Debug.Log("Task Finished");
-        CompleteTask(); // shaves TimeReward off the survival clock + raises Completed
+        CompleteTask(); // counts toward the exit + raises Completed
     }
 }

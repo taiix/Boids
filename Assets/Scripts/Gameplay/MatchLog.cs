@@ -10,7 +10,7 @@ namespace FishGame
     /// Balance log: one CSV per match, per machine, in
     /// <c>%USERPROFILE%/AppData/LocalLow/&lt;company&gt;/&lt;product&gt;/MatchLogs</c> (Application.persistentDataPath).
     /// Every player's machine logs what that player did (minigames started, finished, walked away from, hides);
-    /// the host also logs time taken off the clock, completed tasks, deaths and who won.
+    /// the host also logs completed tasks, the hunt, the exit opening, deaths and who won.
     ///
     /// Columns: t (seconds since the round started), who (host / client / offline), event, task, seconds, detail.
     /// Collect the files after a playtest and they add up into a balance sheet.
@@ -58,7 +58,7 @@ namespace FishGame
         }
 
         /// <summary>
-        /// One line. <paramref name="seconds"/> is a duration (time spent, time off the clock), -1 for none;
+        /// One line. <paramref name="seconds"/> is a duration (time spent), -1 for none;
         /// <paramref name="detail"/> is free text (key=value pairs, space separated).
         /// </summary>
         public static void Write(string evt, string task, float seconds = -1f, string detail = "")

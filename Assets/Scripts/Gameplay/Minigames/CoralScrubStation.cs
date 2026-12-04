@@ -13,7 +13,6 @@ namespace FishGame
         protected override string Layout => "Coral";
         protected override string Prompt => "scrub the coral";
         protected override string TaskName => "Coral cleaned";
-        protected override float RewardSeconds => 15f;
         protected override bool TakesMouse => true;
         protected override float TriggerRadius => 3f;
         protected override string DoneWord => "SPOTLESS";

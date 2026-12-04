@@ -43,3 +43,13 @@
     -unity-background-image-tint-color: rgba(255, 255, 255, 0.9); }
 /* the knot board: a painted panel instead of the leaning code slab */
 .painted .mg-line-board { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_dark.png?fileID=21300000&guid=60713cf7be4231f4598005745dd890e6&type=3#panel_dark"); -unity-background-image-tint-color: rgba(255, 255, 255, 0.92); }
+
+/* the reef puzzle: painted board and sunk slots (plan_sequence.py), the kit's bar for the reader's time */
+.painted .mg-seq-board { background-color: rgba(0, 0, 0, 0); border-radius: 0; -unity-background-scale-mode: stretch-to-fill;
+    background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/mg_seq_board.png"); -unity-background-image-tint-color: rgba(255, 255, 255, 0.92); }
+.painted .mg-seq-slot { background-color: rgba(0, 0, 0, 0); border-radius: 0; -unity-background-scale-mode: stretch-to-fill;
+    background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/mg_seq_slot.png"); }
+.painted .mg-seq-timer { background-color: rgba(0, 0, 0, 0); border-radius: 0; height: 22px; -unity-background-scale-mode: stretch-to-fill;
+    background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/bar_track.png"); }
+.painted .mg-seq-timer-fill { background-color: rgba(0, 0, 0, 0); border-radius: 0; -unity-background-scale-mode: stretch-to-fill;
+    background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/bar_fill_amber.png"); }

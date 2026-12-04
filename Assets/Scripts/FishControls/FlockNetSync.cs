@@ -72,7 +72,7 @@ namespace FishGame
         BoidsManager[] _candMgr = Array.Empty<BoidsManager>();
         int[] _candId = Array.Empty<int>();
         float _sendTimer;
-        bool _clientHooked;
+        NetworkConnection _hookedFor;   // the client connection the handlers were registered for
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -90,18 +90,20 @@ namespace FishGame
         void LateUpdate()
         {
             // Clients: register handlers at the start of every client session. Mirror clears them on
-            // shutdown, and a message with no handler disconnects the client.
+            // shutdown, and a message with no handler disconnects the client. Each session has its own
+            // connection object: a client that failed and restarted between two LateUpdates (DevHost's join
+            // retry) never reads as inactive here, so a plain "hooked" flag kept the cleared handlers missing.
             if (NetworkClient.active)
             {
-                if (!_clientHooked)
+                if (_hookedFor != NetworkClient.connection)
                 {
                     NetworkClient.ReplaceHandler<FlockStateMsg>(OnState);
                     NetworkClient.ReplaceHandler<FlockEatenMsg>(OnEaten);
                     NetworkClient.ReplaceHandler<FlockAliveMsg>(OnAlive);
-                    _clientHooked = true;
+                    _hookedFor = NetworkClient.connection;
                 }
             }
-            else _clientHooked = false;
+            else _hookedFor = null;
 
             if (!NetworkServer.active)
             {

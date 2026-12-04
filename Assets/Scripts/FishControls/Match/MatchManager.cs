@@ -11,7 +11,8 @@ namespace FishGame
         Playing = 1,  // the survival clock is ticking
         FishWin = 2,  // round over: more than half the fish escaped
         SharkWin = 3, // round over: half or more of the fish didn't make it
-        Escape = 4,   // the clock ran out: a wall has lifted and the fish make a run for it
+        Escape = 4,   // the exit is open (enough tasks done, or the hunt survived): a wall has lifted and the fish make a run for it
+        Hunt = 5,     // the clock ran out before the tasks were done: the shark sees every fish until the hunt ends
     }
 
     /// <summary>Something that happens to the whole reef mid-round (<see cref="WorldEvents"/>).</summary>
@@ -30,9 +31,11 @@ namespace FishGame
     }
 
     /// <summary>
-    /// Server-authoritative round: the fish survive a countdown (tasks shave time off it), then one of the
-    /// walls around the seabed lifts (<see cref="ArenaWalls"/>) and they have to swim out through the gap.
-    /// From that moment the shark sees every fish. The round ends once no fish is left in the water -
+    /// Server-authoritative round. The exit opens one of two ways: the fish finish <see cref="TasksNeeded"/> tasks,
+    /// or the survival clock runs out and they live through a one-minute hunt in which the shark sees every fish.
+    /// Then one of the walls around the seabed lifts (<see cref="ArenaWalls"/>) and they have to swim out through
+    /// the gap, still seen by the shark. Tasks no longer take time off the clock (2026-12-04: too strong).
+    /// The round ends once no fish is left in the water -
     /// each one escaped, was eaten, or died - and the fish win if more than half of them escaped.
     /// Every player's outcome is kept in <see cref="Roster"/> for the results screen.
     ///
@@ -58,9 +61,10 @@ namespace FishGame
         [Header("Round")]
         [Tooltip("How long the fish must survive before the exit opens, in seconds (450 = 7:30). Online the lobby's clock choice overrides it.")]
         [SerializeField] float roundDurationSeconds = 450f;
-        [Tooltip("Every task's time off the clock is multiplied by this (1.5 since the 2026-11-17 balance pass, " +
-                 "Balance/README.md), so each task keeps its own reward relative to the others.")]
-        [SerializeField] float taskRewardScale = 1.5f;
+        [Tooltip("Finished tasks that open the exit at once (fewer if the reef has fewer tasks).")]
+        [SerializeField] int tasksToOpenExit = 10;
+        [Tooltip("When the clock runs out first: seconds the shark sees every fish before the exit opens.")]
+        [SerializeField] float huntSeconds = 60f;
         [Tooltip("Offline sandbox only: start the round this many seconds after the scene is ready. Negative = " +
                  "wait for StartRound(). Online the clock starts when every player has loaded in.")]
         [SerializeField] float autoStartDelay = 2f;
@@ -79,6 +83,11 @@ namespace FishGame
         // Which wall lifted (ArenaWalls index, -1 = none yet) and when, on the shared clock.
         [SyncVar] sbyte _exitWall = -1;
         [SyncVar] double _exitOpenedAt;
+        // When the hunt (clock ran out) ends and the exit opens, on the shared clock.
+        [SyncVar] double _huntEndTime;
+        // Whole tasks finished this round, and how many open the exit.
+        [SyncVar] int _tasksDone;
+        [SyncVar] int _tasksNeeded = 10;
         // The world event (WorldEvents decides; everyone plays it from these): what, when, which way, and one
         // number more (the trawler's starting wall).
         [SyncVar] WorldEventKind _event;
@@ -86,6 +95,9 @@ namespace FishGame
         [SyncVar] double _eventEnd;
         [SyncVar] Vector3 _eventDir;
         [SyncVar] int _eventParam;
+        // The fish team's one Reef Pulse a round (ReefPulse): used yet, and by whom.
+        [SyncVar] bool _pulseUsed;
+        [SyncVar] string _pulseBy = "";
 
         // One line per player for the results screen. Server-side, each player's line is found by
         // their connection, so a new body (F8 swap) updates the same line.
@@ -99,11 +111,16 @@ namespace FishGame
         public MatchPhase Phase => _phase;
         public bool IsPlaying => _phase == MatchPhase.Playing;
         /// <summary>The round is underway: the clock is ticking or the fish are escaping.</summary>
-        public bool RoundRunning => _phase == MatchPhase.Playing || _phase == MatchPhase.Escape;
+        public bool RoundRunning => _phase == MatchPhase.Playing || _phase == MatchPhase.Hunt || _phase == MatchPhase.Escape;
         public bool IsOver => _phase == MatchPhase.FishWin || _phase == MatchPhase.SharkWin;
-        /// <summary>The exit is open: every fish is shown to the shark, wherever it is.</summary>
-        public bool FishRevealed => _phase == MatchPhase.Escape;
+        /// <summary>The hunt or the escape: every fish is shown to the shark, wherever it is.</summary>
+        public bool FishRevealed => _phase == MatchPhase.Hunt || _phase == MatchPhase.Escape;
         public float RoundDuration => roundDurationSeconds;
+        public float HuntDuration => huntSeconds;
+        /// <summary>Whole tasks the fish finished this round.</summary>
+        public int TasksDone => _tasksDone;
+        /// <summary>Finished tasks that open the exit.</summary>
+        public int TasksNeeded => _tasksNeeded;
         /// <summary>The wall that lifted (an <see cref="ArenaWalls"/> index), or -1.</summary>
         public int ExitWall => _exitWall;
         /// <summary>When the exit started opening, on <see cref="Now"/>'s clock.</summary>
@@ -115,6 +132,21 @@ namespace FishGame
         public double EventEnd => _eventEnd;
         public Vector3 EventDirection => _eventDir;
         public int EventParam => _eventParam;
+        /// <summary>The fish have used this round's Reef Pulse.</summary>
+        public bool PulseUsed => _pulseUsed;
+        /// <summary>Who sent it ("" if nobody yet).</summary>
+        public string PulseBy => _pulseBy;
+
+        /// <summary>Authority: claim the round's one Reef Pulse for <paramref name="by"/>. False if it's gone or
+        /// the clock isn't running. Commands run one at a time on the host, so of two fish pressing at once
+        /// only the first gets it.</summary>
+        public bool ServerClaimPulse(string by)
+        {
+            if (!Authority || _pulseUsed || _phase != MatchPhase.Playing) return false;
+            _pulseUsed = true;
+            _pulseBy = by ?? "";
+            return true;
+        }
 
         /// <summary>Authority: start a world event (it's announced at once and plays from <paramref name="start"/>
         /// to <paramref name="end"/>).</summary>
@@ -141,12 +173,13 @@ namespace FishGame
             ? NetworkTime.time
             : Time.timeAsDouble;
 
-        /// <summary>Seconds left on the survival clock (0 once the exit is open).</summary>
+        /// <summary>Seconds left on the survival clock, or of the hunt while it runs (0 once the exit is open).</summary>
         public float RemainingSeconds
         {
             get
             {
                 if (_phase == MatchPhase.Warmup) return roundDurationSeconds;
+                if (_phase == MatchPhase.Hunt) return Mathf.Max(0f, (float)(_huntEndTime - Now));
                 if (_phase != MatchPhase.Playing) return 0f;
                 return Mathf.Max(0f, (float)(_roundEndTime - Now));
             }
@@ -181,6 +214,8 @@ namespace FishGame
                 StartRound();
 
             if (_phase == MatchPhase.Playing && (Now >= _roundEndTime || SkipClockPressed()))
+                StartHunt();
+            else if (_phase == MatchPhase.Hunt && (Now >= _huntEndTime || SkipClockPressed()))
                 OpenExit();
 
             if (_phase == MatchPhase.Escape)
@@ -195,35 +230,38 @@ namespace FishGame
         {
             if (!Authority || _phase != MatchPhase.Warmup) return;
             AssignRoles();
+            _pulseUsed = false;   // a fresh pulse every round
+            _pulseBy = "";
+            _tasksDone = 0;
+            _tasksNeeded = NeededFor(ReefTasks.WholeTotal());
             _roundStartTime = Now;
             _roundEndTime = Now + roundDurationSeconds;
             SetPhase(MatchPhase.Playing);
         }
 
-        /// <summary>Completing a task shaves time off the survival clock. Authority-only.</summary>
-        public void ReduceRemaining(float seconds)
-        {
-            if (!Authority || _phase != MatchPhase.Playing || seconds <= 0f) return;
-            seconds *= taskRewardScale;
-            _roundEndTime -= seconds;
-            MatchLog.Write("clock_cut", "", seconds, $"left={RemainingSeconds:0}");
-            double min = Now + 1.0;              // never let a single task instantly end the round
-            if (_roundEndTime < min) _roundEndTime = min;
-            if (logTransitions) Debug.Log($"[Match] Task shaved {seconds:0.#}s -> {RemainingSeconds:0}s left");
-        }
+        // The goal, but never more than the reef has (a scene with 6 tasks opens at 6). 0 tasks: the goal stands.
+        int NeededFor(int tasksOnReef) =>
+            Mathf.Max(1, tasksOnReef > 0 ? Mathf.Min(tasksToOpenExit, tasksOnReef) : tasksToOpenExit);
 
         /// <summary>Every machine: the fish finished a task at this spot (what it was, for a label). The shark
-        /// is shown where, so finishing a task is a risk as well as time off the clock.</summary>
+        /// is shown where, so finishing a task is a risk as well as a step toward the exit.</summary>
         public static event System.Action<Vector3, string> TaskDone;
 
         /// <summary>A task was completed at <paramref name="where"/>. Authority-only; tells every machine.</summary>
         public void TaskCompleted(Vector3 where, string what)
         {
             if (!Authority || !RoundRunning) return;
-            if (logTransitions) Debug.Log($"[Match] Task done: {what}");
-            MatchLog.Write("task_done", what, -1f, $"at={where.x:0}/{where.z:0}");
+            bool counts = _phase == MatchPhase.Playing || _phase == MatchPhase.Hunt;
+            if (counts)
+            {
+                _tasksDone++;
+                _tasksNeeded = NeededFor(ReefTasks.WholeTotal());   // stations can spawn after the round starts
+            }
+            if (logTransitions) Debug.Log($"[Match] Task done: {what} ({_tasksDone}/{_tasksNeeded})");
+            MatchLog.Write("task_done", what, -1f, $"at={where.x:0}/{where.z:0} done={_tasksDone}/{_tasksNeeded}");
             if (Offline) TaskDone?.Invoke(where, what);
             else RpcTaskCompleted(where, what);
+            if (counts && _tasksDone >= _tasksNeeded) OpenExit();
         }
 
         [ClientRpc]
@@ -231,9 +269,20 @@ namespace FishGame
 
         // ------------------------------------------------------------------ the escape
 
-        /// <summary>The clock ran out: lift a random wall. From here on the fish can leave through it.</summary>
+        /// <summary>The clock ran out before the tasks were done: the shark sees every fish until the hunt ends,
+        /// then the exit opens.</summary>
+        void StartHunt()
+        {
+            _huntEndTime = Now + huntSeconds;
+            SetPhase(MatchPhase.Hunt);
+            if (logTransitions) Debug.Log($"[Match] Time's up with {_tasksDone}/{_tasksNeeded} tasks - the hunt is on for {huntSeconds:0}s.");
+        }
+
+        /// <summary>Enough tasks are done, or the fish lived through the hunt: lift a random wall. From here on the
+        /// fish can leave through it.</summary>
         void OpenExit()
         {
+            if (_phase == MatchPhase.Escape || IsOver) return;
             var walls = ArenaWalls.Instance;
             if (walls == null || walls.Count == 0)
             {
@@ -248,7 +297,7 @@ namespace FishGame
             _exitWall = (sbyte)Random.Range(0, walls.Count);
             _exitOpenedAt = Now;
             SetPhase(MatchPhase.Escape);
-            if (logTransitions) Debug.Log($"[Match] Time's up - the {walls.NameOf(_exitWall)} wall is lifting.");
+            if (logTransitions) Debug.Log($"[Match] Exit open ({_tasksDone}/{_tasksNeeded} tasks) - the {walls.NameOf(_exitWall)} wall is lifting.");
             CheckRoundOver(); // a round with no fish left in it ends here
         }
 
@@ -452,7 +501,8 @@ namespace FishGame
         {
             if (now == MatchPhase.Playing) MatchLog.BeginRound();
             else if (now == MatchPhase.FishWin || now == MatchPhase.SharkWin) MatchLog.EndRound(now.ToString());
-            else if (now == MatchPhase.Escape) MatchLog.Write("escape_open", "");
+            else if (now == MatchPhase.Hunt) MatchLog.Write("hunt_start", "", -1f, $"tasks={_tasksDone}/{_tasksNeeded}");
+            else if (now == MatchPhase.Escape) MatchLog.Write("escape_open", "", -1f, $"tasks={_tasksDone}/{_tasksNeeded}");
             if (logTransitions) Debug.Log($"[Match] Phase -> {now}");
         }
 

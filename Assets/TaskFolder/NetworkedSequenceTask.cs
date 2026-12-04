@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace FishGame
 {
@@ -12,11 +11,11 @@ namespace FishGame
     /// prompt). Then across 3 rounds (lengths 3, 4, 5) one fish SEES the sequence for a few seconds and
     /// the OTHER inputs it — swapping which fish does which each round. The seer only ever reads the
     /// arrows and relays them (voice/Discord); the inputter never sees them. All rounds correct → the
-    /// task completes (shaves time off the survival clock and removes its props, e.g. the sea urchins).
+    /// task completes (counts toward opening the exit and removes its props, e.g. the sea urchins).
     ///
     /// Place this on a scene object with a NetworkIdentity + a trigger collider; the server owns it.
-    /// The client UI is a screen-space arrow panel each client already has in the scene - one panel for every
-    /// reef puzzle in the scene, so only the puzzle using it (the one you're at or playing) may clear it.
+    /// Joining is the HUD's usual prompt ("Press E to ..."); once in, the puzzle draws in the minigame overlay
+    /// like the other stations (<see cref="SequencePuzzleView"/>, Hud/Minigames/Sequence.uxml).
     /// </summary>
     [RequireComponent(typeof(NetworkIdentity))]
     public class NetworkedSequenceTask : NetworkBehaviour
@@ -30,8 +29,7 @@ namespace FishGame
         [Tooltip("Pause between rounds / after feedback so it's readable.")]
         [SerializeField] float betweenRounds = 1.5f;
 
-        [Header("Reward / props")]
-        [SerializeField] float timeReward = 40f;
+        [Header("Props")]
         [Tooltip("Objects hidden on all clients when the task completes (e.g. the sea urchins).")]
         [SerializeField] GameObject[] propsToRemove;
 
@@ -59,11 +57,9 @@ namespace FishGame
         [Tooltip("How long the end-of-task message (\"Reef repaired!\" / \"A partner left\") stays up.")]
         [SerializeField] float endMessageSeconds = 4f;
 
-        [Header("Client UI (screen-space, shared per client)")]
-        [Tooltip("Panel with >= max-length slot children, each holding an arrow child.")]
+        [Header("Old uGUI canvas (kept hidden: the puzzle now draws in the minigame overlay)")]
         [SerializeField] GameObject arrowPanel;
         [SerializeField] GameObject statusRoot;
-        [SerializeField] Text statusLabel;
 
         // ---- synced state (drives the UI on every client) ----
         [SyncVar(hook = nameof(OnIntChanged))] int _joined;
@@ -83,16 +79,10 @@ namespace FishGame
         bool _gotSubmission;
 
         // ---- client interaction ----
-        static readonly Dictionary<Direction, int> Rot = new Dictionary<Direction, int>
-        { { Direction.Down, 0 }, { Direction.Right, 90 }, { Direction.Up, 180 }, { Direction.Left, 270 } };
-
         /// <summary>True while the local fish is next to any reef puzzle and can press E to join —
         /// FishPlayer checks it so E joins the task instead of eating.</summary>
         public static bool LocalNearAnyTask => s_nearFrame >= Time.frameCount - 1;
         static int s_nearFrame = -10;
-
-        // The puzzle using the shared status line and arrow panel right now (null: none).
-        static NetworkedSequenceTask s_ui;
 
         /// <summary>Solved (its urchins are gone) - nothing left to do here.</summary>
         public bool Done => _consumed;
@@ -116,8 +106,9 @@ namespace FishGame
         readonly List<Direction> _inputBuffer = new List<Direction>();
         InputAction _reset;   // F3, testing only; everything else is GameInput's
         FishPlayer _parkedFish; // the local body we parked (controls off) while it's part of the task
-        float _messageUntil;    // an end-of-task message stays up until then
-        Color _statusColor;     // the label's own colour, restored after a green/red message
+        float _messageUntil;    // a RIGHT / FIXED / PARTNER LEFT shout keeps the overlay up until then
+        readonly List<Direction> _shown = new List<Direction>();   // the reader's arrows this round
+        float _showStart;       // when this round's reading time began
         Renderer[] _propRenderers;
         MaterialPropertyBlock _glowBlock;
         bool _restPending;
@@ -138,9 +129,8 @@ namespace FishGame
             _reset = new InputAction("TaskReset", InputActionType.Button);
             _reset.AddBinding("<Keyboard>/f3");
 
-            if (statusLabel != null) _statusColor = statusLabel.color;
-            HidePanel();
-            SetStatus(null);
+            if (arrowPanel != null) arrowPanel.SetActive(false);
+            if (statusRoot != null) statusRoot.SetActive(false);
         }
 
         void OnEnable()
@@ -155,6 +145,7 @@ namespace FishGame
             _reset.Disable();
             TerrainNetSync.SeabedChanged -= QueueRest;
             Park(null); // never leave the local fish stuck
+            SequencePuzzleView.Close(this);
         }
 
         void QueueRest() => _restPending = true;
@@ -193,7 +184,16 @@ namespace FishGame
             if (allowTestReset && _consumed && lf != null && !PauseMenu.IsOpen && _reset.WasPressedThisFrame())
                 lf.CmdResetSequenceTask(netId);
 
-            // Keep the "n/2 / press E" prompt live as we move, and clear an end message once it's had its time.
+            // Not in it yet: the HUD's usual prompt, and how many are already waiting here.
+            if (_phase == Phase.Idle && !_consumed && !joined && _localInRange && !PauseMenu.IsOpen)
+            {
+                MatchHud.ShowPrompt($"Press {GameInput.Interact.Token} to fix the reef with a partner");
+                if (_joined > 0) MatchHud.ShowStatus($"{_joined}/2 fish ready");
+            }
+
+            // The reader's time running down; and let a shout's hold run out.
+            if (SequencePuzzleView.IsOpenFor(this))
+                SequencePuzzleView.SetTimer(_phase == Phase.Show ? 1f - (Time.time - _showStart) / Mathf.Max(0.1f, showSeconds) : -1f);
             if (_phase == Phase.Idle || _phase == Phase.Done) RefreshUI();
         }
 
@@ -279,16 +279,14 @@ namespace FishGame
 
             if (_inputBuffer.Count >= CurrentLen) return;
             _inputBuffer.Add(d);
-            SetArrow(_inputBuffer.Count - 1, d, true);
-            UpdateInputStatus();
+            RefreshUI();
         }
 
         void TryDelete()
         {
             if (_phase != Phase.Input || !IAmInputter || _inputBuffer.Count == 0 || PauseMenu.IsOpen) return;
-            SetArrow(_inputBuffer.Count - 1, Direction.Up, false);
             _inputBuffer.RemoveAt(_inputBuffer.Count - 1);
-            UpdateInputStatus();
+            RefreshUI();
         }
 
         void TrySubmit()
@@ -301,7 +299,12 @@ namespace FishGame
 
         // ======================================================================= client UI
         void OnIntChanged(int _, int __) => RefreshUI();
-        void OnPhaseChanged(Phase _, Phase __) => RefreshUI();
+        void OnPhaseChanged(Phase _, Phase phase)
+        {
+            if (phase == Phase.Show) _showStart = Time.time;
+            else _shown.Clear();   // the reader's arrows only live for their reading time
+            RefreshUI();
+        }
         void OnUintChanged(uint _, uint __) => RefreshUI();
 
         // Done hides the props for everyone (late joiners too, via OnStartClient); a test reset brings
@@ -321,75 +324,71 @@ namespace FishGame
             if (show) _restPending = true; // settle them again on the current seabed
         }
 
+        // Everything the two players see, from the synced state. Nobody else sees the overlay.
         void RefreshUI()
         {
-            // An end-of-task message ("Reef repaired!", "A partner left") keeps the status line for a while.
             bool holding = Time.time < _messageUntil;
-            if (!holding && statusLabel != null && (s_ui == null || s_ui == this)) statusLabel.color = _statusColor;
-
             var lf = LocalFish;
-            if (lf == null || lf.IsShark || Gone(lf)) { HidePanel(); if (!holding) SetStatus(null); return; }
+            bool inIt = lf != null && !lf.IsShark && !Gone(lf) && !_consumed &&
+                        (_phase == Phase.Idle ? IAmJoined : _phase != Phase.Done && (IAmSeer || IAmInputter));
+            if (!inIt)
+            {
+                if (!holding) SequencePuzzleView.Close(this);   // a shout keeps the last board up for its time
+                return;
+            }
 
+            SequencePuzzleView.Open(this);
+            if (!SequencePuzzleView.IsOpenFor(this)) return;
+            int round = _roundIndex + 1, rounds = roundLengths.Length, len = CurrentLen;
             switch (_phase)
             {
                 case Phase.Idle:
-                    HidePanel();
-                    if (holding) break;
-                    if (_consumed) SetStatus(null);
-                    else if (IAmJoined) SetStatus($"{_joined}/2 players ready — waiting for a partner   •   {InputGlyphs.Name(GameInput.Interact)} to leave");
-                    else if (_localInRange) SetStatus($"Reef puzzle — press {InputGlyphs.Name(GameInput.Interact)} to join   ({_joined}/2 players ready)");
-                    else SetStatus(null);
+                    SequencePuzzleView.ShowWaiting(_joined, SpeciesName(lf));
                     break;
                 case Phase.Show:
-                    if (IAmSeer) { ShowPanel(); SetStatus($"Round {_roundIndex + 1}/3 — read the arrows to your partner!"); }
-                    else if (IAmInputter) { HidePanel(); SetStatus($"Round {_roundIndex + 1}/3 — your partner is reading the sequence…"); }
-                    else { HidePanel(); SetStatus(null); }
+                    if (IAmSeer) SequencePuzzleView.ShowRound("READ IT OUT", round, rounds, len, _shown, -1, SequencePuzzleView.Keys.None);
+                    else SequencePuzzleView.ShowRound("LISTEN", round, rounds, len, null, -1, SequencePuzzleView.Keys.None);
                     break;
                 case Phase.Input:
-                    if (IAmInputter) { ShowPanel(); SetStatus($"Enter what your partner says   (0/{CurrentLen})   •   {InputGlyphs.Name(GameInput.PuzzleDelete)} delete   •   {InputGlyphs.Name(GameInput.PuzzleSubmit)} submit"); }
-                    else if (IAmSeer) { HidePanel(); SetStatus("Your partner is entering it…"); }
-                    else SetStatus(null);
-                    break;
-                default:
-                    HidePanel();
-                    if (!holding) SetStatus(null);
+                    if (IAmInputter)
+                        SequencePuzzleView.ShowRound("ENTER IT", round, rounds, len, _inputBuffer,
+                            _inputBuffer.Count < len ? _inputBuffer.Count : -1, SequencePuzzleView.Keys.Enter);
+                    else SequencePuzzleView.ShowRound("THEIR TURN", round, rounds, len, null, -1, SequencePuzzleView.Keys.None);
                     break;
             }
         }
 
-        void UpdateInputStatus()
+        static string SpeciesName(FishPlayer fp)
         {
-            if (statusLabel == null) return;
-            SetStatus(_inputBuffer.Count >= CurrentLen
-                ? $"All entered — press {InputGlyphs.Name(GameInput.PuzzleSubmit)} to submit   •   {InputGlyphs.Name(GameInput.PuzzleDelete)} delete"
-                : $"Enter what your partner says   ({_inputBuffer.Count}/{CurrentLen})   •   {InputGlyphs.Name(GameInput.PuzzleDelete)} delete   •   {InputGlyphs.Name(GameInput.PuzzleSubmit)} submit");
+            var lib = FishSpecies.Instance;
+            int i = fp.Species - 1;
+            return lib != null && i >= 0 && i < lib.species.Count ? lib.species[i].name : null;
         }
 
         [TargetRpc]
         void TargetShowSequence(NetworkConnectionToClient target, int[] dirs)
         {
-            ShowPanel();
-            ClearArrows();
-            for (int i = 0; i < dirs.Length; i++) SetArrow(i, (Direction)dirs[i], true);
+            _shown.Clear();
+            foreach (int d in dirs) _shown.Add((Direction)d);
+            _showStart = Time.time;
+            RefreshUI();
         }
 
         [ClientRpc]
         void RpcBeginInput()
         {
             _inputBuffer.Clear();
-            ClearArrows();
+            _shown.Clear();
             RefreshUI();
         }
 
-        // hold: an end-of-task message, kept up for endMessageSeconds instead of giving way to the next prompt.
+        // A shout on the overlay's slab (only the two players have it open). hold: the end of the task
+        // ("REEF FIXED!", "PARTNER LEFT"): the overlay stays up for endMessageSeconds so it can be read.
         [ClientRpc]
         void RpcFeedback(string msg, bool good, bool hold)
         {
-            if (statusLabel != null)
-            {
-                statusLabel.color = good ? new Color(0.35f, 0.9f, 0.45f) : new Color(0.95f, 0.4f, 0.4f);
-                SetStatus(msg);
-            }
+            if (!SequencePuzzleView.IsOpenFor(this)) return;
+            MinigameHud.Flash(msg, good);
             if (hold) _messageUntil = Time.time + endMessageSeconds;
         }
 
@@ -398,39 +397,6 @@ namespace FishGame
         {
             _messageUntil = 0f;
             RefreshUI();
-        }
-
-        // ---- small UI helpers (operate on this client's copy of the shared panel) ----
-        void ShowPanel()
-        {
-            s_ui = this;
-            if (arrowPanel != null) arrowPanel.SetActive(true);
-        }
-        void HidePanel()
-        {
-            if (s_ui != null && s_ui != this) return;   // another puzzle is using it
-            if (arrowPanel != null) arrowPanel.SetActive(false);
-        }
-        void ClearArrows()
-        {
-            if (arrowPanel == null) return;
-            for (int i = 0; i < arrowPanel.transform.childCount; i++)
-                arrowPanel.transform.GetChild(i).GetChild(0).gameObject.SetActive(false);
-        }
-        void SetArrow(int slot, Direction d, bool on)
-        {
-            if (arrowPanel == null || slot < 0 || slot >= arrowPanel.transform.childCount) return;
-            var arrow = arrowPanel.transform.GetChild(slot).GetChild(0);
-            arrow.gameObject.SetActive(on);
-            if (on) arrow.GetComponent<RectTransform>().localRotation = Quaternion.Euler(0f, 0f, Rot[d]);
-        }
-        void SetStatus(string s)
-        {
-            bool show = !string.IsNullOrEmpty(s);
-            if (!show && s_ui != null && s_ui != this) return;   // another puzzle is using it
-            s_ui = show ? this : null;
-            if (statusLabel != null && s != null) statusLabel.text = s;
-            if (statusRoot != null) statusRoot.SetActive(show);
         }
 
         // ======================================================================= server
@@ -524,36 +490,37 @@ namespace FishGame
                 bool correct = _submitted != null && Matches(_submitted, _sequence);
                 if (correct)
                 {
-                    RpcFeedback($"Round {_roundIndex + 1} correct!", true, false);
-                    _roundIndex++;
+                    RpcFeedback("RIGHT!", true, false);
                 }
                 else
                 {
-                    RpcFeedback("Wrong — try that round again.", false, false);
+                    RpcFeedback("WRONG!", false, false);
                     // stay on the same round; regenerate next loop
                 }
                 yield return new WaitForSeconds(betweenRounds);
+                // Advance only after the pause: the round number is synced, so moving on at once had the
+                // inputter's board jump to the next round (or "4/3" after the last) while RIGHT! was showing.
+                if (correct) _roundIndex++;
             }
 
+            // The shout goes first: it holds the two players' overlay open, so the state changes below
+            // (which would close it) can't beat it there - on the host they apply at once.
+            RpcFeedback("REEF FIXED!", true, true); // the two players; everyone else hears it via TaskCompleted
             _phase = Phase.Done;
             _consumed = true;
             _players.Clear();
             SyncSeats(); // everyone's released
             if (MatchManager.Instance != null)
-            {
-                MatchManager.Instance.ReduceRemaining(timeReward);
                 MatchManager.Instance.TaskCompleted(transform.position, "Reef repair");
-            }
-            RpcFeedback("Task completed — reef repaired!", true, true); // every player sees it
         }
 
         [Server]
         void AbortLeft()
         {
+            RpcFeedback("PARTNER LEFT", false, true);   // first, as above
             _phase = Phase.Idle;
             _players.Clear();
             SyncSeats();
-            RpcFeedback("A partner left — task reset.", false, true);
         }
 
         /// <summary>Testing (F3, any player): put a finished task back - urchins return and it can be

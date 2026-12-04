@@ -159,3 +159,27 @@
 .rs-root .rs-nav .rs-btn-primary:active { scale: 0.97 0.97; }
 .rs-btn-primary:active .rs-primary-slab { --slab-color: #d9952f; --slab-outline: rgba(0, 0, 0, 0); }
 .rs-root .rs-nav .rs-buttons .rs-btn.pad-focus { color: var(--orange); }
+
+/* ---------- Reef Pulse: a painted task badge over each task (fish), the pulse's origin (shark) ---------- */
+.rs-pulse { position: absolute; align-items: center; translate: -50% -100%; }
+.rs-pulse-badge { width: 46px; height: 46px; align-items: center; justify-content: center; margin-bottom: 4px;
+                  background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/badge_small.png?fileID=21300000&guid=ada9b2af980304f4e9d173e6b967fa2f&type=3#badge_small"); }
+.rs-pulse-badge .task-icon { width: 34px; height: 34px; }
+.rs-pulse-slab { --slab-color: #051729; padding: 1px 12px 3px 12px; flex-direction: row; align-items: center; }
+.rs-pulse-label { font-size: 16px; letter-spacing: 2px; color: var(--teal-l);
+                  -unity-font-definition: url("../UI Toolkit/Fonts/BarlowCondensed-Bold.ttf"); }
+.rs-root .rs-pulse-distance { font-size: 16px; color: var(--text); margin-left: 8px;
+                              -unity-font-definition: url("../UI Toolkit/Fonts/BarlowCondensed-Bold.ttf"); }
+/* held at the screen's edge: just the badge and how far */
+.rs-pulse.edge { translate: -50% -50%; }
+.rs-pulse.edge .rs-pulse-label { display: none; }
+.rs-pulse.edge .rs-pulse-badge { width: 40px; height: 40px; }
+
+.rs-pulse-origin { position: absolute; align-items: center; translate: -50% -50%; }
+.rs-pulse-origin-ring { width: 54px; height: 54px; margin-bottom: 6px;
+                        background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/sonar_ping.png?fileID=21300000&guid=ad354ab6bb02a3948b730e5b13b30faa&type=3#sonar_ping");
+                        -unity-background-image-tint-color: #ff6b6b; }
+.rs-pulse-origin-slab { --slab-color: #ff6b6b; padding: 1px 14px; }
+.rs-pulse-origin-label { font-size: 18px; letter-spacing: 2px; color: var(--navy);
+                         -unity-font-definition: url("../UI Toolkit/Fonts/BarlowCondensed-ExtraBold.ttf"); }
+.rs-pulse-origin.edge .rs-pulse-origin-ring { width: 40px; height: 40px; }

@@ -45,6 +45,8 @@ namespace FishGame
 
         /// <summary>True while the fish is schooling as a boid (player control suspended).</summary>
         public bool IsBlending => _blending;
+        /// <summary>A school is close enough to join right now (FishGuide's hint asks a few times a second).</summary>
+        public bool FlockInReach => !_blending && FindNearestFlock() != null;
 
         /// <summary>The school we're blended into, or null.</summary>
         public BoidsManager ActiveFlock => _blending ? _activeManager : null;

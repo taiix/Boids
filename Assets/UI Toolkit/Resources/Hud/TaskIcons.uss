@@ -1,0 +1,12 @@
+/* ============================================================
+   REEF RUN - painted task icons (Krita, Assets/ReefRun_UI_Kit/sprites/@2x/task_*.png + .kra sources).
+   One class per ReefTaskKind (RoundScreen.TaskIconClass). Used by the Reef Pulse markers and the
+   objectives panel, so it's added to both documents.
+   ============================================================ */
+.task-icon { -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.task-icon--turtle { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/task_turtle.png?fileID=21300000&guid=b2c9713d6b78462da414c482d878cdc1&type=3#task_turtle"); }
+.task-icon--trash  { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/task_trash.png?fileID=21300000&guid=2bff8e06dc574d1cbff0868015680061&type=3#task_trash"); }
+.task-icon--puzzle { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/task_puzzle.png?fileID=21300000&guid=1af0e730cfd540a692a8f1d0a3c1c825&type=3#task_puzzle"); }
+.task-icon--leak   { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/task_leak.png?fileID=21300000&guid=254a1059e81b4c30ad0f9f30c74314db&type=3#task_leak"); }
+.task-icon--coral  { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/task_coral.png?fileID=21300000&guid=8f0f758bf04d418fb4ee486d9df8c9ce&type=3#task_coral"); }
+.task-icon--line   { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/task_line.png?fileID=21300000&guid=ce41a41beb1b42d2a2b20d57926840c3&type=3#task_line"); }

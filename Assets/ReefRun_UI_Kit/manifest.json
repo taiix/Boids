@@ -1613,6 +1613,136 @@
     24
    ],
    "nine_slice": false
+  },
+  {
+   "name": "panel_shark_bite",
+   "size@2x": [
+    720,
+    340
+   ],
+   "size@1x": [
+    360,
+    170
+   ],
+   "border@2x_LBRT": [
+    60,
+    60,
+    150,
+    140
+   ],
+   "border@1x_LBRT": [
+    30,
+    30,
+    75,
+    70
+   ],
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    720,
+    340
+   ],
+   "nine_slice": true
+  },
+  {
+   "name": "jaws_strip",
+   "size@2x": [
+    1024,
+    128
+   ],
+   "size@1x": [
+    512,
+    64
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    1024,
+    128
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "prey_alive",
+   "size@2x": [
+    128,
+    128
+   ],
+   "size@1x": [
+    64,
+    64
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    128,
+    128
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "prey_eaten",
+   "size@2x": [
+    128,
+    128
+   ],
+   "size@1x": [
+    64,
+    64
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    128,
+    128
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "prey_escaped",
+   "size@2x": [
+    128,
+    128
+   ],
+   "size@1x": [
+    64,
+    64
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    128,
+    128
+   ],
+   "nine_slice": false
+  },
+  {
+   "name": "icon_lock",
+   "size@2x": [
+    192,
+    192
+   ],
+   "size@1x": [
+    96,
+    96
+   ],
+   "border@2x_LBRT": null,
+   "border@1x_LBRT": null,
+   "content_rect@2x_xywh": [
+    0,
+    0,
+    192,
+    192
+   ],
+   "nine_slice": false
   }
  ]
 }

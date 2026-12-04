@@ -6,7 +6,7 @@ namespace FishGame
     /// <summary>
     /// Simple example task and template for solo tasks: once started, hold E for a few seconds to
     /// complete it. Demonstrates the whole framework — TaskStation starts it, it reports progress,
-    /// and CompleteTask() shaves TimeReward off the survival clock.
+    /// and CompleteTask() counts it toward opening the exit.
     /// </summary>
     public class HoldTask : TaskBase
     {

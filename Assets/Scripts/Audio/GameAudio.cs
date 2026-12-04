@@ -291,7 +291,7 @@ namespace FishGame
             AudioClip want;
             if (m == null) want = lib.musicMenu;
             else if (m.IsOver) want = null;                       // the result's jingle, then quiet
-            else if (m.Phase == MatchPhase.Escape) want = lib.musicEscape;
+            else if (m.Phase == MatchPhase.Escape || m.Phase == MatchPhase.Hunt) want = lib.musicEscape;
             else
             {
                 if (_roundTrack == null) _roundTrack = Pick(lib.musicRounds) ?? lib.musicRound;

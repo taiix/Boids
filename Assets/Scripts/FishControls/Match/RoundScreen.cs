@@ -47,6 +47,9 @@ namespace FishGame
         readonly List<(VisualElement root, Label name, Label distance)> _allyTags = new List<(VisualElement, Label, Label)>();
         VisualElement _tagLayer;
         readonly List<(VisualElement root, Label label)> _taskTags = new List<(VisualElement, Label)>();
+        VisualElement _pulseLayer, _pulseOrigin;
+        Label _pulseOriginLabel;
+        readonly List<(VisualElement root, VisualElement icon, Label label, Label distance)> _pulseMarks = new List<(VisualElement, VisualElement, Label, Label)>();
         float _struggleShown;
         bool _wasHeld;
         Label _bannerEyebrow, _bannerTitle, _bannerSub, _markerLabel, _spectateName, _spectateHint;
@@ -100,6 +103,17 @@ namespace FishGame
 
             _tagLayer = Box(_root, "rs-tag-layer");
             _tagLayer.pickingMode = PickingMode.Ignore;
+
+            // Reef Pulse: a fish's markers on every task, and the shark's marker on where the pulse came from.
+            var icons = Resources.Load<StyleSheet>("Hud/TaskIcons");
+            if (icons != null) _root.styleSheets.Add(icons);
+            _pulseLayer = Box(_root, "rs-tag-layer");
+            _pulseLayer.pickingMode = PickingMode.Ignore;
+            _pulseOrigin = Box(_root, "rs-pulse-origin");
+            Box(_pulseOrigin, "rs-pulse-origin-ring");
+            _pulseOriginLabel = Text(Slab(_pulseOrigin, "rs-pulse-origin-slab"), "rs-pulse-origin-label");
+            SetPickingIgnore(_pulseOrigin);
+            _pulseOrigin.style.display = DisplayStyle.None;
 
             _marker = Box(_root, "rs-marker");
             Box(_marker, "rs-diamond");
@@ -224,6 +238,9 @@ namespace FishGame
             UpdateAllies(me);
             TaskTags.Tick(me, ViewCamera(me));
             UpdateTaskTags(me);
+            ReefPulse.Tick(me);
+            UpdatePulseMarkers(me);
+            UpdatePulseOrigin(me);
             UpdateSpectating(me);
             UpdateResults(m, me);
         }
@@ -237,13 +254,27 @@ namespace FishGame
                 if (GameAudio.Lib != null) GameAudio.Jingle(GameAudio.Lib.jingleRoundStart);
                 if (me.IsSharkBody)
                     Banner("YOU ARE THE SHARK", "HUNT DOWN ALL OTHER PLAYERS",
-                           "Catch the fish before the clock runs out and they escape", "shark", 6f);
+                           "Catch the fish before they finish their tasks and escape", "shark", 6f);
                 else
                     Banner("YOU ARE A FISH", "SURVIVE AND ESCAPE",
-                           "When the clock runs out a wall lifts - swim through it to escape", "fish", 6f);
+                           "Finish tasks to lift a wall, then swim through it to escape", "fish", 6f);
             }
 
-            // The clock ran out: say which wall lifted.
+            // The clock ran out before the tasks were done: the hunt.
+            if (m.Phase == MatchPhase.Hunt && _lastPhase != MatchPhase.Hunt)
+            {
+                int secs = Mathf.RoundToInt(m.HuntDuration);
+                string span = secs % 60 == 0 ? (secs == 60 ? "ONE MINUTE" : $"{secs / 60} MINUTES") : $"{secs} SECONDS";
+                string sub = me != null && me.IsSharkBody
+                    ? "Every fish is revealed to you. Catch them before the wall lifts"
+                    : me != null && !me.IsOut
+                        ? "The shark can see you, unless you hide in a school. Stay alive and the wall lifts"
+                        : "The shark can see every fish";
+                Banner("TIME'S UP", $"SURVIVE {span}", sub, "alert", 6f);
+                if (GameAudio.Lib != null) GameAudio.Play(GameAudio.Lib.rumble, 0.8f);
+            }
+
+            // The exit opened (enough tasks, or the hunt is over): say which wall lifted.
             if (m.Phase == MatchPhase.Escape && _lastPhase != MatchPhase.Escape)
             {
                 string wall = ArenaWalls.Instance != null ? ArenaWalls.Instance.NameOf(m.ExitWall) : "";
@@ -253,7 +284,7 @@ namespace FishGame
                     : me != null && !me.IsOut
                         ? "Swim through the gap to escape!"
                         : "The fish are making a run for it";
-                Banner("TIME'S UP", title, sub, "alert", 7f);
+                Banner(_lastPhase == MatchPhase.Hunt ? "HUNT OVER" : "TASKS DONE", title, sub, "alert", 7f);
                 if (GameAudio.Lib != null)
                 {
                     GameAudio.Play(GameAudio.Lib.exitOpen, 0.9f);
@@ -460,6 +491,139 @@ namespace FishGame
                 label.text = $"{tags[i].label.ToUpperInvariant()}  {Vector3.Distance(eye, at):0} m";
                 marker.style.opacity = Mathf.Clamp01((tags[i].until - Time.time) / 5f);
             }
+        }
+
+        // The Reef Pulse's markers (a living fish's screen only - the shark is never sent them): the task's
+        // painted icon, what it is and how far, held at the screen's edge when it's out of view. Each one
+        // appears as the wave reaches it and fades over its last seconds.
+        void UpdatePulseMarkers(FishPlayer me)
+        {
+            var cam = ViewCamera(me);
+            bool show = cam != null && me != null && !me.IsSharkBody && !me.IsOut && !ShowingResults;
+            var marks = ReefPulse.Markers;
+            int n = show ? marks.Count : 0;
+
+            while (_pulseMarks.Count < n)
+            {
+                var root = Box(_pulseLayer, "rs-pulse");
+                var icon = Box(Box(root, "rs-pulse-badge"), "task-icon");
+                var slab = Slab(root, "rs-pulse-slab");
+                var label = Text(slab, "rs-pulse-label");
+                var distance = Text(slab, "rs-pulse-distance");
+                SetPickingIgnore(root);
+                _pulseMarks.Add((root, icon, label, distance));
+            }
+
+            Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
+            for (int i = 0; i < _pulseMarks.Count; i++)
+            {
+                var (root, icon, label, distance) = _pulseMarks[i];
+                float a = i < n ? ReefPulse.Alpha(marks[i]) : 0f;
+                if (a <= 0f) { root.style.display = DisplayStyle.None; continue; }
+                var k = marks[i];
+                Vector3 at = k.task != null && ReefTasks.Where(k.task, out Vector3 live) ? live : k.at;
+                root.style.display = DisplayStyle.Flex;
+                bool inView = Place(root, cam, at + Vector3.up * 1.6f, 0.07f);
+                root.EnableInClassList("edge", !inView);
+                TaskIcon(icon, k.kind);
+                string name = ReefTasks.Label(k.kind).ToUpperInvariant();
+                if (label.text != name) label.text = name;
+                distance.text = $"{Vector3.Distance(eye, at):0} m";
+                root.style.opacity = a;
+            }
+            if (n > 0) SpreadEdgeMarks();
+        }
+
+        readonly List<VisualElement> _edgeMarks = new List<VisualElement>();
+        readonly List<Vector2> _edgeAt = new List<Vector2>(), _edgeSize = new List<Vector2>();
+        readonly List<Rect> _hudBlocks = new List<Rect>();
+
+        // Tasks that lie the same way off screen all land on one spot of the edge, and the corners are taken by
+        // the HUD's panels. Slide the edge-held pulse markers along their edge until they clear each other and
+        // the HUD. Markers in view stay exactly over their task.
+        void SpreadEdgeMarks()
+        {
+            float pw = _root.resolvedStyle.width, ph = _root.resolvedStyle.height;
+            if (!(pw > 0f) || !(ph > 0f)) return;
+            _edgeMarks.Clear(); _edgeAt.Clear(); _edgeSize.Clear();
+            foreach (var (root, _, _, _) in _pulseMarks)
+            {
+                if (root.style.display != DisplayStyle.Flex || !root.ClassListContains("edge")) continue;
+                _edgeMarks.Add(root);
+                _edgeAt.Add(new Vector2(root.style.left.value.value, root.style.top.value.value));
+                Rect l = root.layout;
+                _edgeSize.Add(new Vector2(l.width > 1f ? l.width : 72f, l.height > 1f ? l.height : 72f) + new Vector2(6f, 6f));
+            }
+            if (_edgeMarks.Count == 0) return;
+            MatchHud.Blocks(_hudBlocks);
+            float inset = Mathf.Min(pw, ph) * 0.07f;
+
+            for (int pass = 0; pass < 12; pass++)
+            {
+                for (int i = 0; i < _edgeAt.Count; i++)
+                {
+                    Vector2 p = _edgeAt[i], s = _edgeSize[i];
+                    // On the left or right edge a marker slides up and down; on the top or bottom, sideways.
+                    bool side = Mathf.Min(p.x, pw - p.x) <= Mathf.Min(p.y, ph - p.y);
+                    for (int j = 0; j < _edgeAt.Count; j++)
+                    {
+                        if (j == i) continue;
+                        Vector2 d = p - _edgeAt[j], lim = (s + _edgeSize[j]) * 0.5f;
+                        if (Mathf.Abs(d.x) >= lim.x || Mathf.Abs(d.y) >= lim.y) continue;
+                        float along = side ? d.y : d.x, need = (side ? lim.y : lim.x) - Mathf.Abs(along);
+                        float dir = along > 0f || (along == 0f && i > j) ? 1f : -1f;
+                        if (side) p.y += dir * need * 0.5f; else p.x += dir * need * 0.5f;
+                    }
+                    foreach (var f in _hudBlocks)
+                    {
+                        var b = new Rect(f.x * pw - s.x * 0.5f, f.y * ph - s.y * 0.5f, f.width * pw + s.x, f.height * ph + s.y);
+                        if (!b.Contains(p)) continue;
+                        if (side) p.y = Clear(p.y, b.yMin, b.yMax, inset, ph - inset);
+                        else p.x = Clear(p.x, b.xMin, b.xMax, inset, pw - inset);
+                    }
+                    p.x = Mathf.Clamp(p.x, inset, pw - inset);
+                    p.y = Mathf.Clamp(p.y, inset, ph - inset);
+                    _edgeAt[i] = p;
+                }
+            }
+            for (int i = 0; i < _edgeMarks.Count; i++)
+            {
+                _edgeMarks[i].style.left = _edgeAt[i].x;
+                _edgeMarks[i].style.top = _edgeAt[i].y;
+            }
+        }
+
+        // Out of [min, max] by the nearer way that stays on screen (lo..hi).
+        static float Clear(float v, float min, float max, float lo, float hi)
+        {
+            bool toMin = v - min <= max - v;
+            if (toMin && min < lo) toMin = false;
+            else if (!toMin && max > hi) toMin = true;
+            return toMin ? min : max;
+        }
+
+        /// <summary>Show <paramref name="kind"/>'s painted icon on an element (TaskIcons.uss).</summary>
+        public static void TaskIcon(VisualElement icon, ReefTaskKind kind)
+        {
+            for (int k = 0; k < ReefTasks.KindCount; k++)
+                icon.EnableInClassList(TaskIconClass((ReefTaskKind)k), k == (int)kind);
+        }
+
+        public static string TaskIconClass(ReefTaskKind kind) => "task-icon--" + kind.ToString().ToLowerInvariant();
+
+        // The shark: where the last Reef Pulse came from, for a few seconds (the wave itself shows it too).
+        void UpdatePulseOrigin(FishPlayer me)
+        {
+            var cam = ViewCamera(me);
+            float left = ReefPulse.SharkOriginUntil - Time.time;
+            bool show = cam != null && me != null && me.IsSharkBody && !me.IsOut && !ShowingResults && left > 0f;
+            _pulseOrigin.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!show) return;
+            Vector3 at = ReefPulse.SharkOrigin;
+            bool inView = Place(_pulseOrigin, cam, at, 0.08f);
+            _pulseOrigin.EnableInClassList("edge", !inView);
+            _pulseOriginLabel.text = $"PULSE  {Vector3.Distance(cam.transform.position, at):0} m";
+            _pulseOrigin.style.opacity = Mathf.Clamp01(left / 2f);
         }
 
         void UpdateSpectating(FishPlayer me)
