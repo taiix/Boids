@@ -14,6 +14,9 @@ namespace FishGame.EditorTools
     ///     Swim / Idle / SwimOnSurface takes looping, BiteAttack / AlternativeAttack / Death once.
     ///   * Orca_TailSlapLeft / Orca_TailSlapRight - made here on its bones: it bends into a C away from the side
     ///     it slaps, then snaps its tail across, rolling into it, the swim stilled meanwhile, and swims on.
+    ///   * Orca_TailWhipLeft / Orca_TailWhipRight - the deliberate attack (OrcaHunter's tail whip): it rolls onto
+    ///     its side, winds its whole body up away from the target, then whips the tail across - each segment a
+    ///     beat behind the one before, so the flukes crack through last - overshoots, swings back and rolls level.
     ///   * KillerWhale.mat (HDRP/Lit), KillerWhale.controller: Swim (its pace from the SwimSpeed parameter),
     ///     the attacks (played from OrcaHunter, each back to Swim when it's done) and Idle.
     ///   * Prefabs/Wildlife/Orca.prefab - networked (NetworkIdentity, a server-to-clients NetworkTransform),
@@ -33,9 +36,10 @@ namespace FishGame.EditorTools
         const float Length = 7.5f;   // nose to tail (m): half again the shark's ~5
         const float Fps = 30f;
         const float SlapSeconds = 1.3f;
+        const float WhipSeconds = 1.6f;
 
         static readonly string[] Looping = { "Swim", "Idle", "SwimOnSurface" };
-        static readonly string[] Attacks = { "BiteAttack", "AlternativeAttack", "TailSlapLeft", "TailSlapRight" };
+        static readonly string[] Attacks = { "BiteAttack", "AlternativeAttack", "TailSlapLeft", "TailSlapRight", "TailWhipLeft", "TailWhipRight" };
         // Bent into turns by OrcaHunter, and whipped round in the slaps.
         static readonly string[] Tail = { "Bip001 Tail", "Bip001 Tail1", "Bip001 Tail2", "Bip001 Tail3", "Bip001 Tail4" };
         static readonly string[] Front = { "Bip001 Spine1", "Bip001 Neck", "Bip001 Head" };
@@ -54,8 +58,10 @@ namespace FishGame.EditorTools
                 var rig = new Rig(root.transform, model.transform, Clip("Swim"));
                 var slapLeft = BakeSlap(rig, "Orca_TailSlapLeft", -1f);
                 var slapRight = BakeSlap(rig, "Orca_TailSlapRight", 1f);
+                var whipLeft = BakeWhip(rig, "Orca_TailWhipLeft", -1f);
+                var whipRight = BakeWhip(rig, "Orca_TailWhipRight", 1f);
                 rig.Reset();
-                var controller = BuildController(slapLeft, slapRight);
+                var controller = BuildController(slapLeft, slapRight, whipLeft, whipRight);
 
                 var animator = model.GetComponent<Animator>() ?? model.AddComponent<Animator>();
                 animator.runtimeAnimatorController = controller;
@@ -97,7 +103,8 @@ namespace FishGame.EditorTools
                 }
                 else Debug.LogWarning("[Orca] No WaterFxLibrary to put the orca in (FishGame > Build Water FX Assets).");
                 AssetDatabase.SaveAssets();
-                Debug.Log($"[Orca] Built the orca: {length:0.0} m, {slapLeft.name} / {slapRight.name} ({SlapSeconds:0.0}s).");
+                Debug.Log($"[Orca] Built the orca: {length:0.0} m, {slapLeft.name} / {slapRight.name} ({SlapSeconds:0.0}s), " +
+                          $"{whipLeft.name} / {whipRight.name} ({WhipSeconds:0.0}s).");
             }
             finally
             {
@@ -244,6 +251,69 @@ namespace FishGame.EditorTools
                 pos[0].AddKey(t, p.x); pos[1].AddKey(t, p.y); pos[2].AddKey(t, p.z);
             }
 
+            return SaveClip(rig, name, rot, pos);
+        }
+
+        // side +1 whips to its right, -1 to its left. It rolls onto its side toward the target (so the flukes come
+        // across and down onto it like a club), winds its whole body up away from it - head and tail round the
+        // same way, arching - then whips: the tail sweeps across, each segment a beat behind the one before so
+        // the flukes crack through last, overshoots, swings back a little and settles as it rolls level. The
+        // blow lands as the flukes come through, at about 0.58 s (OrcaHunter.ImpactAt).
+        static AnimationClip BakeWhip(Rig rig, string name, float side)
+        {
+            int frames = Mathf.RoundToInt(WhipSeconds * Fps);
+            var rot = rig.Bones.ToDictionary(b => b, _ => new[] { new AnimationCurve(), new AnimationCurve(), new AnimationCurve(), new AnimationCurve() });
+            var pos = new[] { new AnimationCurve(), new AnimationCurve(), new AnimationCurve() };
+            float[] tailDegrees = { 13f, 19f, 25f, 30f, 34f };
+            float[] frontDegrees = { 8f, 10f, 12f };
+
+            for (int f = 0; f <= frames; f++)
+            {
+                float t = f / Fps;
+                float env = Ramp(t, 0f, 0.12f) * (1f - Ramp(t, 1.2f, WhipSeconds));
+                float roll = Keys(t, (0f, 0f), (0.32f, 45f), (0.62f, 55f), (1.0f, 25f), (WhipSeconds, 0f));
+                float arch = Keys(t, (0f, 0f), (0.36f, 1f), (0.58f, -1f), (0.9f, 0.2f), (1.2f, 0f), (WhipSeconds, 0f));
+
+                rig.Swim(t, 1f - 0.92f * env);
+                // Over onto its side, into the side it whips.
+                Quaternion rolled = Quaternion.AngleAxis(-side * roll, rig.Forward);
+                rig.Turn(rig.Hips, rig.Forward, -side * roll);
+                rig.Hips.position += rig.Right * (side * 0.25f * Pulse(t, 0.4f, 0.5f));
+                Vector3 up = rolled * rig.Up, right = rolled * rig.Right;
+                // + wound up away from the side it whips, - whipped across; each tail segment a little later.
+                for (int i = 0; i < rig.Tail.Length; i++)
+                {
+                    float c = WhipCurve(t - i * 0.035f);
+                    rig.Turn(rig.Tail[i], up, side * c * tailDegrees[i]);
+                    rig.Turn(rig.Tail[i], right, arch * (3f + i * 1.5f));
+                }
+                float c0 = WhipCurve(t);
+                float head = Mathf.Max(c0, 0f) + 0.45f * Mathf.Max(-c0, 0f);
+                for (int i = 0; i < rig.Front.Length; i++)
+                {
+                    rig.Turn(rig.Front[i], up, -side * head * frontDegrees[i]);
+                    rig.Turn(rig.Front[i], right, -arch * 3f);
+                }
+
+                foreach (var b in rig.Bones)
+                {
+                    Quaternion q = b.localRotation;
+                    var rc = rot[b];
+                    rc[0].AddKey(t, q.x); rc[1].AddKey(t, q.y); rc[2].AddKey(t, q.z); rc[3].AddKey(t, q.w);
+                }
+                Vector3 p = rig.Hips.localPosition;
+                pos[0].AddKey(t, p.x); pos[1].AddKey(t, p.y); pos[2].AddKey(t, p.z);
+            }
+            return SaveClip(rig, name, rot, pos);
+        }
+
+        // The whip's swing: wound up (+), then cracked across (-) past straight, a smaller swing back, settled.
+        static float WhipCurve(float t) =>
+            Keys(Mathf.Max(t, 0f), (0f, 0f), (0.36f, 1f), (0.44f, 1.05f), (0.6f, -1.3f), (0.74f, -0.7f),
+                 (0.88f, 0.35f), (1.05f, -0.15f), (1.3f, 0f), (WhipSeconds, 0f));
+
+        static AnimationClip SaveClip(Rig rig, string name, Dictionary<Transform, AnimationCurve[]> rot, AnimationCurve[] pos)
+        {
             string path = $"{Root}/{name}.anim";
             var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
             if (clip == null)
@@ -359,7 +429,7 @@ namespace FishGame.EditorTools
 
         // ------------------------------------------------------------------ animator
 
-        static AnimatorController BuildController(AnimationClip slapLeft, AnimationClip slapRight)
+        static AnimatorController BuildController(AnimationClip slapLeft, AnimationClip slapRight, AnimationClip whipLeft, AnimationClip whipRight)
         {
             // The same asset, emptied and filled again (deleting it would leave the prefab pointing at nothing).
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath)
@@ -384,6 +454,7 @@ namespace FishGame.EditorTools
             {
                 { "BiteAttack", Clip("BiteAttack") }, { "AlternativeAttack", Clip("AlternativeAttack") },
                 { "TailSlapLeft", slapLeft }, { "TailSlapRight", slapRight },
+                { "TailWhipLeft", whipLeft }, { "TailWhipRight", whipRight },
             };
             for (int i = 0; i < Attacks.Length; i++)
             {

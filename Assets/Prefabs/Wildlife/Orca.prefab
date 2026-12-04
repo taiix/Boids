@@ -123,16 +123,28 @@ MonoBehaviour:
   attackRange: 22
   strikeReach: 3.2
   chargeSeconds: 3
-  cooldown: {x: 6, y: 9}
-  podSpacing: 2.5
+  attackGap: {x: 4.5, y: 8}
+  pincerChance: 0.15
+  whipChance: 0.35
   recoverSeconds: {x: 2.5, y: 4}
   circleRadius: 12
   graceAfterStun: 4
+  stalkDistance: {x: 14, y: 26}
+  stalkHold: {x: 3, y: 7}
+  stalkSeparation: 80
+  whipDamage: 0.45
+  whipKnockback: 15
+  whipSlowSeconds: 3.5
+  whipSlowFactor: 0.3
   damage: 20
   bleedSeconds: 8
   knockback: 9
   hitSlowSeconds: 1.5
+  coverSlapDamage: 0.4
   hitSlowFactor: 0.45
+  bodyRadius: 1.15
+  sharkRadius: 1
+  contactShove: 0.8
 --- !u!1001 &23820779566238996
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -198,6 +210,10 @@ PrefabInstance:
       value: -0.00035185207
       objectReference: {fileID: 0}
     - target: {fileID: -8122144378093864726, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.000009250307
+      objectReference: {fileID: 0}
+    - target: {fileID: -8122144378093864726, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
       propertyPath: m_LocalRotation.w
       value: -0.000000039798547
       objectReference: {fileID: 0}
@@ -256,6 +272,10 @@ PrefabInstance:
     - target: {fileID: -6237273239225506590, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.00035185198
+      objectReference: {fileID: 0}
+    - target: {fileID: -6237273239225506590, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.000009247637
       objectReference: {fileID: 0}
     - target: {fileID: -6237273239225506590, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
       propertyPath: m_LocalRotation.w
@@ -394,6 +414,10 @@ PrefabInstance:
       value: -0.12580802
       objectReference: {fileID: 0}
     - target: {fileID: -1128716777578991309, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.0000006561756
+      objectReference: {fileID: 0}
+    - target: {fileID: -1128716777578991309, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
       propertyPath: m_LocalPosition.y
       value: -8.1436154e-13
       objectReference: {fileID: 0}
@@ -458,8 +482,16 @@ PrefabInstance:
       value: 0.0003090817
       objectReference: {fileID: 0}
     - target: {fileID: -889444974835785940, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.63298124
+      objectReference: {fileID: 0}
+    - target: {fileID: -889444974835785940, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
       propertyPath: m_LocalRotation.y
       value: -0.00025092837
+      objectReference: {fileID: 0}
+    - target: {fileID: -889444974835785940, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.77416706
       objectReference: {fileID: 0}
     - target: {fileID: -795490346389689393, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
       propertyPath: m_LocalRotation.x
@@ -682,6 +714,10 @@ PrefabInstance:
       value: -1.3950562e-15
       objectReference: {fileID: 0}
     - target: {fileID: 4244246265596346245, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4244246265596346245, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
       propertyPath: m_LocalRotation.x
       value: -5.684342e-14
       objectReference: {fileID: 0}
@@ -732,6 +768,10 @@ PrefabInstance:
     - target: {fileID: 6863117594380011333, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6863117594380011333, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.0006935487
       objectReference: {fileID: 0}
     - target: {fileID: 6863117594380011333, guid: ff16ef47ae6cf754baa90026f21753d8, type: 3}
       propertyPath: m_LocalPosition.z

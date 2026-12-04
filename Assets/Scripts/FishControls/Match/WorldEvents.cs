@@ -373,7 +373,7 @@ namespace FishGame
             return $"{s / 60}:{s % 60:00}";
         }
 
-        // Authority: the orcas, in from the announced wall (just inside it, at the shark's depth), side by side.
+        // Authority: the orcas, in from the announced wall (just inside it, about the shark's depth), well apart.
         void SpawnOrcas(MatchManager m)
         {
             var prefab = OrcaPrefab();
@@ -399,9 +399,10 @@ namespace FishGame
             float surface = WaterFx.SurfaceY;
             for (int i = 0; i < orcaCount; i++)
             {
-                Vector3 p = at + along * ((i - (orcaCount - 1) * 0.5f) * 14f);
+                // Well apart along the wall, not in step (one further back), at different depths.
+                Vector3 p = at + along * ((i - (orcaCount - 1) * 0.5f) * 38f + Random.Range(-6f, 6f)) - inward * (i % 2 * 14f);
                 float ground = WaterFx.SeabedHeight(p, out float g) ? g : surface - 40f;
-                p.y = Mathf.Clamp(target.y, ground + 5f, surface - 5f);
+                p.y = Mathf.Clamp(target.y + Random.Range(-6f, 6f), ground + 5f, surface - 5f);
                 var go = Instantiate(prefab, p, Quaternion.LookRotation(Vector3.ProjectOnPlane(target - p, Vector3.up).normalized + inward * 0.01f));
                 if (!go.TryGetComponent(out OrcaHunter orca)) { Destroy(go); continue; }
                 orca.ServerBegin(i % 2, ExitPoint(p));
