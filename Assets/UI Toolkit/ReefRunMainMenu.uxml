@@ -17,6 +17,7 @@
                 </ui:Button>
                 <rr:ReefSlab class="mm-slab mm-more">
                     <ui:Button name="join-btn" text="JOIN" class="mm-more-btn"/>
+                    <ui:Button name="howto-btn" text="HOW TO PLAY" class="mm-more-btn"/>
                     <ui:Button name="settings-btn" text="SETTINGS" class="mm-more-btn"/>
                     <ui:Button name="credits-btn" text="CREDITS" class="mm-more-btn"/>
                     <ui:Button name="quit-btn" text="QUIT" class="mm-more-btn"/>

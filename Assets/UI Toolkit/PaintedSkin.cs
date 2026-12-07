@@ -8,7 +8,7 @@ namespace ReefRun
     /// sprites in Assets/ReefRun_UI_Kit. Each screen's skin is a stylesheet in UI Toolkit/Resources/Menu
     /// whose rules only apply under the "painted" class, so the original look comes back by turning
     /// <see cref="Enabled"/> off. The in-game HUD has its own switch, FishGame.MatchHud.PaintedSkin.
-    ///   MenuPainted.uss  - main menu, plus the shared card: settings (also in the pause menu), JOIN, credits
+    ///   MenuPainted.uss  - main menu, plus the shared card: settings (also in the pause menu), JOIN, how to play, credits
     ///   LobbyPainted.uss - the lobby
     /// </summary>
     public static class PaintedSkin
