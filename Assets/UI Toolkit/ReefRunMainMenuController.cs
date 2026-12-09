@@ -12,6 +12,7 @@ namespace ReefRun
     /// (see <see cref="MenuSharkCruise"/>), so this only owns the overlay: logo, nav, the "friends on the
     /// reef" chips (with JOIN for friends sitting in a Reef Run lobby) and the player card.
     /// JOIN opens the lobby browser (<see cref="ReefRunLobbyBrowser"/>): public lobbies plus friends' ones.
+    /// HOW TO PLAY opens the rules on the shared card (<see cref="ReefRunHowToPlayPanel"/>).
     /// SETTINGS opens the shared settings overlay (ReefRunSettings.uxml, see <see cref="ReefRunSettingsPanel"/>)
     /// - the same one the in-game pause menu opens.
     /// </summary>
@@ -34,6 +35,7 @@ namespace ReefRun
         Texture2D _shadeTop, _shadeBottom;
         ReefRunSettingsPanel _settings;
         ReefRunCreditsPanel _credits;
+        ReefRunHowToPlayPanel _howTo;
         ReefRunLobbyBrowser _browser;
         Callback<AvatarImageLoaded_t> _avatarLoaded;
         Callback<PersonaStateChange_t> _personaChanged;
@@ -133,6 +135,8 @@ namespace ReefRun
             _browser = new ReefRunLobbyBrowser(_root);
             SteamLobby.JoinFailed += OnJoinFailed;
             Wire("join-btn", OnJoin, "Browse public lobbies and your friends' lobbies");
+            _howTo = new ReefRunHowToPlayPanel(_root);
+            Wire("howto-btn", () => _howTo.Open(), "The rules, the fish and the shark");
             Wire("settings-btn", OpenSettings, "Audio and display");
             _credits = new ReefRunCreditsPanel(_root);
             Wire("credits-btn", () => _credits.Open(), "Who made the music and sounds");

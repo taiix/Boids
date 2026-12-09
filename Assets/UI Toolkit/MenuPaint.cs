@@ -25,7 +25,7 @@ namespace ReefRun
             // big panels: full look, but only a light sun net - these carry dense text, and at the HUD's
             // strength the net reads as cracked marble behind it
             ("mm-settings-card", 1f, 0.2f), ("settings", 1f, 0.3f), ("role", 1f, 0.3f), ("friends", 1f, 0.3f),
-            ("pc", 0.9f, 0.3f), ("open", 0.8f, 0.3f),
+            ("pc", 0.9f, 0.3f), ("open", 0.8f, 0.3f), ("htp-role", 1f, 0.3f),
             // loud buttons and tags
             ("mm-host-slab", 0.9f, 0f), ("mm-apply-slab", 0.9f, 0f), ("btn-slab", 0.9f, 0f),
             // chips and strips

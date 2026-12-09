@@ -96,3 +96,10 @@
     background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_amber.png?fileID=21300000&guid=c6afe04f88fa47b418f6c7fb8a1515dc&type=3#tag_amber"); -unity-slice-scale: 0.8px; height: 44px; padding: 0 18px 6px 18px; }
 .painted .mm-settings-overlay .mm-lb-tag { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/tag_cyan.png?fileID=21300000&guid=f55f7c36d8c0e064e80cf7fa60cf38f2&type=3#tag_cyan"); -unity-slice-scale: 0.4px;
                                            padding: 1px 9px 3px 11px; color: #04131D; }
+
+/* ---------- HOW TO PLAY on the shared card: the roles on the HUD's painted panels, painted keycaps ---------- */
+.painted .htp-role { background-color: rgba(0, 0, 0, 0); padding: 9px 9px 14px 9px; }
+.painted .htp-role > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_dark.png?fileID=21300000&guid=60713cf7be4231f4598005745dd890e6&type=3#panel_dark"); -unity-slice-scale: 0.5px; }
+.painted .htp-role--shark > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_shark.png?fileID=21300000&guid=c2705a79134d8274995006028ca4fc54&type=3#panel_shark"); }
+.painted .htp .htp-key { background-color: rgba(0, 0, 0, 0); background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/key.png?fileID=21300000&guid=56df76dc321b7c94db5b1e16151457f9&type=3#key"); border-radius: 0; color: #04131D;
+                         height: 40px; min-width: 40px; padding: 0 10px 6px 10px; }

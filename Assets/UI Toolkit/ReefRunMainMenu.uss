@@ -241,6 +241,69 @@
 .mm-settings-overlay .mm-chip-join:hover { background-color: #ffd08a; }
 .mm-settings-overlay .mm-lb-foot { font-size: 15px; color: var(--dim); margin-top: 12px; }
 
+/* ============================================================
+   HOW TO PLAY - built by ReefRunHowToPlayPanel on the shared card (.htp)
+   The roles copy the lobby's pre-dive briefing: the role art with the name on it, then one row per
+   action with its key tile (InputGlyphs swaps in the controller's glyph on a pad).
+   Label rules carry .htp so they outrank the overlay's Label reset.
+   ============================================================ */
+.htp { width: 1600px; }
+.htp-scroll { flex-grow: 1; flex-shrink: 1; }
+/* a thin square bar, only there when the screen is too short for the card */
+.htp-scroll .unity-scroller--vertical { width: 6px; margin-left: 10px; }
+.htp-scroll .unity-scroller__low-button, .htp-scroll .unity-scroller__high-button { display: none; }
+.htp-scroll .unity-scroller__slider { width: 6px; min-width: 6px; margin: 0; }
+.htp-scroll .unity-scroller__slider .unity-base-slider__tracker { left: 0; width: 6px; border-width: 0; border-radius: 0; background-color: rgba(143, 176, 187, 0.16); }
+.htp-scroll .unity-scroller__slider .unity-base-slider__dragger { left: 0; width: 6px; margin: 0; border-width: 0; border-radius: 0; background-color: var(--teal); }
+.htp-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.htp .htp-pitch { font-size: 30px; -unity-font-definition: url("Fonts/Barlow-SemiBold.ttf"); }
+.htp .htp-pitch-sub { font-size: 18px; color: var(--dim); margin-top: 2px; }
+
+/* the round: three numbered beats, as in the fish's round briefing */
+.htp-beats { flex-direction: row; margin-top: 18px; }
+.htp-beat { flex-direction: row; align-items: flex-start; flex-grow: 1; flex-basis: 0; margin-right: 28px; }
+.htp .htp-beat-n { font-size: 52px; color: var(--orange); margin: -8px 14px 0 0; -unity-font-definition: url("Fonts/BarlowCondensed-ExtraBoldItalic.ttf"); }
+.htp .htp-beat-title { font-size: 26px; letter-spacing: 1px; -unity-font-definition: url("Fonts/BarlowCondensed-ExtraBold.ttf"); }
+.htp .htp-beat-sub { font-size: 17px; color: var(--dim); white-space: normal; }
+
+/* fish | shark */
+.htp-roles { flex-direction: row; align-items: stretch; margin-top: 20px; }
+.htp-role { flex-grow: 1; flex-basis: 0; overflow: hidden; background-color: rgba(143, 176, 187, 0.08); padding-bottom: 8px; }
+.htp-role--shark { margin-left: 20px; }
+.htp-role-head { height: 88px; -unity-background-scale-mode: scale-and-crop; justify-content: flex-end; padding: 0 22px; }
+.htp-role-head--fish { background-image: url("Images/Lobby_FishRole.jpg"); }
+.htp-role-head--shark { background-image: url("Images/Lobby_SharkRole.jpg"); }
+.htp-role-fade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.htp .htp-role-name { font-size: 66px; letter-spacing: 1px; margin-bottom: -12px; -unity-font-definition: url("Fonts/BarlowCondensed-ExtraBoldItalic.ttf"); }
+.htp .htp-role-name--shark { color: #ff6b6b; }
+.htp .htp-role-goal { padding: 12px 22px 4px 22px; font-size: 20px; -unity-font-definition: url("Fonts/Barlow-SemiBold.ttf"); }
+.htp-row { flex-direction: row; align-items: flex-start; padding: 6px 22px; }
+.htp-slot { width: 76px; flex-shrink: 0; align-items: flex-start; }
+.htp .htp-row-title { font-size: 18px; -unity-font-definition: url("Fonts/Barlow-Bold.ttf"); }
+.htp .htp-row-desc { font-size: 16px; color: var(--dim); white-space: normal; }
+
+/* key tiles: the close key's look (teal, orange letter) */
+.htp .htp-key { min-width: 40px; height: 34px; padding: 0 10px; border-radius: 8px; background-color: var(--teal); color: var(--orange);
+                font-size: 18px; -unity-text-align: middle-center; -unity-font-definition: url("Fonts/BarlowCondensed-ExtraBold.ttf"); flex-shrink: 0; }
+/* rows without a key, and the voice note: the HUD's own icons (heard, the shark's fin) */
+.htp-icon, .htp-voice-icon { -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.htp-icon--heard, .htp-voice-icon {
+    background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_heard.png?fileID=21300000&guid=42a0fbb9995930640a96db65c1b59c79&type=3#icon_heard"); }
+.htp-icon--fin {
+    background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/icon_shark_fin_red.png?fileID=21300000&guid=a601fd3cc73341248b37cc4678d1505b&type=3#icon_shark_fin_red"); }
+.htp-icon { width: 40px; height: 34px; }
+.htp-voice-icon { width: 52px; height: 48px; margin-right: 16px; }
+
+/* talking + swimming */
+.htp-foot { flex-direction: row; align-items: flex-start; margin-top: 20px; }
+.htp-voice { flex-direction: row; align-items: flex-start; flex-grow: 1; flex-basis: 0; margin-right: 28px; }
+.htp-swim { flex-grow: 1; flex-basis: 0; }
+.htp .htp-voice-title, .htp .htp-swim-title { font-size: 22px; letter-spacing: 2px; color: var(--orange); -unity-font-definition: url("Fonts/BarlowCondensed-Bold.ttf"); }
+.htp .htp-voice-desc { font-size: 17px; white-space: normal; margin-top: 2px; }
+.htp-swim-keys { flex-direction: row; flex-wrap: wrap; margin-top: 4px; }
+.htp-swim-pair { flex-direction: row; align-items: center; margin: 4px 18px 4px 0; }
+.htp .htp-swim-word { font-size: 17px; color: var(--dim); margin-left: 8px; }
+
 /* ---------- controller: the control the pad is on (UiPad adds .pad-focus and swells it) ---------- */
 .mm-settings-overlay .mm-close-btn.pad-focus { background-color: #1aa8ad; }
 .mm-settings-overlay .mm-link-btn.pad-focus { color: #ffd08a; }

@@ -65,7 +65,6 @@ sysinfo.txt
 crashlytics-build.properties
 
 
-# Raw capture frames from GameplayClip (multi-GB; MP4 masters in Marketing/Clips/mp4 are kept)
-Marketing/Clips/frames/
-# OBS recordings, untouched originals
-Marketing/Raw/
+# Marketing material lives outside the repo in D:/GameJams/FishGame/ReefRun_Videos/Marketing.
+# GameplayClip and the marketing editor tools still write here; keep whatever they make out of git.
+/Marketing/
