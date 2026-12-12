@@ -129,7 +129,7 @@ namespace FishGame
         static bool ReceivesTasks(FishPlayer fp) =>
             fp != null && fp.netId != 0 && fp.connectionToClient != null && !fp.IsSharkBody && !fp.IsOut;
 
-        static Spot[] ServerSpots()
+        public static Spot[] ServerSpots()
         {
             ReefTasks.Collect(s_entries);
             var spots = new Spot[s_entries.Count];
@@ -190,6 +190,28 @@ namespace FishGame
                     at = s.at,
                     shownAt = shown,
                     until = shown + MarkerSeconds,
+                });
+            }
+        }
+
+        /// <summary>A living fish's machine, for a skill (Survey): the tasks, marked at once for
+        /// <paramref name="seconds"/>, added to any Reef Pulse markers already up.</summary>
+        public static void ShowTasksNow(Spot[] spots, float seconds)
+        {
+            var me = LocalPlayer();
+            if (me == null || me.IsSharkBody || me.IsOut || spots == null) return;   // never shown to the shark
+            NewRound();
+            foreach (var s in spots)
+            {
+                Object task = MatchManager.Offline ? FindOffline(s) : ReefTasks.Find(s.netId);
+                s_markers.Add(new Marker
+                {
+                    task = task,
+                    hadTask = task != null,
+                    kind = (ReefTaskKind)s.kind,
+                    at = s.at,
+                    shownAt = Time.time,
+                    until = Time.time + seconds,
                 });
             }
         }

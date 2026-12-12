@@ -63,13 +63,13 @@ namespace FishGame
 
         [Header("Bleeding (a wounded fish still swimming)")]
         [Tooltip("A puff every this many metres the wounded fish swims...")]
-        [SerializeField] float woundSpacing = 0.7f;
+        [SerializeField] float woundSpacing = 1.1f;
         [Tooltip("...plus this many per second, so a fish hiding still keeps bleeding.")]
         [SerializeField] float woundIdleRate = 2f;
-        [SerializeField] Vector2 woundSize = new Vector2(0.8f, 1.4f);
+        [SerializeField] Vector2 woundSize = new Vector2(0.5f, 0.85f);
         [Tooltip("How long each puff of the trail hangs in the water, in seconds.")]
-        [SerializeField] Vector2 woundLifetime = new Vector2(24f, 34f);
-        [SerializeField] Vector2 woundDensity = new Vector2(0.35f, 0.55f);
+        [SerializeField] Vector2 woundLifetime = new Vector2(14f, 20f);
+        [SerializeField] Vector2 woundDensity = new Vector2(0.2f, 0.32f);
 
         [Header("Shark's sense of smell")]
         [Tooltip("On the shark player's screen, blood fades out between these distances (metres) instead " +
@@ -77,7 +77,7 @@ namespace FishGame
         [SerializeField] float sharkSenseFadeStart = 45f;
         [SerializeField] float sharkSenseFadeEnd = 110f;
         [Tooltip("Wound trails are drawn this much bigger and denser on the shark's screen.")]
-        [SerializeField] float sharkTrailBoost = 1.35f;
+        [SerializeField] float sharkTrailBoost = 1.2f;
 
         [Header("Water")]
         [Tooltip("How fast the water stops the flung blood.")]

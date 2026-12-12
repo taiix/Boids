@@ -46,6 +46,8 @@ namespace FishGame
             public Label name, count;
         }
 
+        readonly FishSkillHud _skills;
+
         public FishGuide(VisualElement hud)
         {
             _hud = hud;
@@ -58,6 +60,8 @@ namespace FishGame
             BuildPulse();
             BuildBrief();
             BuildHint();
+            _skills = new FishSkillHud(hud);
+            _skills.BuildPanelBlock(_more);
             hud.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
         }
 
@@ -132,7 +136,7 @@ namespace FishGame
             Keys(_guide, "{ascend} Mash it to tear free if you're caught", "fg-guide-line");
             var voice = Box(_guide, "fg-keys", "fg-guide-line");
             voice.Add(new ReefGlyph(ReefGlyph.Kind.Mic, new Color(0.17f, 0.76f, 0.77f), 20f) { name = "fg-mic" });
-            Text(voice, "The shark hears voices within 30 m", "fg-keys-text");
+            Text(voice, "The shark hears voices within 20 m", "fg-keys-text");
             Keys(_guide, "{reef_pulse} Reef Pulse shows every task to the team, once. The shark hears where", "fg-guide-line");
             Keys(_guide, "Wall up: follow the EXIT marker out", "fg-guide-line");
             ApplyExpanded();
@@ -168,6 +172,9 @@ namespace FishGame
         {
             _brief.Clear();
             _brief.EnableInClassList("fg-brief--short", !full);
+            var mut = MatchManager.Instance != null ? MatchManager.Instance.Mutator : RoundMutatorKind.None;
+            if (mut != RoundMutatorKind.None)
+                Keys(_brief, $"THIS ROUND: {RoundMutator.Title(mut)}. {RoundMutator.Blurb(mut)}", "fg-brief-line");
             if (!full)
             {
                 Keys(_brief, "Do tasks, stay hidden, get out.  {reef_pulse} Reef Pulse  {objectives} Tasks Info", "fg-brief-line");
@@ -226,7 +233,14 @@ namespace FishGame
 
             _panel.EnableInClassList("hidden", !fish);
             _pulse.EnableInClassList("hidden", !fish || !m.IsPlaying && !m.PulseUsed);
-            if (!fish) { _brief.EnableInClassList("hidden", true); HideHint(); return; }
+            if (!fish)
+            {
+                _brief.EnableInClassList("hidden", true); HideHint();
+                if (me != null && !me.IsSharkBody && me.IsOut && m != null)
+                    _skills.TickGhost(me, m, !PauseMenu.IsOpen && !RoundScreen.ShowingResults);
+                else _skills.Hide();
+                return;
+            }
 
             // (key tiles inside sentences follow the device on their own: InputGlyphs binds them)
             bool free = !PauseMenu.IsOpen && !RoundScreen.ShowingResults && !MinigameHud.IsOpen && !TrashMinigameUI.IsOpen;
@@ -243,6 +257,7 @@ namespace FishGame
             }
             if (free && running && !me.IsHeld && GameInput.ReefPulseKey.WasPressedThisFrame())
                 ReefPulse.Request(me);
+            _skills.Tick(me, m, free, running);
 
             if (Time.unscaledTime >= _nextRefresh)
             {
@@ -334,7 +349,11 @@ namespace FishGame
             a = Mathf.Clamp01(a);
             _brief.EnableInClassList("hidden", a <= 0f);
             _brief.style.opacity = a;
+            MatchHud.BelowBanner(_brief, BriefTopPct, ref _briefTop, a > 0f);
         }
+
+        const float BriefTopPct = 33f;   // .fg-brief's top in FishGuide.uss
+        float _briefTop = BriefTopPct;
 
         // ------------------------------------------------------------------ hints
 
@@ -398,7 +417,7 @@ namespace FishGame
             if (Time.unscaledTime < ProximityVoice.HeardBySharkUntil &&
                 Offer("heard", "IT HEARD YOU", "The shark saw where your voice came from. Swim off and go quiet", 6f, null)) return;
             if (mic != null && mic.IsSpeaking) _talked = true;
-            if (_talked && Offer("voice", "VOICE", "The shark hears voices within 30 m. Keep it short when it's close", 7f, null)) return;
+            if (_talked && Offer("voice", "VOICE", "The shark hears voices within 20 m. Keep it short when it's close", 7f, null)) return;
 
             // food, when getting hungry
             if (vitals != null && vitals.HungerNorm < 0.7f)

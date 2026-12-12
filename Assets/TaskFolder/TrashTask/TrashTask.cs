@@ -57,6 +57,11 @@ namespace FishGame
         [Header("Reward")]
         [Tooltip("Points needed to complete the task (a light piece is worth 1, a big one 2).")]
         [SerializeField] int goal = 9;
+        [Tooltip("Online the goal scales with the fish: this many points for the biggest team (fishForMaxGoal), " +
+                 "fewer for smaller ones, never under minGoal.")]
+        [SerializeField] int maxGoal = 5;
+        [SerializeField] int minGoal = 2;
+        [SerializeField] int fishForMaxGoal = 9;
 
         [Header("HUD")]
         [Tooltip("A fish within this many metres of a sinkhole sees how the clean-up is going.")]
@@ -68,6 +73,8 @@ namespace FishGame
         readonly List<GameObject> _spawned = new List<GameObject>();
         readonly List<Sinkhole> _holes = new List<Sinkhole>();
         int _collected, _goal;
+        int _available;   // points the placed trash is worth, so a late goal change can't exceed it
+        int _fishCount;   // 0 = unknown (offline sandbox): the plain goal applies
         bool _complete;
         float _seabedSeenAt = -1f;
         bool _sawComplete;
@@ -185,7 +192,8 @@ namespace FishGame
             }
 
             _collected = 0;
-            _goal = Mathf.Max(1, Mathf.Min(goal, available));
+            _available = available;
+            _goal = Mathf.Max(1, Mathf.Min(GoalFor(_fishCount), available));
             _complete = false;
             PushProgress();
             Debug.Log($"[TrashTask] {holes.Count} sinkholes and {pieces} pieces of trash ({available} points, goal {_goal}).");
@@ -213,6 +221,22 @@ namespace FishGame
             _spawned.Clear();
             _holes.Clear();
             _builtFor = Mode.None;
+        }
+
+        // Points to sink for this many fish: proportional up to fishForMaxGoal fish, within minGoal..maxGoal.
+        // Unknown fish count (offline sandbox) keeps the authored goal.
+        int GoalFor(int fish) =>
+            fish <= 0 ? goal : Mathf.Clamp(Mathf.RoundToInt(maxGoal * Mathf.Min(fish, fishForMaxGoal) / (float)fishForMaxGoal), minGoal, maxGoal);
+
+        /// <summary>Server: the round starts with this many fish, so the clean-up asks for a share of the trash that
+        /// fits them. Works whether the trash is already placed or not.</summary>
+        public void ServerScaleGoal(int fish)
+        {
+            _fishCount = Mathf.Max(1, fish);
+            if (_builtFor == Mode.None || _complete) return;
+            _goal = Mathf.Max(1, Mathf.Min(GoalFor(_fishCount), _available));
+            Debug.Log($"[TrashTask] {_fishCount} fish: goal is now {_goal} points.");
+            PushProgress();
         }
 
         /// <summary>Server / offline: trash worth <paramref name="points"/> went down a sinkhole at <paramref name="where"/>.</summary>

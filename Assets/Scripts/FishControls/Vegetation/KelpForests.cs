@@ -49,6 +49,16 @@ namespace FishGame
         [Tooltip("Keep forests this far from the reef task and the spawn points, so those stay in the open.")]
         [SerializeField] float keepClearRadius = 14f;
 
+        [Header("Kelp zone (ReefLayout)")]
+        [Tooltip("Spacing between forests inside the kelp zone, as a fraction of Forest Spacing: close enough that they run together.")]
+        [Range(0.2f, 1f)][SerializeField] float zoneSpacing = 0.45f;
+        [Tooltip("Forest radius inside the kelp zone, as a multiple of the usual.")]
+        [SerializeField] float zoneRadiusScale = 1.5f;
+        [Tooltip("How many forests go in the kelp zone (packed to fill it, so it reads as one wood).")]
+        [SerializeField] int kelpZoneForests = 24;
+        [Tooltip("Forests left out on neutral ground, away from every zone.")]
+        [SerializeField] int strayForests = 2;
+
         static readonly List<KelpForests> s_all = new List<KelpForests>();
         readonly List<GameObject> _spawned = new List<GameObject>();
         readonly List<Vector4> _forests = new List<Vector4>(); // centre (xyz) + radius (w) of each forest
@@ -79,6 +89,22 @@ namespace FishGame
             return false;
         }
 
+        /// <summary>Is <paramref name="p"/> down in a forest (inside its edge, below the tops of the plants)?
+        /// Fish in there can't be locked by the shark.</summary>
+        public static bool InCover(Vector3 p)
+        {
+            foreach (var f in s_all)
+            {
+                if (f == null) continue;
+                foreach (var c in f._forests)
+                {
+                    float dx = c.x - p.x, dz = c.z - p.z, r = c.w - 0.5f;
+                    if (dx * dx + dz * dz < r * r && Mathf.Abs(p.y - c.y) < 5f) return true;
+                }
+            }
+            return false;
+        }
+
         public void Rebuild()
         {
             Clear();
@@ -88,30 +114,46 @@ namespace FishGame
 
             // Our own stream from the terrain's seed: the same forests for everyone, and untouched by
             // whatever else uses UnityEngine.Random.
-            var rng = new System.Random(unchecked(terrain.settings.seed * 73856093 + 19349663));
+            // ReefLayout's seed varies it per match.
+            var rng = new System.Random(unchecked(terrain.settings.seed * 73856093 + 19349663 + ReefLayout.Seed * 83492791));
             Bounds area = seabed.bounds;
             var keepClear = KeepClearPoints();
+            bool zoned = ReefLayout.HasZones;
 
+            // With a layout, most forests crowd into its kelp zone and run together into one wood.
             var centres = new List<Vector3>();
-            for (int tries = 0; centres.Count < forestCount && tries < forestCount * 40; tries++)
+            int inZone = zoned ? kelpZoneForests : 0;
+            for (int tries = 0; centres.Count < inZone && tries < inZone * 40; tries++)
+            {
+                Vector3 c = ReefLayout.PointIn(ReefLayout.Kelp, rng, 0.85f);
+                if (!Ground(seabed, c.x, c.z, out var hit) || ReefLayout.OnDropOff(hit.point)) continue;
+                if (TooClose(centres, hit.point, forestSpacing * zoneSpacing) || TooClose(keepClear, hit.point, keepClearRadius)) continue;
+                centres.Add(hit.point);
+            }
+            int zoneForests = centres.Count;
+
+            // The rest anywhere (without a layout, all of them), but with one, off every zone and the drop-off.
+            int total = zoned ? zoneForests + strayForests : forestCount;
+            for (int tries = 0; centres.Count < total && tries < total * 40; tries++)
             {
                 float x = Mathf.Lerp(area.min.x + edgeMargin, area.max.x - edgeMargin, (float)rng.NextDouble());
                 float z = Mathf.Lerp(area.min.z + edgeMargin, area.max.z - edgeMargin, (float)rng.NextDouble());
                 if (!Ground(seabed, x, z, out var hit)) continue;
+                if (zoned && !ReefLayout.Neutral(hit.point, 10f)) continue;
                 if (TooClose(centres, hit.point, forestSpacing) || TooClose(keepClear, hit.point, keepClearRadius)) continue;
                 centres.Add(hit.point);
             }
 
             int plants = 0;
             for (int i = 0; i < centres.Count; i++)
-                plants += Grow(seabed, centres[i], i, rng);
-            Debug.Log($"[KelpForests] Grew {centres.Count} forests ({plants} plants).");
+                plants += Grow(seabed, centres[i], i, rng, i < zoneForests ? zoneRadiusScale : 1f);
+            Debug.Log($"[KelpForests] Grew {centres.Count} forests ({zoneForests} in the kelp zone, {plants} plants).");
         }
 
-        int Grow(MeshCollider seabed, Vector3 centre, int index, System.Random rng)
+        int Grow(MeshCollider seabed, Vector3 centre, int index, System.Random rng, float radiusScale)
         {
-            float radius = Mathf.Lerp(forestRadius.x, forestRadius.y, (float)rng.NextDouble());
-            int want = rng.Next(plantsPerForest.x, plantsPerForest.y + 1);
+            float radius = Mathf.Lerp(forestRadius.x, forestRadius.y, (float)rng.NextDouble()) * radiusScale;
+            int want = rng.Next(plantsPerForest.x, plantsPerForest.y + 1); // wider, not more: the zone's forests overlap
             var placed = new List<Vector3>();
             var parent = new GameObject($"Forest {index + 1}").transform;
             parent.SetParent(transform, false);
@@ -199,13 +241,21 @@ namespace FishGame
         /// objects are inactive until the server spawns them, so this includes inactive ones.</summary>
         public static List<Vector3> KeepClearPoints()
         {
+            var points = FixedKeepClearPoints();
+            points.AddRange(UnderwaterSetPieces.Centres());   // the big rock formations
+            points.AddRange(ReefLayout.PillarPoints());       // the chase pillars
+            return points;
+        }
+
+        /// <summary>The tasks and spawns alone (what <see cref="ReefLayout"/> places its rocks around).</summary>
+        public static List<Vector3> FixedKeepClearPoints()
+        {
             var points = new List<Vector3>();
             foreach (var t in FindObjectsByType<NetworkedSequenceTask>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 points.Add(t.transform.position);
             foreach (var s in FindObjectsByType<Mirror.NetworkStartPosition>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 points.Add(s.transform.position);
             points.AddRange(RoleSpawnZone.Centres());
-            points.AddRange(UnderwaterSetPieces.Centres());   // the big rock formations
             return points;
         }
 

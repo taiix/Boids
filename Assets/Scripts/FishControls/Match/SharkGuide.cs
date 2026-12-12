@@ -544,6 +544,8 @@ namespace FishGame
 
         FishPlayer _briefShownFor;
         float _briefAt = -100f, _briefFor, _roundStartedAt = -100f;
+        const float BriefTopPct = 31f;   // .sg-brief's top in SharkGuide.uss
+        float _briefTop = BriefTopPct;
         int _roundsAsShark;
         bool _sonarUsed;
 
@@ -570,6 +572,7 @@ namespace FishGame
             a = Mathf.Clamp01(a);
             _brief.EnableInClassList("hidden", a <= 0f);
             _brief.style.opacity = a;
+            MatchHud.BelowBanner(_brief, BriefTopPct, ref _briefTop, a > 0f);
             _brief.style.scale = new Scale(Vector3.one * Mathf.Lerp(1.06f, 1f, Mathf.Clamp01(t / 0.35f)));
         }
 
@@ -579,6 +582,11 @@ namespace FishGame
             int fish = Mathf.Max(_fish, 1), need = NeedToStop(fish);
             _brief.Clear();
             _brief.EnableInClassList("sg-brief--short", !full);
+            if (m.Mutator != RoundMutatorKind.None)
+            {
+                var mline = Box(_brief, "fg-keys", "sg-brief-line");
+                MatchHud.FillKeys(mline, $"THIS ROUND: {RoundMutator.Title(m.Mutator)}. {RoundMutator.Blurb(m.Mutator)}", "fg-keys-text");
+            }
             if (!full)
             {
                 var line = Box(_brief, "fg-keys", "sg-brief-line");

@@ -4,7 +4,7 @@
 
 Studio: **Unacite Studio** · Engine: **Unity 6 (6000.6), HDRP** · Networking: **Mirror over Steam** · Platform: **Windows PC (Steam)**
 
-This document describes the game as it is in the repository on 2026-12-03. Numbers are the values in the code. Anything not yet tested is marked **(untested)**.
+This document describes the game as it is in the repository on 2026-12-12. Numbers are the values in the code. Anything not yet tested is marked **(untested)**. Sections 2, 3, 7, 8 and 9 were updated for the round rules, fish skills, round mutators and the ghost pool; other sections may still describe older behaviour (for example food, which is planned to be removed).
 
 ---
 
@@ -38,12 +38,12 @@ This document describes the game as it is in the repository on 2026-12-03. Numbe
 
 **One of you is the shark, and it can hear you.**
 
-- **4 players** in a Steam lobby: **1 great white shark** and **3 reef fish**.
-- The fish hide among **about a thousand AI fish** swimming in real flocks, eat to stay alive and finish co-op tasks that shorten the clock.
+- **A Steam lobby of 2 to 10 players**, set by the host: by default **1 great white shark** and **3 reef fish**. The host also chooses how many sharks there are (drawn at random from the lobby).
+- The fish hide among **about a thousand AI fish** swimming in real flocks, eat to stay alive and finish co-op tasks.
 - The tasks need the fish to talk over **proximity voice**. When a fish talks within the shark's earshot, the shark sees a ripple where the voice came from.
-- When the clock runs out, one wall of the arena lifts. The fish race for the gap. **The fish win if more than half of them escape.**
+- Finishing enough tasks opens the exit: one wall of the arena lifts and the fish race for the gap. If the clock runs out first, the shark sees every fish for a 60 s hunt, and then the exit opens. **The fish win if more than half of them escape.**
 
-Fish have one team ability: the **Reef Pulse** (once per round, shared). Otherwise they survive by hiding, staying calm and working together.
+Fish have one team ability, the **Reef Pulse** (once per round, shared), and each fish is dealt one private **active skill** and one **passive** every round. Otherwise they survive by hiding, staying calm and working together.
 
 ---
 
@@ -51,10 +51,11 @@ Fish have one team ability: the **Reef Pulse** (once per round, shared). Otherwi
 
 | Phase | What happens |
 |---|---|
-| **Lobby** | The host opens a Steam lobby (friends-only or public, up to 4 players) and picks the survival clock: **5:00, 7:30 (default) or 10:00**. Everyone readies up. Lobby voice chat is on. |
+| **Lobby** | The host opens a Steam lobby (friends-only or public, **2 to 10 players**), picks the number of sharks and the survival clock: **5:00, 7:30 (default), 10:00 or a custom time**. Everyone readies up. Lobby voice chat is on. |
 | **Dive** | A launch animation plays for everyone while the island scene loads. Roles are handed out: one shark, the rest fish. Fish spawn scattered through a volume; the shark spawns at a fixed point. The start banner tells each player their goal ("Survive and escape" / "Hunt down all other players"). |
-| **Survival** | The clock runs down. Fish hide, eat and do tasks. Each finished task takes time off the clock (rewards are scaled by `taskRewardScale = 1.5`). Every couple of minutes a **world event** hits the reef. |
-| **Escape** | When the clock hits zero, a random wall rises out of the water with a curtain of bubbles. Every fish is revealed to the shark. A marker points each fish to the way out. |
+| **Survival** | The clock runs down. Fish hide, eat and do tasks. Tasks no longer take time off the clock (that gave the fish too much). Each round has one **round mutator** (or none) and, every couple of minutes, a **world event** hits the reef. Finishing the task goal opens the exit at once. The goal is `(3 + 1.6 x fish) / (1 + 0.4 x (sharks - 1))`, never more than the reef has (about 8 tasks for 3 fish and 1 shark). |
+| **Hunt** | If the clock hits zero before the goal, the shark sees every fish for **60 s**, or **40 s when two or more sharks are in the water** (fish hidden inside a school are skipped). Tasks still count, and the goal still opens the exit. Surviving the hunt opens the exit too. |
+| **Escape** | A random wall rises out of the water with a curtain of bubbles. Every fish is revealed to the shark. A marker points each fish to the way out. |
 | **Result** | **Fish win** if more than half escape (`escaped * 2 > fish`). Otherwise the **shark wins**. A round-over screen shows each player's outcome. |
 
 Each player's outcome is one of: **Alive, Escaped, Eaten, Died** (starved or other damage) or **Left**. The shark is out only if it starves or quits; then every fish still in the water counts as survived.
@@ -78,6 +79,35 @@ Each player's outcome is one of: **Alive, Escaped, Eaten, Died** (starved or oth
 - Every other living fish has a soft **glow that shows through fog and rock**, plus a name tag and distance, on fish screens only. The shark never sees it.
 - **Tag a task (G or middle mouse):** marks the task you're looking at for yourself, with its distance, held at the screen edge when it's out of view.
 - **Reef Pulse (R / LT):** once per round for the whole team. A sonar wave spreads through the reef (deep boom, soft camera shake) and every living fish gets a marker on every task still to do, with its painted icon, kind and distance, through rock and held at the screen edge; markers appear as the wave reaches them and fade after about 22 s. The shark sees the wave and gets a marker on exactly where it was sent from, but is never sent the task list. The host decides (first press wins), and only living fish connections receive the task positions.
+
+### Skills and passives (Q / RT)
+Every round each fish is dealt **one active skill** and **one passive**, at random and without repeats. They are private: only the holder sees their own (also in the "Your skill" block of the Tasks Info panel), and the host never sends who holds what to anyone else, the shark least of all. The skill key is **Q** (keyboard) or **RT** (pad); the round-start card shows it. For lobbies of fewer than 5 fish the skills are about 25% stronger, and the deal guarantees at least one information skill from 2 fish and two from 4 fish.
+
+| Skill | Effect | Uses |
+|---|---|---|
+| **Survey** | Marks every unfinished task on your screen for 15 s | 50 s cooldown |
+| **Sweep** | Shows you every shark, exactly, for 4 s. The shark is not told | 3 charges |
+| **Shoal** | Marks the schools near you, to hide in, for 10 s | 3 charges |
+| **Listen** | Shows you the ripples the shark gets, for 12 s | 45 s cooldown |
+| **Echo** | A fake voice ripple 25 m ahead of you; the shark can't lock it. The other living fish get a note that a teammate used it | 40 s cooldown |
+| **Hush** | A 10 m bubble where voices make no ripples, for 10 s. Fish see a "HUSH inside / N m to edge" marker, and the other living fish get a note that a teammate used it (no position) | 60 s cooldown |
+| **Murk** | An 8 m ink cloud that hides fish from the shark (everyone sees it), for 8 s. The other living fish get a note that a teammate used it | 60 s cooldown |
+| **Surge** | A speed burst (x1.35) for you and fish within 10 m, for 4 s | 50 s cooldown |
+| **Harden** | A bite only grazes you for 3 s | 2 charges |
+
+| Passive | Effect |
+|---|---|
+| **Handy** | Leak and coral station tasks take 15% less time |
+| **Sharp Eyes** | You see the shark 15% farther in murky water |
+| **Herd** | 10% faster with two teammates within 15 m |
+| **Aware** | A small readout shows if the shark could hear you |
+| **Elusive** | Your ripples are off by 6 m more |
+| **Quiet Fins** | The shark hears you from 15% closer |
+| **Dark Scales** | You are 10% harder to see in murky water |
+| **Strong Swimmer** | Your boost is 8% faster |
+| **Tough Hide** | Grazes hurt 20% less and bleed shorter |
+
+Tested in a solo host (2026-12-12): all nine skills fire, spend their charge or cooldown and expire correctly, and the markers, Hush and Murk clouds and Surge speed show up. **(untested)** against a real shark (Sweep's marker, Echo, Hush and Harden against a bite), with a second player, and all nine passives.
 
 ### Guidance
 - **Tasks Info panel (top left, TAB / D-pad up):** the round's tasks and the team's shared progress (turtle rope pairs, trash sunk, puzzles, stations). Expanded it explains each task, lists the station minigames one by one and gives a short survival guide.
@@ -159,13 +189,32 @@ One event every couple of minutes during the survival phase, never the same as e
 | **Red tide** | A toxic patch drifts across: lose health and see little inside it. |
 | **Orcas** | After a 6 s warning, **two killer whales hunt the shark** for 90 s, one from behind while the other cuts it off. At most once a round. |
 
+### Round mutators
+On top of the world events, the host rolls **one rule twist for the whole round** when it starts (30% of rounds get none). It is shown as a "THIS ROUND" line on the fish and shark briefings. It lives in `RoundMutator.cs`.
+
+| Mutator | Effect |
+|---|---|
+| **Keen Ears** | The shark hears fish from 1.5x farther |
+| **Muffled Water** | The shark hears fish from only 0.6x the distance |
+| **Marathon** | The clock is 1.35x longer and the task goal is +2 |
+| **Sprint** | The clock is 0.7x as long and the task goal is -2 |
+| **Drift** | A gentle 1.2 m/s current pushes everyone one way all round (events like Strong current are much stronger) |
+| **Murky Water** | Everyone sees 0.7x as far; it stacks with weather events |
+
+Tested in a solo host: the values and the goal and clock changes are correct. **(untested)** the shark's real hearing range, how Murky Water looks, and the briefing line on screen.
+
 ---
 
 ## 8. After you're out
 
 - **Spectate:** left click for the next player, right click for the previous. The shark comes first, then fish still in the water.
 - **Dead channel:** voice with everyone else who's out.
-- **Ghost hint (G):** once per round, shows the shark to the living fish for 3 s.
+- **Ghost charges:** all ghosts share **one team pool** (max 4). Each fish that is eaten or dies adds 1; it resets each round. Ghosts spend charges on actions, each with a 15 s cooldown per ghost, and the shark gets no notice of any of them:
+  - **Skill ping (2 charges, the strongest intel):** the ghost's own skill goes out to every living fish (Survey, Sweep, Shoal, Listen, Echo or Hush; Murk, Surge and Harden can't be sent).
+  - **Look here (1 charge):** the living fish see a marker where the ghost is looking, snapped to a 4 m grid. It is never a task's coordinates.
+  - **Decoy (1 charge):** the shark hears a fake ripple 15 m ahead of the ghost, to pull the hunt away from a cornered teammate.
+  - **Show the shark (G, 2 charges):** shows the shark to the living fish for 3 s. The shark is told it was seen.
+  **Last-fish reserve:** when one fish is left and the pool holds 2 or more, the other actions can't take it below 2, so "show the shark" stays available for the final fish (the chip shows SAVED). Q uses the current action, E switches it, and the chip shows the pool. These are keyboard-only for now: the Q and E actions belong to the fish input set, so a pad (and native Steam Input) can't use them while spectating. Tested on the host only (**untested** with a real client ghost).
 
 ---
 
@@ -186,6 +235,7 @@ Keyboard and mouse, plus any controller through **Steam Input** (Xbox, PlayStati
 | **Fish:** join school | F | Y |
 | **Fish:** tag task | G or middle mouse | RB |
 | **Fish:** Reef Pulse (once per team) | R | LT |
+| **Fish:** your skill | Q | RT |
 | **Fish:** Tasks Info / put a hint away | TAB | D-pad up |
 | **Shark:** bite | Left mouse | RT |
 | **Shark:** lunge | Q | LT |
@@ -193,7 +243,8 @@ Keyboard and mouse, plus any controller through **Steam Input** (Xbox, PlayStati
 | **Shark:** lock target | F | X |
 | **Shark:** cycle target | Tab | RB |
 | **Spectating:** next / previous | Left / right mouse | RB / LB |
-| **Spectating:** ghost hint | G | Y |
+| **Spectating:** ghost action / switch it | Q / E | not bound yet |
+| **Spectating:** show the shark (2 charges) | G | Y |
 | Arrow puzzle | WASD/arrows, Enter, Backspace | D-pad, A, B |
 | Lobby ready | R | X |
 | Pause menu | Esc | Menu |
@@ -362,6 +413,8 @@ House rules for copy: no claim the game is made without AI (the code is AI-assis
 
 - **Round length copy:** the trailer and Kickstarter say "10 minutes"; the default is 7:30 (options 5:00 / 7:30 / 10:00). The main menu text also says 10:00.
 - **No real Steam app yet:** App ID 480. Product name in Player Settings may still be a placeholder.
+- **Food is going away:** the design no longer has food pellets, but the hunger bar, the food spawns and the "eat the food" lines in this document and the Tasks Info panel are still in the game until that removal is done.
+- **Ghost pool and fish skills** are tested only on a solo host; a client ghost, a second player and the shark's side of each skill are still untested (see sections 3 and 8). Launching Multiplayer Play Mode's second player hung the Editor once; see the memory notes before retrying.
 - **Two-player paths untested:** station minigames with 2 real players, the shark seeing a buried fish, the twitch ripple on the shark's screen, the break-free daze, species sync. The client netId-0 bug was fixed on 2026-12-01 in Editor tests; **one real 2-PC Steam match** is still needed.
 - **One map**, no full tutorial (just the briefing and hints), no bots, no matchmaking beyond the public lobby browser, no localisation, no achievements or progression.
 - **Performance:** CPU-bound, with `BoidsManager` the top cost; HDRP raises the minimum spec.
@@ -374,6 +427,8 @@ House rules for copy: no claim the game is made without AI (the code is AI-assis
 | Area | Path |
 |---|---|
 | Match flow, roles, HUD, events | `Assets/Scripts/FishControls/Match/` |
+| Fish skills and ghost pool | `FishSkills.cs`, `FishSkillEffects.cs`, `FishSkillHud.cs` (in `Match/`), ghost pool state in `MatchManager.cs`, ghost commands in `FishPlayer.cs` |
+| Round mutators | `Assets/Scripts/FishControls/Match/RoundMutator.cs` (rolled in `MatchManager.StartRound`) |
 | Fish and shark bodies, abilities, targeting | `Assets/Scripts/FishControls/` |
 | Effects and game feel | `Assets/Scripts/FishControls/Fx/` |
 | Voice | `Assets/Scripts/FishControls/Voice/` |

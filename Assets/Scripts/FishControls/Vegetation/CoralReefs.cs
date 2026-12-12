@@ -82,6 +82,14 @@ namespace FishGame
         [Tooltip("Of the coral the seabed scatter puts out on the sand between reefs, the share kept.")]
         [Range(0f, 1f)][SerializeField] float strayCoralKept = 0.2f;
 
+        [Header("Coral garden (ReefLayout)")]
+        [Tooltip("How many of the reefs go in the layout's coral zone; the rest stay on neutral ground.")]
+        [SerializeField] int zoneReefs = 10;
+        [Tooltip("With a layout: reefs left out on neutral ground, away from every zone.")]
+        [SerializeField] int strayReefs = 3;
+        [Tooltip("Spacing between reef centres inside the coral zone (metres): close, so the reefs merge into one garden.")]
+        [SerializeField] float zoneReefSpacing = 24f;
+
         // A reef's layout: its lobes (centre xz, radius) and the offset into the channel noise.
         struct Reef
         {
@@ -103,10 +111,14 @@ namespace FishGame
         void OnDisable() => s_all.Remove(this);
 
         /// <summary>Grow every reef again on the current seabed (after the scatter and the kelp).</summary>
+        /// <summary>Raised after <see cref="RebuildAll"/> has placed every reef.</summary>
+        public static event System.Action Rebuilt;
+
         public static void RebuildAll()
         {
             foreach (var r in s_all)
                 if (r != null) r.Rebuild();
+            Rebuilt?.Invoke();
         }
 
         /// <summary>Put every reef's pieces in <see cref="SceneryIndex"/>.</summary>
@@ -161,15 +173,31 @@ namespace FishGame
             if (kinds == null || kinds.Length == 0) return;
 
             // Our own stream from the terrain's seed: the same reefs for everyone.
-            var rng = new System.Random(unchecked(terrain.settings.seed * 19349663 + 83492791));
+            // ReefLayout's seed varies it per match.
+            var rng = new System.Random(unchecked(terrain.settings.seed * 19349663 + 83492791 + ReefLayout.Seed * 73856093));
             Bounds area = seabed.bounds;
             var keepClear = KelpForests.KeepClearPoints();
+            bool zoned = ReefLayout.HasZones;
 
-            for (int tries = 0; _reefs.Count < reefCount && tries < reefCount * 60; tries++)
+            // With a layout, most reefs crowd into its coral zone, close enough to merge into one garden.
+            int inZone = zoned ? zoneReefs : 0;
+            for (int tries = 0; _reefs.Count < inZone && tries < inZone * 60; tries++)
+            {
+                Vector3 c = ReefLayout.PointIn(ReefLayout.Coral, rng, 0.8f);
+                if (!Ground(seabed, c.x, c.z, out var hit) || hit.normal.y < minFlatness || ReefLayout.OnDropOff(hit.point)) continue;
+                if (TooClose(hit.point, zoneReefSpacing) || NearAny(keepClear, hit.point, keepClearRadius)
+                    || KelpForests.NearAnyForest(hit.point, forestMargin + reefRadius.x)) continue;
+                _reefs.Add(Layout(hit.point, rng));
+            }
+
+            // The rest anywhere (without a layout, all of them), but with one, off every zone and the drop-off.
+            int total = zoned ? _reefs.Count + strayReefs : reefCount;
+            for (int tries = 0; _reefs.Count < total && tries < total * 60; tries++)
             {
                 float x = Mathf.Lerp(area.min.x + edgeMargin, area.max.x - edgeMargin, (float)rng.NextDouble());
                 float z = Mathf.Lerp(area.min.z + edgeMargin, area.max.z - edgeMargin, (float)rng.NextDouble());
                 if (!Ground(seabed, x, z, out var hit) || hit.normal.y < minFlatness) continue;
+                if (zoned && !ReefLayout.Neutral(hit.point, reefRadius.y)) continue;
                 if (TooClose(hit.point, reefSpacing) || NearAny(keepClear, hit.point, keepClearRadius)
                     || KelpForests.NearAnyForest(hit.point, forestMargin + reefRadius.x)) continue;
                 _reefs.Add(Layout(hit.point, rng));
@@ -407,7 +435,9 @@ namespace FishGame
                     if (go == null) { list.RemoveAt(i); continue; }
                     Vector3 p = go.transform.position;
                     bool onReef = NearAnyReef(p, 1.5f);
-                    if (!onReef && (!coral.Contains(go.name) || Keep(p))) continue;
+                    bool onOpenSand = ReefLayout.ZoneAt(p) == ReefLayout.ZoneKind.Sand;   // bare: nothing to hide behind
+                    bool atPillar = ReefLayout.NearPillar(p, 1f) || ReefLayout.NearCave(p, 1f);
+                    if (!onReef && !onOpenSand && !atPillar && (!coral.Contains(go.name) || Keep(p))) continue;
                     go.SetActive(false);   // gone from physics now, not at the end of the frame
                     Destroy(go);
                     list.RemoveAt(i);

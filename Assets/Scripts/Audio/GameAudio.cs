@@ -401,7 +401,7 @@ namespace FishGame
         {
             var lib = Lib;
             var m = MatchManager.Instance;
-            if (lib == null || m == null || !m.RoundRunning) { _threat = 0f; _stingArmed = true; return; }
+            if (lib == null || m == null || !m.RoundRunning || Spectating()) { _threat = 0f; _stingArmed = true; return; }
 
             float raw = SharkThreat();
             float rate = raw > _threat ? 1.2f : 0.25f;          // dread comes fast and leaves slowly
@@ -416,6 +416,14 @@ namespace FishGame
                 _stingArmed = false;
                 Play(lib.tensionSting, 0.85f);
             }
+        }
+
+        // Out of the round (eaten / escaped) and watching: the dread loops stop, the music carries on.
+        static bool Spectating()
+        {
+            var local = Mirror.NetworkClient.localPlayer;
+            var me = local != null ? local.GetComponent<FishPlayer>() : null;
+            return me != null && me.IsOut;
         }
 
         // 0 (no shark within ThreatFar) .. 1 (within ThreatNear) for the local fish, or for whatever the camera

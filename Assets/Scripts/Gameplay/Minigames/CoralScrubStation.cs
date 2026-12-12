@@ -101,7 +101,7 @@ namespace FishGame
 
             bool stunned = Time.unscaledTime < _stunUntil;
             if (!stunned && _speed01 >= GoodMin && _speed01 <= GoodMax && _sand < 0.6f)
-                _clean = Mathf.Min(1f, _clean + dt / ScrubSeconds);
+                _clean = Mathf.Min(1f, _clean + dt * Pace / ScrubSeconds);
             if (_speed01 > TooFast) _sand += dt * 1.1f;
             else _sand = Mathf.Max(0f, _sand - dt * 0.35f);
             if (_sand >= 1f && !stunned)

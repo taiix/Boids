@@ -150,6 +150,66 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &138496720
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 138496722}
+  - component: {fileID: 138496721}
+  m_Layer: 0
+  m_Name: Reef Colour
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &138496721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 138496720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9aa8e844422121f4c967081a7bd655a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ReefColour
+  recolourCorals: 1
+  materialPrefix: M_Seabed
+  blueBoostThreshold: 1.2
+  palette:
+  - {r: 2, g: 0.9, b: 1.15, a: 1}
+  - {r: 2.1, g: 1.05, b: 0.5, a: 1}
+  - {r: 2, g: 0.72, b: 0.62, a: 1}
+  - {r: 1.35, g: 1.15, b: 1.45, a: 1}
+  - {r: 1.9, g: 1.55, b: 0.6, a: 1}
+  - {r: 1.8, g: 0.75, b: 1.45, a: 1}
+  fillLight: 1
+  fillLumen: 1500000
+  fillRange: 16
+  fillTemperature: 4800
+  fillSpotAngle: 110
+  fillOffset: {x: 0, y: 0.6, z: 0}
+--- !u!4 &138496722
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 138496720}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &179974578
 GameObject:
   m_ObjectHideFlags: 0
@@ -4126,6 +4186,9 @@ MonoBehaviour:
   blendDistance: 2
   weight: 1
   sharedProfile: {fileID: 11400000, guid: 49af6cf168f9e764c8015b22cf1d46e2, type: 2}
+  m_SceneObjectReference:
+    m_OverrideState: 0
+    m_Value: {fileID: 0}
 --- !u!65 &1422343528
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5523,6 +5586,9 @@ MonoBehaviour:
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: 56ceeba86b372794e8b5bc20db4b61cb, type: 2}
+  m_SceneObjectReference:
+    m_OverrideState: 0
+    m_Value: {fileID: 0}
 --- !u!4 &1862284149
 Transform:
   m_ObjectHideFlags: 0
@@ -7955,6 +8021,9 @@ MonoBehaviour:
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: 6e7a815a21d986c459d22dbb75b610aa, type: 2}
+  m_SceneObjectReference:
+    m_OverrideState: 0
+    m_Value: {fileID: 0}
 --- !u!4 &2040451381
 Transform:
   m_ObjectHideFlags: 0
@@ -8039,3 +8108,4 @@ SceneRoots:
   - {fileID: 1620545848}
   - {fileID: 662549453}
   - {fileID: 419594656}
+  - {fileID: 138496722}

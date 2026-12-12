@@ -121,6 +121,8 @@ namespace FishGame
         float _freeYaw;    // camera-only orbit offset while free-looking
         float _freePitch;  // camera-only orbit offset while free-looking
         Vector3 _posVelocity; // SmoothDamp scratch
+        const float ZoomInSharpness = 18f;   // how fast the arm shortens when something is in the way
+        float _holdOutUntil;                 // the arm stays short until then, so it doesn't pump in and out
         Transform _spectating; // watching another creature through its view (input ignored)
 
         /// <summary>World-space direction the player is aiming (camera forward). Steer the fish toward this.</summary>
@@ -317,8 +319,9 @@ namespace FishGame
             // Camera orientation uses steering + free-look offset; the fish only ever sees the
             // steering angles via AimDirection, so orbiting never turns the fish.
             Quaternion camRot = Quaternion.Euler(_pitch + _freePitch, _yaw + _freeYaw, 0f);
-            Vector3 pivot = target.position + Vector3.up * height;   // top of the spring arm
+            Vector3 pivot = Unblocked(target.position, Vector3.up, height);   // top of the spring arm (under any roof)
             Vector3 backDir = -(camRot * Vector3.forward);            // fish -> camera
+            if (avoidClipping) backDir = SlideAround(pivot, backDir, dt);
 
             // Spring arm: cast along the IDEAL arm direction from the stable pivot (NOT from the
             // jittery camera position) so the result doesn't feed back into itself and shake.
@@ -330,19 +333,21 @@ namespace FishGame
                 float nearest = distance;
                 for (int i = 0; i < n; i++)
                 {
-                    if (_camHits[i].collider.transform.IsChildOf(target)) continue; // ignore the fish itself
+                    if (_camHits[i].collider.transform.IsChildOf(target) || IsPushedTrash(_camHits[i].collider)) continue; // ignore the fish itself, and trash it's shoving
                     if (_camHits[i].distance < nearest) nearest = _camHits[i].distance;
                 }
                 if (nearest < targetDist)
                     targetDist = Mathf.Max(minDistance, nearest - collisionBuffer);
             }
 
-            // Pull IN instantly (never clip); ease back OUT smoothly. This asymmetry is what
-            // kills the in/out chatter when you push the camera against the ground.
+            // Ease IN quickly (a pop reads as a glitch; the clamp below still stops any clipping) and OUT slowly,
+            // and only after the way has stayed clear for a moment: brushing a wall, the ground or a cave roof
+            // no longer snaps the camera in and out.
+            if (targetDist < distance - 0.05f) _holdOutUntil = Time.time + 0.4f;
             if (targetDist < _currentDistance)
-                _currentDistance = targetDist;
-            else
-                _currentDistance = Mathf.Lerp(_currentDistance, targetDist, 1f - Mathf.Exp(-zoomReturnSharpness * dt));
+                _currentDistance = Mathf.Lerp(_currentDistance, targetDist, 1f - Mathf.Exp(-ZoomInSharpness * dt));
+            else if (Time.time >= _holdOutUntil)
+                _currentDistance = Mathf.Lerp(_currentDistance, targetDist, 1f - Mathf.Exp(-zoomReturnSharpness * 0.5f * dt));
 
             // Smooth the follow (lag as the fish moves), then place the camera along the arm. Tracked even
             // in first person, so switching back swings out to where the rig would be by now.
@@ -350,6 +355,20 @@ namespace FishGame
             if (!_tpPosValid) { _tpPos = transform.position; _tpPosValid = true; }
             _tpPos = Vector3.SmoothDamp(_tpPos, desiredPos, ref _posVelocity, followSmoothTime);
             _tpPos = KeepInsideWalls(_tpPos);
+            // The arm only clears where the camera is heading; the lagging follow can still swing it through a
+            // rock wall when turning in a tight space (a cave). Never leave it behind anything solid.
+            if (avoidClipping)
+            {
+                Vector3 toCam = _tpPos - pivot;
+                float len = toCam.magnitude;
+                if (len > 1e-3f)
+                {
+                    Vector3 safe = Unblocked(pivot, toCam / len, len);
+                    float gap = (safe - _tpPos).magnitude;
+                    if (gap > 0.4f) { _tpPos = safe; _posVelocity = Vector3.zero; }   // well inside something: never show it
+                    else if (gap > 1e-3f) _tpPos = Vector3.Lerp(_tpPos, safe, 1f - Mathf.Exp(-35f * dt));
+                }
+            }
 
             // Look at the fish. Guard against a near-zero direction when zoomed in tight, which
             // would make the rotation jitter — fall back to the orbit direction instead.
@@ -378,6 +397,72 @@ namespace FishGame
             bool inside = firstPerson && _fpBlend > 0.5f;
             HideBody(inside ? target : null);
             SetNearClip(inside);
+        }
+
+        // Fish pinned against a wall or the floor: instead of the arm collapsing into the body, swing the
+        // camera up and round the obstacle (smoothly) to the nearest direction that has room.
+        static readonly Vector2[] SlideTries =
+        {
+            new Vector2(0, 25), new Vector2(0, -25), new Vector2(25, 0), new Vector2(25, 25), new Vector2(25, -25),
+            new Vector2(50, 0), new Vector2(50, 35), new Vector2(50, -35), new Vector2(75, 0), new Vector2(0, 60), new Vector2(0, -60),
+        };
+        Vector2 _slide;   // smoothed (elevation, yaw) offset in degrees
+
+        float Room(Vector3 from, Vector3 dir, float max)
+        {
+            int n = Physics.SphereCastNonAlloc(from, collisionRadius, dir, _camHits, max, collisionMask, QueryTriggerInteraction.Ignore);
+            float nearest = max;
+            for (int i = 0; i < n; i++)
+            {
+                if (_camHits[i].collider.transform.IsChildOf(target) || IsPushedTrash(_camHits[i].collider)) continue;
+                if (_camHits[i].distance < nearest) nearest = _camHits[i].distance;
+            }
+            return nearest;
+        }
+
+        Vector3 SlideAround(Vector3 pivot, Vector3 dir, float dt)
+        {
+            float want = Mathf.Min(distance, 3.2f);
+            Vector2 goal = Vector2.zero;
+            if (Room(pivot, dir, want) < want - 0.15f)
+            {
+                float best = -1f;
+                foreach (var t in SlideTries)
+                {
+                    Vector3 d = Quaternion.AngleAxis(t.y, Vector3.up) * Vector3.RotateTowards(dir, Vector3.up, t.x * Mathf.Deg2Rad, 0f);
+                    float room = Room(pivot, d, want);
+                    if (room >= want - 0.15f) { goal = t; break; }
+                    if (room > best + 0.3f) { best = room; goal = t; }   // nothing fully clear: the roomiest, nearest one
+                }
+            }
+            _slide = Vector2.Lerp(_slide, goal, 1f - Mathf.Exp(-5f * dt));
+            if (_slide.sqrMagnitude < 0.01f) return dir;
+            return (Quaternion.AngleAxis(_slide.y, Vector3.up) * Vector3.RotateTowards(dir, Vector3.up, _slide.x * Mathf.Deg2Rad, 0f)).normalized;
+        }
+
+        // Trash being pushed (the trash minigame shoves the fish into it) mustn't count as a wall: the probe
+        // starts inside its collider and the camera snapped into the fish on every hit.
+        static bool IsPushedTrash(Collider c)
+        {
+            var rb = c.attachedRigidbody;
+            return rb != null && rb.TryGetComponent(out PushableTrash _);
+        }
+
+        // As far as `length` from `from` along `dir` as the camera probe gets before touching something solid
+        // (our own body aside), less the buffer.
+        Vector3 Unblocked(Vector3 from, Vector3 dir, float length)
+        {
+            if (!avoidClipping || length <= 0f) return from + dir * length;
+            int n = Physics.SphereCastNonAlloc(from, collisionRadius, dir, _camHits, length, collisionMask,
+                                               QueryTriggerInteraction.Ignore);
+            float nearest = length;
+            for (int i = 0; i < n; i++)
+            {
+                if (target != null && (_camHits[i].collider.transform.IsChildOf(target) || IsPushedTrash(_camHits[i].collider))) continue;
+                if (_camHits[i].distance < nearest) nearest = _camHits[i].distance;
+            }
+            if (nearest < length) nearest = Mathf.Max(0f, nearest - collisionBuffer);
+            return from + dir * nearest;
         }
 
         // The arena glass is thin, and the spring arm only clamps where the camera is heading, not where
@@ -427,7 +512,7 @@ namespace FishGame
             for (int i = 0; i < n; i++)
             {
                 var hit = _camHits[i];
-                if (hit.collider.transform.IsChildOf(target)) continue; // our own body
+                if (hit.collider.transform.IsChildOf(target) || IsPushedTrash(hit.collider)) continue; // our own body, or trash we're pushing
                 // (Something already overlapping the middle reports distance 0: the eye stays at the middle.)
                 if (hit.distance < nearest) nearest = hit.distance;
             }

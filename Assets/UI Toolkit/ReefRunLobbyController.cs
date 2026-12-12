@@ -33,10 +33,28 @@ namespace ReefRun
     [RequireComponent(typeof(UIDocument))]
     public class ReefRunLobbyController : MonoBehaviour
     {
-        public const int MaxSlots = 4;
+        /// <summary>Hard cap on lobby size; the host picks 2..this.</summary>
+        public const int MaxSlots = 10;
+        public const int MinPlayers = 2;
+        public const int DefaultMaxPlayers = 4;
         /// <summary>Steam lobby data key holding the survival clock length in seconds.</summary>
         public const string ClockKey = "clock";
+        /// <summary>Steam lobby data key: "1" while the host uses a custom clock instead of a preset.</summary>
+        public const string ClockCustomKey = "clockc";
         static readonly int[] ClockOptions = { 300, 450, 600 };   // 7:30 default since the 2026-11-17 balance pass
+        const int ClockStep = 30, ClockMin = 120, ClockMax = 1200;
+
+        /// <summary>The host's lobby size and shark count. Static so they carry over to the next lobby.</summary>
+        public static int MaxPlayersSetting = DefaultMaxPlayers;
+        public static int SharkCountSetting = 1;
+        /// <summary>Tasks needed to open the exit; 0 = automatic (scales with players and sharks).</summary>
+        public static int TaskGoalSetting = 0;
+        const int TaskGoalMax = 30;
+        /// <summary>Sharks may be at most half the lobby (at least one).</summary>
+        public static int MaxSharksFor(int players) => Mathf.Max(1, players / 2);
+
+        const string FriendsHiddenPref = "lobby.friendsHidden";
+        const float CardGap = 12f;
 
         static readonly Color Orange = new(1f, 0.72f, 0.3f);
         static readonly Color Navy = new(0.02f, 0.09f, 0.16f);
@@ -58,7 +76,14 @@ namespace ReefRun
         readonly Button[] _clockBtns = new Button[ClockOptions.Length];
         bool _searchFocused;
         int _clockSeconds = 450;
+        bool _clockCustom;
         bool _public;
+        int _maxPlayers = DefaultMaxPlayers, _sharks = 1, _tasks;
+
+        Button _clockCustomBtn, _friendsToggle;
+        VisualElement _clockStep, _maxStep, _sharksStep, _tasksStep, _ui;
+        Label _clockValue, _maxValue, _sharksValue, _sharksHint, _tasksValue, _tasksHint;
+        Vector2 _gridSize;
 
         UIDocument _doc;
         Texture2D _cardFade, _roleFade;
@@ -160,8 +185,49 @@ namespace ReefRun
             {
                 int seconds = ClockOptions[i];
                 _clockBtns[i] = _root.Q<Button>($"clock-{seconds}");
-                _clockBtns[i].clicked += () => SetClock(seconds);
+                _clockBtns[i].clicked += () => SetClock(seconds, false);
             }
+            _clockCustomBtn = _root.Q<Button>("clock-custom");
+            _clockStep = _root.Q("clock-step");
+            _clockValue = _root.Q<Label>("clock-value");
+            _clockCustomBtn.clicked += () => SetClock(_clockSeconds, true);
+            _root.Q<Button>("clock-minus").clicked += () => SetClock(_clockSeconds - ClockStep, true);
+            _root.Q<Button>("clock-plus").clicked += () => SetClock(_clockSeconds + ClockStep, true);
+
+            _maxStep = _root.Q("max-step");
+            _maxValue = _root.Q<Label>("max-value");
+            _root.Q<Button>("max-minus").clicked += () => SetMaxPlayers(_maxPlayers - 1);
+            _root.Q<Button>("max-plus").clicked += () => SetMaxPlayers(_maxPlayers + 1);
+            _sharksStep = _root.Q("sharks-step");
+            _sharksValue = _root.Q<Label>("sharks-value");
+            _sharksHint = _root.Q<Label>("sharks-hint");
+            _root.Q<Button>("sharks-minus").clicked += () => SetSharks(_sharks - 1);
+            _root.Q<Button>("sharks-plus").clicked += () => SetSharks(_sharks + 1);
+            _tasksStep = _root.Q("tasks-step");
+            _tasksValue = _root.Q<Label>("tasks-value");
+            _tasksHint = _root.Q<Label>("tasks-hint");
+            _root.Q<Button>("tasks-minus").clicked += () => SetTasks(_tasks - 1);
+            _root.Q<Button>("tasks-plus").clicked += () => SetTasks(_tasks + 1);
+
+            // The host starts from their last choices; guests get the host's from the lobby data below.
+            if (NetworkServer.active)
+            {
+                _maxPlayers = Mathf.Clamp(MaxPlayersSetting, MinPlayers, MaxSlots);
+                _sharks = Mathf.Clamp(SharkCountSetting, 1, MaxSharksFor(_maxPlayers));
+                _tasks = Mathf.Clamp(TaskGoalSetting, 0, TaskGoalMax);
+                if (SteamLobby.instance != null) SteamLobby.instance.SetTaskGoal(_tasks);
+                else MatchManager.TasksOverride = _tasks;
+            }
+
+            // Friends block: hide to a slim strip; the players column takes the room. Remembered per machine.
+            _ui = _root.Q("ui");
+            _friendsToggle = _root.Q<Button>("friends-toggle");
+            _friendsToggle.clicked += () => SetFriendsHidden(!_ui.ClassListContains("ui--friends-hidden"));
+            SetFriendsHidden(PlayerPrefs.GetInt(FriendsHiddenPref, 0) == 1);
+
+            // Card sizes follow the roster's real size, so they fit at any resolution and while the
+            // friends block slides open or shut.
+            _roster.RegisterCallback<GeometryChangedEvent>(_ => LayoutGrid());
 
             _search.RegisterValueChangedCallback(_ => { UpdateSearchHint(); PopulateFriends(); });
             _search.RegisterCallback<FocusInEvent>(_ => { _searchFocused = true; UpdateSearchHint(); });
@@ -219,6 +285,8 @@ namespace ReefRun
         public void AddPlayer(Player p)
         {
             if (_players.Count >= MaxSlots || _players.Exists(x => x.steamId == p.steamId)) return;
+            // Steam enforces the member limit; this only keeps the host's -/+ from going below the room.
+            if (_players.Count >= _maxPlayers && NetworkServer.active) SetMaxPlayers(_players.Count + 1);
             int index = _players.Count;
             _players.Add(p);
 
@@ -251,9 +319,24 @@ namespace ReefRun
             {
                 if (int.TryParse(SteamMatchmaking.GetLobbyData(LobbyId, ClockKey), out int s) && s > 0)
                     _clockSeconds = s;
+                _clockCustom = SteamMatchmaking.GetLobbyData(LobbyId, ClockCustomKey) == "1"
+                               || System.Array.IndexOf(ClockOptions, _clockSeconds) < 0;
                 _public = SteamLobby.instance != null && SteamLobby.instance.IsPublic;
+                if (!NetworkServer.active)
+                {
+                    if (int.TryParse(SteamMatchmaking.GetLobbyData(LobbyId, SteamLobby.MaxKey), out int max) && max > 0)
+                        _maxPlayers = max;
+                    if (int.TryParse(SteamMatchmaking.GetLobbyData(LobbyId, SteamLobby.SharksKey), out int sh) && sh > 0)
+                        _sharks = sh;
+                    _tasks = int.TryParse(SteamMatchmaking.GetLobbyData(LobbyId, SteamLobby.TasksKey), out int tk) && tk > 0 ? tk : 0;
+                }
             }
-            if (_root != null) { UpdateClockButtons(); UpdateVisibility(); }
+            if (_root != null)
+            {
+                bool resize = _roster != null && _roster.childCount != SlotCount;
+                UpdateClockButtons(); UpdateVisibility(); UpdateSteppers();
+                if (resize) Rebuild();
+            }
         }
 
         // ===================================================================
@@ -265,8 +348,10 @@ namespace ReefRun
             _roster.Clear();
             _cardAvatars.Clear();
             _talk.Clear();
-            for (int i = 0; i < MaxSlots; i++)
+            for (int i = 0; i < SlotCount; i++)
                 _roster.Add(i < _players.Count ? BuildCard(_players[i], i) : BuildOpenSlot());
+            _gridSize = default;   // new elements: size them now
+            LayoutGrid();
 
             int n = _players.Count;
             int ready = _players.FindAll(p => p.ready).Count;
@@ -292,6 +377,56 @@ namespace ReefRun
             _settingsNote.text = host ? "You're the host" : "Host only";
             UpdateClockButtons();
             UpdateVisibility();
+            UpdateSteppers();
+        }
+
+        int SlotCount => Mathf.Clamp(Mathf.Max(_maxPlayers, _players.Count), MinPlayers, MaxSlots);
+
+        // Sizes every slot to fill the roster: tries 1..5 columns and keeps the one whose cards are
+        // biggest (width, or height x 1.4 for the wide card shape, whichever is smaller). All in panel
+        // units, which ReefRunPanelSettings scales from 1920x1080, so it looks the same at any resolution.
+        void LayoutGrid()
+        {
+            if (_roster == null) return;
+            var r = _roster.contentRect;
+            if (float.IsNaN(r.width) || r.width < 1f || r.height < 1f) return;
+            if (Mathf.Abs(r.width - _gridSize.x) < 0.5f && Mathf.Abs(r.height - _gridSize.y) < 0.5f) return;
+            _gridSize = new Vector2(r.width, r.height);
+
+            int n = _roster.childCount;
+            if (n == 0) return;
+            int cols = 1; float cw = 0f, ch = 0f, best = -1f;
+            for (int c = 1; c <= Mathf.Min(n, 5); c++)
+            {
+                int rows = (n + c - 1) / c;
+                float w = (r.width - CardGap * (c - 1)) / c;
+                float h = Mathf.Min((r.height - CardGap * (rows - 1)) / rows, w * 0.9f);
+                float score = Mathf.Min(w, h * 1.4f);
+                if (score > best) { best = score; cols = c; cw = w; ch = h; }
+            }
+            cw = Mathf.Floor(cw); ch = Mathf.Floor(ch);
+
+            bool small = cw < 250f || ch < 150f, medium = !small && (cw < 340f || ch < 210f);
+            for (int i = 0; i < n; i++)
+            {
+                var e = _roster[i];
+                int col = i % cols;
+                e.style.width = cw;
+                e.style.height = ch;
+                e.style.marginRight = col == cols - 1 ? 0f : CardGap;
+                e.style.marginBottom = CardGap;
+                bool card = e.ClassListContains("pc");
+                e.EnableInClassList(card ? "pc--s" : "open--s", small);
+                e.EnableInClassList(card ? "pc--m" : "open--m", medium);
+                // Small cards: the ready chip moves out of the name row onto the picture's corner.
+                if (card && e.Q(className: "chip") is VisualElement chip && e.Q(className: "pc-info") is VisualElement info)
+                {
+                    if (small && chip.parent != e) e.Add(chip);
+                    else if (!small && chip.parent == e) info.Add(chip);
+                }
+                // fish on the right-hand half face inwards
+                e.Q(className: "pc-pic")?.EnableInClassList("pc-pic--flip", cols > 1 && col * 2 >= cols);
+            }
         }
 
         VisualElement BuildCard(Player p, int slot)
@@ -299,8 +434,7 @@ namespace ReefRun
             var card = Box("pc");
             if (p.isYou) card.AddToClassList("pc--you");
 
-            var pic = Box("pc-pic");
-            if (slot % 2 == 1) pic.AddToClassList("pc-pic--flip");   // face the fish inwards
+            var pic = Box("pc-pic");   // LayoutGrid flips the right-hand ones to face inwards
             var fade = Box("pc-fade");
             fade.style.backgroundImage = new StyleBackground(_cardFade);
             pic.Add(fade);
@@ -365,10 +499,45 @@ namespace ReefRun
             for (int i = 0; i < ClockOptions.Length; i++)
             {
                 if (_clockBtns[i] == null) continue;
-                _clockBtns[i].EnableInClassList("seg-btn--on", ClockOptions[i] == _clockSeconds);
+                _clockBtns[i].EnableInClassList("seg-btn--on", !_clockCustom && ClockOptions[i] == _clockSeconds);
                 _clockBtns[i].SetEnabled(host);
             }
+            // CUSTOM turns into a -/+ stepper in place while it is the choice.
+            if (_clockCustomBtn != null)
+            {
+                _clockCustomBtn.style.display = _clockCustom ? DisplayStyle.None : DisplayStyle.Flex;
+                _clockCustomBtn.SetEnabled(host);
+                _clockStep.style.display = _clockCustom ? DisplayStyle.Flex : DisplayStyle.None;
+                _clockStep.EnableInClassList("step--locked", !host);
+                _clockValue.text = $"{_clockSeconds / 60}:{_clockSeconds % 60:00}";
+            }
             if (host) MatchManager.RoundSecondsOverride = _clockSeconds;
+        }
+
+        void UpdateSteppers()
+        {
+            if (_maxStep == null) return;
+            bool host = NetworkServer.active;
+            _maxStep.EnableInClassList("step--locked", !host);
+            _sharksStep.EnableInClassList("step--locked", !host);
+            _tasksStep.EnableInClassList("step--locked", !host);
+            _tasksValue.text = _tasks > 0 ? _tasks.ToString() : "AUTO";
+            if (_root.Q<Label>("goal-label") is Label gl)
+                gl.text = _tasks > 0 ? $"Finish <color=#ffb84d>{_tasks} task{(_tasks == 1 ? "" : "s")}</color> and get out alive."
+                                     : "Finish <color=#ffb84d>the tasks</color> and get out alive.";
+            if (_root.Q<Label>("goal-desc") is Label gd)
+                gd.text = _tasks > 0 ? $"{_tasks} done and a wall lifts. Clock at zero first? The shark sees you for a minute."
+                                     : "Enough done and a wall lifts. Clock at zero first? The shark sees you for a minute.";
+            _tasksHint.text = _tasks > 0 ? "tasks to open the exit" : "scales with players and sharks";
+            _root.Q<Button>("tasks-minus").SetEnabled(_tasks > 0);
+            _root.Q<Button>("tasks-plus").SetEnabled(_tasks < TaskGoalMax);
+            _maxValue.text = _maxPlayers.ToString();
+            _sharksValue.text = _sharks.ToString();
+            _sharksHint.text = $"{_sharks} vs {Mathf.Max(1, _maxPlayers - _sharks)} fish, drawn at random";
+            _root.Q<Button>("max-minus").SetEnabled(_maxPlayers > Mathf.Max(MinPlayers, _players.Count));
+            _root.Q<Button>("max-plus").SetEnabled(_maxPlayers < MaxSlots);
+            _root.Q<Button>("sharks-minus").SetEnabled(_sharks > 1);
+            _root.Q<Button>("sharks-plus").SetEnabled(_sharks < MaxSharksFor(_maxPlayers));
         }
 
         void UpdateVisibility()
@@ -380,7 +549,7 @@ namespace ReefRun
             if (_eyebrow != null)
                 _eyebrow.text = _public ? "PUBLIC LOBBY" : "FRIENDS LOBBY";
             var count = _root.Q<Label>("lobby-count");
-            if (count != null) count.text = $"{_players.Count} / {MaxSlots}";
+            if (count != null) count.text = $"{_players.Count} / {SlotCount}";
         }
 
         static bool IsFriend(CSteamID id) =>
@@ -537,13 +706,55 @@ namespace ReefRun
             SetReady(me.steamId, newReady); // update locally immediately
         }
 
-        void SetClock(int seconds)
+        void SetClock(int seconds, bool custom)
         {
             if (!NetworkServer.active) return;   // host only
-            _clockSeconds = seconds;
+            _clockSeconds = custom ? Mathf.Clamp(seconds, ClockMin, ClockMax) : seconds;
+            _clockCustom = custom;
             if (SteamManager.Initialized && LobbyId.IsValid())
-                SteamMatchmaking.SetLobbyData(LobbyId, ClockKey, seconds.ToString());
+            {
+                SteamMatchmaking.SetLobbyData(LobbyId, ClockKey, _clockSeconds.ToString());
+                SteamMatchmaking.SetLobbyData(LobbyId, ClockCustomKey, custom ? "1" : "0");
+            }
             UpdateClockButtons();
+        }
+
+        void SetMaxPlayers(int max)
+        {
+            if (!NetworkServer.active) return;   // host only
+            _maxPlayers = Mathf.Clamp(max, Mathf.Max(MinPlayers, _players.Count), MaxSlots);
+            MaxPlayersSetting = _maxPlayers;
+            SteamLobby.instance?.SetMaxPlayers(_maxPlayers);
+            if (_sharks > MaxSharksFor(_maxPlayers)) SetSharks(_sharks);   // re-clamps and publishes
+            Rebuild();
+        }
+
+        void SetSharks(int sharks)
+        {
+            if (!NetworkServer.active) return;   // host only
+            _sharks = Mathf.Clamp(sharks, 1, MaxSharksFor(_maxPlayers));
+            SharkCountSetting = _sharks;
+            if (SteamLobby.instance != null) SteamLobby.instance.SetSharkCount(_sharks);
+            else CustomNetworkManager.SharkCountSetting = _sharks;
+            UpdateSteppers();
+        }
+
+        void SetTasks(int tasks)
+        {
+            if (!NetworkServer.active) return;   // host only
+            _tasks = Mathf.Clamp(tasks, 0, TaskGoalMax);
+            TaskGoalSetting = _tasks;
+            if (SteamLobby.instance != null) SteamLobby.instance.SetTaskGoal(_tasks);
+            else MatchManager.TasksOverride = _tasks;
+            UpdateSteppers();
+        }
+
+        void SetFriendsHidden(bool hidden)
+        {
+            _ui.EnableInClassList("ui--friends-hidden", hidden);
+            _friendsToggle.text = hidden ? "‹" : "›";
+            _friendsToggle.tooltip = hidden ? "Show friends" : "Hide friends";
+            PlayerPrefs.SetInt(FriendsHiddenPref, hidden ? 1 : 0);
         }
 
         void SetPublic(bool isPublic)
@@ -573,6 +784,7 @@ namespace ReefRun
             if (!NetworkServer.active || !_startBtn.enabledSelf) return;
 
             MatchManager.RoundSecondsOverride = _clockSeconds;
+            CustomNetworkManager.SharkCountSetting = _sharks;
 
             // Tell every client to play the launch overlay (lobby-level data).
             SteamMatchmaking.SetLobbyData(LobbyId, SteamLobby.StartingKey, "1");

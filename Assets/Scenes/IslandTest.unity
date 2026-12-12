@@ -530,7 +530,6 @@ MonoBehaviour:
   roundLengths: 030000000400000005000000i
   showSeconds: 10
   betweenRounds: 1.5
-  timeReward: 40
   propsToRemove:
   - {fileID: 112322930}
   - {fileID: 1803297909}
@@ -548,7 +547,6 @@ MonoBehaviour:
   endMessageSeconds: 4
   arrowPanel: {fileID: 264972016}
   statusRoot: {fileID: 830109884}
-  statusLabel: {fileID: 830109886}
 --- !u!114 &59072500
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1504,6 +1502,66 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &138496720
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 138496722}
+  - component: {fileID: 138496721}
+  m_Layer: 0
+  m_Name: Reef Colour
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &138496721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 138496720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9aa8e844422121f4c967081a7bd655a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishGame.ReefColour
+  recolourCorals: 1
+  materialPrefix: M_Seabed
+  blueBoostThreshold: 1.2
+  palette:
+  - {r: 2, g: 0.9, b: 1.15, a: 1}
+  - {r: 2.1, g: 1.05, b: 0.5, a: 1}
+  - {r: 2, g: 0.72, b: 0.62, a: 1}
+  - {r: 1.35, g: 1.15, b: 1.45, a: 1}
+  - {r: 1.9, g: 1.55, b: 0.6, a: 1}
+  - {r: 1.8, g: 0.75, b: 1.45, a: 1}
+  fillLight: 1
+  fillLumen: 1500000
+  fillRange: 16
+  fillTemperature: 4800
+  fillSpotAngle: 110
+  fillOffset: {x: 0, y: 0.6, z: 0}
+--- !u!4 &138496722
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 138496720}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &156171618
 GameObject:
   m_ObjectHideFlags: 0
@@ -1970,8 +2028,6 @@ MonoBehaviour:
   trashSpacing: 5
   trashMinFlatness: 0.93
   goal: 9
-  secondsPerPoint: 4
-  completionSeconds: 30
   progressRange: 7
   completeMessageSeconds: 5
 --- !u!4 &212683743
@@ -3491,7 +3547,6 @@ MonoBehaviour:
   roundLengths: 030000000400000005000000i
   showSeconds: 10
   betweenRounds: 1.5
-  timeReward: 40
   propsToRemove:
   - {fileID: 1586751233}
   - {fileID: 1491806146}
@@ -3509,7 +3564,6 @@ MonoBehaviour:
   endMessageSeconds: 4
   arrowPanel: {fileID: 264972016}
   statusRoot: {fileID: 830109884}
-  statusLabel: {fileID: 830109886}
 --- !u!114 &477639061
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5468,6 +5522,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 825108992}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -5506,6 +5561,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 830109884}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -5609,7 +5665,8 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   roundDurationSeconds: 450
-  taskRewardScale: 1.5
+  tasksToOpenExit: 10
+  huntSeconds: 60
   autoStartDelay: 2
   skipClockKey: 100
   logTransitions: 1
@@ -6293,7 +6350,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b1e1682e63b7b045ac4d034ebb53bc3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FishGame.HoldTask
-  timeReward: 20
   holdSeconds: 3
 --- !u!65 &886042513
 BoxCollider:
@@ -6557,7 +6613,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a0a1f521acb5c942a8e8aac3957656d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveObjectsTask
-  timeReward: 25
   rounds: 2
   sequenceLength: 6
   taskActive: 0
@@ -8828,7 +8883,6 @@ MonoBehaviour:
   roundLengths: 030000000400000005000000i
   showSeconds: 10
   betweenRounds: 1.5
-  timeReward: 40
   propsToRemove:
   - {fileID: 1865651004}
   - {fileID: 1656370840}
@@ -8846,7 +8900,6 @@ MonoBehaviour:
   endMessageSeconds: 4
   arrowPanel: {fileID: 264972016}
   statusRoot: {fileID: 830109884}
-  statusLabel: {fileID: 830109886}
 --- !u!114 &1535297280
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9337,6 +9390,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1683553996}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -10107,6 +10161,9 @@ MonoBehaviour:
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: 56ceeba86b372794e8b5bc20db4b61cb, type: 2}
+  m_SceneObjectReference:
+    m_OverrideState: 0
+    m_Value: {fileID: 0}
 --- !u!4 &1862284149
 Transform:
   m_ObjectHideFlags: 0
@@ -13429,7 +13486,6 @@ MonoBehaviour:
   roundLengths: 030000000400000005000000i
   showSeconds: 10
   betweenRounds: 1.5
-  timeReward: 40
   propsToRemove:
   - {fileID: 952293884}
   - {fileID: 518516106}
@@ -13447,7 +13503,6 @@ MonoBehaviour:
   endMessageSeconds: 4
   arrowPanel: {fileID: 264972016}
   statusRoot: {fileID: 830109884}
-  statusLabel: {fileID: 830109886}
 --- !u!114 &2020258093
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14323,3 +14378,4 @@ SceneRoots:
   - {fileID: 280424585}
   - {fileID: 313547861}
   - {fileID: 871263463}
+  - {fileID: 138496722}

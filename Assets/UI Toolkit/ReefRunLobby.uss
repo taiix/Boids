@@ -64,7 +64,10 @@ Label { padding: 0; margin: 0; }
 .key-navy { background-color: var(--navy); }
 
 /* ---------- left column: header, players, actions, settings ---------- */
-.players-col { width: 836px; flex-shrink: 0; flex-direction: column; padding: 40px 0; }
+.players-col { width: 836px; flex-shrink: 0; flex-direction: column; padding: 40px 0;
+                transition-property: width; transition-duration: 0.22s; transition-timing-function: ease-out-cubic; }
+/* friends hidden: the players column takes the room the friends block gave up (470 - 84) */
+.ui--friends-hidden .players-col { width: 1222px; }
 .header { flex-direction: row; align-items: center; height: 70px; margin-bottom: 24px; }
 .leave-slab { flex-direction: row; align-items: center; height: 60px; padding: 0 34px 0 64px; }
 .leave:hover .leave-slab, .leave:focus .leave-slab { --slab-color: #0c4450; }
@@ -72,15 +75,18 @@ Label { padding: 0; margin: 0; }
 .title { font-size: 56px; color: var(--text); margin-left: 26px; }
 .count { font-size: 56px; color: var(--orange); margin-left: 18px; }
 
-.grid { flex-direction: row; flex-wrap: wrap; justify-content: space-between; width: 772px; margin-left: 64px; }
+/* The roster takes the height left over; the controller sizes the cards to fill it (2 to 10 slots),
+   picking the column count that keeps them biggest. */
+.grid { flex-grow: 1; flex-basis: 0; min-height: 0; flex-direction: row; flex-wrap: wrap; align-content: flex-start;
+        margin-left: 64px; margin-bottom: 12px; overflow: hidden; }
 
 /* player card: square, opaque, no outline */
-.pc { width: 380px; height: 232px; margin-bottom: 12px; overflow: hidden; background-color: var(--navy); }
-.pc-pic { height: 150px; background-image: url("Images/Lobby_FishPortrait.jpg"); -unity-background-scale-mode: scale-and-crop; }
+.pc { flex-shrink: 0; overflow: hidden; background-color: var(--navy); }
+.pc-pic { flex-grow: 1; background-image: url("Images/Lobby_FishPortrait.jpg"); -unity-background-scale-mode: scale-and-crop; }
 .pc-pic--flip { scale: -1 1; }
 .pc-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; }
 .pc-slot { position: absolute; left: 12px; top: 12px; }
-.pc-info { flex-direction: row; align-items: center; padding: 0 16px; flex-grow: 1; }
+.pc-info { flex-direction: row; align-items: center; padding: 0 16px; height: 82px; flex-shrink: 0; }
 .pc--you .pc-info { background-color: #0c4450; }      /* your own card */
 .pc.joined .pc-info { background-color: #8a6420; }    /* just joined: a short flash */
 .pc-avatar { width: 46px; height: 46px; margin-right: 12px; flex-shrink: 0;
@@ -102,14 +108,35 @@ Label { padding: 0; margin: 0; }
 .chip--off .chip-label { color: var(--dim); }
 
 /* open slot: the one see-through block, because it is empty */
-.open { width: 380px; height: 232px; margin-bottom: 12px; background-color: rgba(5, 23, 41, 0.55); align-items: center; justify-content: center; }
+.open { flex-shrink: 0; background-color: rgba(5, 23, 41, 0.55); align-items: center; justify-content: center; }
 .open:hover { background-color: rgba(5, 23, 41, 0.8); }
 .open-t1 { font-size: 30px; margin-top: 12px; color: var(--text); -unity-font-definition: url("Fonts/BarlowCondensed-ExtraBold.ttf"); }
 .open-t2 { font-size: 18px; color: var(--dim); }
 
+/* smaller cards once the roster holds more players (the controller sets pc--m / pc--s and open--m / open--s) */
+.pc--m .pc-info { height: 64px; padding: 0 10px; }
+.pc--m .pc-avatar { width: 36px; height: 36px; margin-right: 8px; }
+.pc--m .pc-name { font-size: 24px; }
+.pc--m .pc-mic { margin-right: 6px; }
+.pc--m .chip { height: 28px; padding: 0 6px; }
+.pc--m .chip-label { font-size: 15px; letter-spacing: 1px; }
+.pc--s .pc-info { height: 58px; padding: 0 10px; }
+.pc--s .pc-avatar { display: none; }
+.pc--s .pc-name { font-size: 22px; }
+.pc--s .pc-mic { margin-right: 0; }
+.pc--s .chip { position: absolute; top: 10px; right: 10px; height: 26px; padding: 0 6px; }
+.pc--s .chip--off { background-color: var(--navy); }
+.pc--s .chip-label { font-size: 15px; letter-spacing: 1px; }
+.open--m .key-lg { width: 44px; height: 44px; border-radius: 10px; }
+.open--m .open-t1 { font-size: 24px; margin-top: 8px; }
+.open--m .open-t2 { font-size: 15px; }
+.open--s .key-lg { width: 36px; height: 36px; border-radius: 8px; }
+.open--s .open-t1 { font-size: 20px; margin-top: 6px; }
+.open--s .open-t2 { display: none; }
+
 /* actions: READY out of the left edge, START as the one loud block once everyone is ready.
    The controller puts btn-teal / btn-ghost and btn-orange / btn-off on the buttons. */
-.actions { flex-direction: row; margin-top: 6px; }
+.actions { flex-direction: row; flex-shrink: 0; }
 .btn-slab { height: 84px; padding: 0 46px; flex-direction: row; align-items: center; }
 .btn-slab--left { padding-left: 64px; }
 .btn-slab--gap { margin-left: 8px; }
@@ -128,7 +155,7 @@ Label { padding: 0; margin: 0; }
 .btn-off .btn-sub { display: flex; }
 
 /* game settings */
-.settings { margin-top: 14px; padding: 16px 84px 16px 64px; }
+.settings { flex-shrink: 0; margin-top: 14px; padding: 16px 84px 16px 64px; }
 .settings-head { flex-direction: row; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
 .settings-title { font-size: 30px; letter-spacing: 1px; }
 .settings-note { font-size: 18px; color: var(--dim); }
@@ -145,6 +172,17 @@ Label { padding: 0; margin: 0; }
 .stage .seg-btn--on, .stage .seg-btn--on:hover, .stage .seg-btn--on:active, .stage .seg-btn--on:focus {
     background-color: var(--teal); color: #ffffff; }
 .stage .seg-btn:disabled { opacity: 1; }
+
+/* -/+ steppers (players, sharks, custom clock). Guests see the value only. */
+.step { flex-direction: row; width: 196px; flex-shrink: 0; }
+.stage .step-btn { flex-grow: 0; flex-basis: auto; width: 46px; font-size: 26px; }
+.step-value { flex-grow: 1; height: 38px; margin: 0 4px; background-color: var(--teal); color: #ffffff; font-size: 22px;
+              -unity-text-align: middle-center; -unity-font-definition: url("Fonts/BarlowCondensed-Bold.ttf"); }
+.step--locked .step-btn { display: none; }
+.stage .step-btn:disabled { color: rgba(143, 176, 187, 0.3); }
+.step--locked .step-value { margin: 0; }
+.step--clock { flex-grow: 2; flex-basis: 0; width: auto; }
+.srow-hint { margin-left: 16px; font-size: 15px; color: var(--dim); white-space: nowrap; }
 
 /* ---------- briefing column ---------- */
 .brief-col { flex-grow: 1; flex-basis: 0; min-width: 500px; max-width: 640px; margin: 0 32px; padding: 40px 0; flex-direction: column; }
@@ -173,8 +211,24 @@ Label { padding: 0; margin: 0; }
 .arrow-img { width: 16px; height: 16px; background-image: url("../TaskFolder/UI/ArrowSprite.png"); -unity-background-image-tint-color: var(--orange); }
 
 /* ---------- friends: a full-height block on the right edge ---------- */
-.friends { width: 470px; flex-shrink: 0; padding: 40px 40px 34px 36px; flex-direction: column; background-color: var(--navy); }
-.friends-head { flex-shrink: 0; flex-direction: row; justify-content: space-between; align-items: flex-end; }
+.friends { width: 470px; flex-shrink: 0; padding: 40px 40px 34px 36px; flex-direction: column; background-color: var(--navy);
+            transition-property: width, padding-left, padding-right; transition-duration: 0.22s; transition-timing-function: ease-out-cubic; }
+.stage .friends-toggle, .stage .friends-toggle:hover, .stage .friends-toggle:active, .stage .friends-toggle:focus {
+    background-color: var(--teal); border-width: 0; color: var(--orange); }
+.stage .friends-toggle { width: 34px; height: 34px; margin: 0 12px 0 0; padding: 0 0 4px 0; border-radius: 8px; font-size: 30px;
+                         -unity-text-align: middle-center; -unity-font-definition: url("Fonts/Barlow-Bold.ttf"); align-self: center; }
+.stage .friends-toggle:hover, .stage .friends-toggle.pad-focus { background-color: #1aa8ad; }
+.friends-head .friends-title { flex-grow: 1; }
+/* hidden: a slim strip on the right edge with the toggle and the online count */
+.ui--friends-hidden .friends { width: 84px; padding-left: 25px; padding-right: 25px; }
+.ui--friends-hidden .friends-head { flex-direction: column; align-items: center; }
+.ui--friends-hidden .friends-toggle { margin: 0; }
+.ui--friends-hidden .friends-title,
+.ui--friends-hidden .search-wrap,
+.ui--friends-hidden .friends-list,
+.ui--friends-hidden .friends-foot { display: none; }
+.ui--friends-hidden .friends-count { margin-top: 12px; font-size: 15px; white-space: normal; -unity-text-align: upper-center; width: 60px; }
+.friends-head { flex-shrink: 0; flex-direction: row; justify-content: space-between; align-items: center; }
 .friends-title { font-size: 30px; letter-spacing: 1px; -unity-font-definition: url("Fonts/BarlowCondensed-ExtraBoldItalic.ttf"); }
 .friends-count { font-size: 18px; color: var(--teal-l); -unity-font-definition: url("Fonts/Barlow-SemiBold.ttf"); }
 .search-wrap { flex-shrink: 0; }

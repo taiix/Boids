@@ -109,7 +109,7 @@ namespace FishGame
             if (_value < 0f || _value > 1f) { _value = Mathf.Clamp01(_value); _vel = 0f; }
 
             bool inBand = Mathf.Abs(_value - 0.5f) <= band / 2f;
-            if (inBand) { _seal = Mathf.Min(1f, _seal + dt / SealSeconds); _outFor = 0f; }
+            if (inBand) { _seal = Mathf.Min(1f, _seal + dt * Pace / SealSeconds); _outFor = 0f; }
             else _outFor += dt;
 
             if (_outFor >= BurstAfter)

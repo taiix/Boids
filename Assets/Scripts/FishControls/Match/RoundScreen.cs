@@ -26,6 +26,20 @@ namespace FishGame
         /// <summary>The results are up: the mouse belongs to their buttons, not the camera.</summary>
         public static bool ShowingResults { get; private set; }
 
+        /// <summary>Bottom of the role / alert banner while it's up (fading in, held or fading out), as a fraction
+        /// of the screen's height from the top; -1 when there's none.</summary>
+        public static float BannerBottom01
+        {
+            get
+            {
+                var s = s_instance;
+                if (s == null || s._banner == null || s._root == null || s._bannerShownAt < 0f || ShowingResults) return -1f;
+                Rect r = s._root.worldBound, b = s._banner.worldBound;
+                if (!(r.height > 0f) || !(b.height > 0f)) return -1f;
+                return (b.yMax - r.y) / r.height;
+            }
+        }
+
         static RoundScreen s_instance;
 
         /// <summary>Show the round screen in the current (game) scene, once.</summary>
@@ -647,7 +661,7 @@ namespace FishGame
         }
 
         // Out of [min, max] by the nearer way that stays on screen (lo..hi).
-        static float Clear(float v, float min, float max, float lo, float hi)
+        internal static float Clear(float v, float min, float max, float lo, float hi)
         {
             bool toMin = v - min <= max - v;
             if (toMin && min < lo) toMin = false;

@@ -57,12 +57,22 @@ namespace FishGame
         /// instead of <see cref="roundDurationSeconds"/>; it lives in a static so it survives the scene load.
         /// </summary>
         public static float RoundSecondsOverride = -1f;
+        /// <summary>The host's chosen task goal from the lobby (0 = automatic: scales with players and sharks).</summary>
+        public static int TasksOverride = 0;
 
         [Header("Round")]
         [Tooltip("How long the fish must survive before the exit opens, in seconds (450 = 7:30). Online the lobby's clock choice overrides it.")]
         [SerializeField] float roundDurationSeconds = 450f;
         [Tooltip("Finished tasks that open the exit at once (fewer if the reef has fewer tasks).")]
         [SerializeField] int tasksToOpenExit = 10;
+        [Tooltip("Online the goal scales with the lobby: (base + perFish x fish) / (1 + sharkPressure x (sharks - 1)). " +
+                 "Offline, or before roles are known, tasksToOpenExit applies.")]
+        [SerializeField] float goalBase = 3f;
+        [SerializeField] float goalPerFish = 1.6f;
+        [SerializeField] float goalSharkPressure = 0.4f;
+        int _fishAtStart, _sharksAtStart;
+        /// <summary>Host: how many fish the round started with (0 until roles are assigned).</summary>
+        public int FishAtStart => _fishAtStart;
         [Tooltip("When the clock runs out first: seconds the shark sees every fish before the exit opens.")]
         [SerializeField] float huntSeconds = 60f;
         [Tooltip("Offline sandbox only: start the round this many seconds after the scene is ready. Negative = " +
@@ -98,6 +108,21 @@ namespace FishGame
         // The fish team's one Reef Pulse a round (ReefPulse): used yet, and by whom.
         [SyncVar] bool _pulseUsed;
         [SyncVar] string _pulseBy = "";
+        // This round's rule twist (RoundMutator), rolled in StartRound; the seed picks the drift's direction.
+        [SyncVar] RoundMutatorKind _mutator;
+        [SyncVar] int _mutatorSeed;
+        // The ghost team pool: each fish that is eaten or dies adds a charge (up to GhostPoolCap); ghosts spend them.
+        [SyncVar] int _ghostPool;
+        public const int GhostPoolCap = 4;
+        public int GhostPool => _ghostPool;
+
+        /// <summary>Authority: a ghost spends <paramref name="cost"/> charges. False if the pool can't pay.</summary>
+        public bool ServerSpendGhost(int cost)
+        {
+            if (!Authority || cost <= 0 || _ghostPool < cost) return false;
+            _ghostPool -= cost;
+            return true;
+        }
 
         // One line per player for the results screen. Server-side, each player's line is found by
         // their connection, so a new body (F8 swap) updates the same line.
@@ -115,8 +140,16 @@ namespace FishGame
         public bool IsOver => _phase == MatchPhase.FishWin || _phase == MatchPhase.SharkWin;
         /// <summary>The hunt or the escape: every fish is shown to the shark, wherever it is.</summary>
         public bool FishRevealed => _phase == MatchPhase.Hunt || _phase == MatchPhase.Escape;
-        public float RoundDuration => roundDurationSeconds;
-        public float HuntDuration => huntSeconds;
+        /// <summary>The survival clock's length (the mutator's change included once the round has started).</summary>
+        public float RoundDuration => _phase == MatchPhase.Warmup ? roundDurationSeconds : (float)(_roundEndTime - _roundStartTime);
+        public RoundMutatorKind Mutator => _mutator;
+        public int MutatorSeed => _mutatorSeed;
+        /// <summary>The hunt's length: <see cref="huntSeconds"/>, or <see cref="MultiSharkHuntScale"/> of it when two or more
+        /// sharks are in the water (the host sets it when the hunt starts; clients read it from the SyncVar).</summary>
+        public float HuntDuration => _huntLength > 0f ? _huntLength : huntSeconds;
+        [SyncVar] float _huntLength;
+        /// <summary>With 2+ sharks a full-length reveal is a near-certain sweep, so the hunt is this fraction (60 s becomes 40 s).</summary>
+        public const float MultiSharkHuntScale = 2f / 3f;
         /// <summary>Whole tasks the fish finished this round.</summary>
         public int TasksDone => _tasksDone;
         /// <summary>Finished tasks that open the exit.</summary>
@@ -230,18 +263,40 @@ namespace FishGame
         {
             if (!Authority || _phase != MatchPhase.Warmup) return;
             AssignRoles();
+            if (Offline) FishSkills.DealOffline();
             _pulseUsed = false;   // a fresh pulse every round
             _pulseBy = "";
             _tasksDone = 0;
+            _ghostPool = 0;
+            _mutator = ForcedMutator.HasValue ? ForcedMutator.Value : RoundMutator.Roll();
+            _mutatorSeed = Random.Range(0, 360);
             _tasksNeeded = NeededFor(ReefTasks.WholeTotal());
             _roundStartTime = Now;
-            _roundEndTime = Now + roundDurationSeconds;
+            _roundEndTime = Now + roundDurationSeconds * (_mutator == RoundMutatorKind.Marathon ? RoundMutator.MarathonClock
+                : _mutator == RoundMutatorKind.Sprint ? RoundMutator.SprintClock : 1f);
+            if (logTransitions && _mutator != RoundMutatorKind.None) Debug.Log($"[Match] Round mutator: {_mutator}");
+            MatchLog.Write("mutator", _mutator.ToString(), -1f, "");
             SetPhase(MatchPhase.Playing);
         }
 
         // The goal, but never more than the reef has (a scene with 6 tasks opens at 6). 0 tasks: the goal stands.
-        int NeededFor(int tasksOnReef) =>
-            Mathf.Max(1, tasksOnReef > 0 ? Mathf.Min(tasksToOpenExit, tasksOnReef) : tasksToOpenExit);
+        int NeededFor(int tasksOnReef)
+        {
+            if (TasksOverride > 0)   // the host's own number: no formula, no mutator bonus
+                return Mathf.Max(1, tasksOnReef > 0 ? Mathf.Min(TasksOverride, tasksOnReef) : TasksOverride);
+            int goal = tasksToOpenExit;
+            if (_fishAtStart > 0)
+            {
+                float sharks = Mathf.Max(1, _sharksAtStart);
+                goal = Mathf.RoundToInt((goalBase + goalPerFish * _fishAtStart) / (1f + goalSharkPressure * (sharks - 1f)));
+            }
+            goal += _mutator == RoundMutatorKind.Marathon ? RoundMutator.MarathonTasks
+                : _mutator == RoundMutatorKind.Sprint ? RoundMutator.SprintTasks : 0;
+            return Mathf.Max(1, tasksOnReef > 0 ? Mathf.Min(goal, tasksOnReef) : goal);
+        }
+
+        /// <summary>Testing: force every round to use this mutator (null = roll at random).</summary>
+        public static RoundMutatorKind? ForcedMutator;
 
         /// <summary>Every machine: the fish finished a task at this spot (what it was, for a label). The shark
         /// is shown where, so finishing a task is a risk as well as a step toward the exit.</summary>
@@ -273,9 +328,10 @@ namespace FishGame
         /// then the exit opens.</summary>
         void StartHunt()
         {
-            _huntEndTime = Now + huntSeconds;
+            _huntLength = huntSeconds * (_sharksAtStart >= 2 ? MultiSharkHuntScale : 1f);
+            _huntEndTime = Now + _huntLength;
             SetPhase(MatchPhase.Hunt);
-            if (logTransitions) Debug.Log($"[Match] Time's up with {_tasksDone}/{_tasksNeeded} tasks - the hunt is on for {huntSeconds:0}s.");
+            if (logTransitions) Debug.Log($"[Match] Time's up with {_tasksDone}/{_tasksNeeded} tasks - the hunt is on for {_huntLength:0}s.");
         }
 
         /// <summary>Enough tasks are done, or the fish lived through the hunt: lift a random wall. From here on the
@@ -294,7 +350,9 @@ namespace FishGame
                 return;
             }
 
-            _exitWall = (sbyte)Random.Range(0, walls.Count);
+            // Out over the drop-off; a random wall where the layout has none.
+            int cliff = ReefLayout.CliffWall;
+            _exitWall = (sbyte)(cliff >= 0 ? cliff : Random.Range(0, walls.Count));
             _exitOpenedAt = Now;
             SetPhase(MatchPhase.Escape);
             if (logTransitions) Debug.Log($"[Match] Exit open ({_tasksDone}/{_tasksNeeded} tasks) - the {walls.NameOf(_exitWall)} wall is lifting.");
@@ -359,6 +417,8 @@ namespace FishGame
         {
             if (!NetworkServer.active || fp == null || fp.IsOut || IsOver || outcome == PlayerOutcome.Alive) return;
             fp.Outcome = outcome; // SyncVar: its hook hides the body / starts spectating on every machine
+            if ((outcome == PlayerOutcome.Eaten || outcome == PlayerOutcome.Died) && !fp.IsSharkBody)
+                _ghostPool = Mathf.Min(GhostPoolCap, _ghostPool + 1);   // one more charge for the dead team
             if (fp.connectionToClient != null) SetOutcome(fp.connectionToClient.connectionId, outcome);
             if (logTransitions) Debug.Log($"[Match] {fp.PlayerName}: {outcome}");
             CheckRoundOver();
@@ -477,6 +537,7 @@ namespace FishGame
             if (Offline || !isServer) return;
 
             int players = 0, sharks = 0;
+            var fishPlayers = new List<FishPlayer>();
             foreach (var conn in NetworkServer.connections.Values)
             {
                 if (conn?.identity == null || !conn.identity.TryGetComponent(out FishPlayer fp)) continue;
@@ -485,7 +546,14 @@ namespace FishGame
                 ServerTrackPlayer(fp);
                 players++;
                 if (shark) sharks++;
+                else fishPlayers.Add(fp);
             }
+
+            _fishAtStart = players - sharks;
+            _sharksAtStart = sharks;
+            var trashTask = FindAnyObjectByType<TrashTask>();
+            if (trashTask != null) trashTask.ServerScaleGoal(players - sharks);
+            FishSkills.ServerDeal(fishPlayers, sharks);
 
             if (logTransitions) Debug.Log($"[Match] Round start: {sharks} shark(s) / {players} players");
         }
@@ -499,8 +567,8 @@ namespace FishGame
 
         void OnPhaseChanged(MatchPhase _, MatchPhase now)
         {
-            if (now == MatchPhase.Playing) MatchLog.BeginRound();
-            else if (now == MatchPhase.FishWin || now == MatchPhase.SharkWin) MatchLog.EndRound(now.ToString());
+            if (now == MatchPhase.Playing) { MatchLog.BeginRound(); VoiceStats.Reset(); }
+            else if (now == MatchPhase.FishWin || now == MatchPhase.SharkWin) { VoiceStats.Flush(); MatchLog.EndRound(now.ToString()); }
             else if (now == MatchPhase.Hunt) MatchLog.Write("hunt_start", "", -1f, $"tasks={_tasksDone}/{_tasksNeeded}");
             else if (now == MatchPhase.Escape) MatchLog.Write("escape_open", "", -1f, $"tasks={_tasksDone}/{_tasksNeeded}");
             if (logTransitions) Debug.Log($"[Match] Phase -> {now}");

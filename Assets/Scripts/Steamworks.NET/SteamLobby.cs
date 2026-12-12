@@ -18,6 +18,11 @@ public class SteamLobby : MonoBehaviour
     public const string PublicKey = "public";
     public const string MembersKey = "members";
     public const string StartingKey = "starting";
+    /// <summary>Lobby data: the host's max player count (also the Steam member limit).</summary>
+    public const string MaxKey = "max";
+    /// <summary>Lobby data: how many sharks the host picked.</summary>
+    public const string SharksKey = "sharks";
+    public const string TasksKey = "tasks";
 
     /// <summary>A join attempt failed (lobby full, gone, or its dive already started). The argument is a player-facing reason.</summary>
     public static event System.Action<string> JoinFailed;
@@ -181,6 +186,9 @@ public class SteamLobby : MonoBehaviour
         SteamMatchmaking.SetLobbyData(_currentLobbyId, PublicKey, "0");
         SteamMatchmaking.SetLobbyData(_currentLobbyId, MembersKey, "1");
         SteamMatchmaking.SetLobbyData(_currentLobbyId, StartingKey, "0");
+        SetMaxPlayers(ReefRunLobbyController.MaxPlayersSetting);
+        SetSharkCount(ReefRunLobbyController.SharkCountSetting);
+        SetTaskGoal(ReefRunLobbyController.TaskGoalSetting);
         SceneManager.LoadScene(LobbySceneName);
     }
 
@@ -208,9 +216,9 @@ public class SteamLobby : MonoBehaviour
     {
         if (SteamManager.Initialized)
         {
-            // Reef Run is 4 divers (3 fish + 1 shark); Steam turns away a 5th.
-            networkManager.maxConnections = ReefRunLobbyController.MaxSlots;
-            SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, ReefRunLobbyController.MaxSlots);
+            // Created at the host's chosen size (2-10); SetMaxPlayers changes it from the lobby screen.
+            networkManager.maxConnections = ReefRunLobbyController.MaxPlayersSetting;
+            SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, ReefRunLobbyController.MaxPlayersSetting);
         }
     }
 
@@ -225,6 +233,36 @@ public class SteamLobby : MonoBehaviour
         SteamMatchmaking.SetLobbyType(_currentLobbyId, isPublic ? ELobbyType.k_ELobbyTypePublic : ELobbyType.k_ELobbyTypeFriendsOnly);
         SteamMatchmaking.SetLobbyData(_currentLobbyId, PublicKey, isPublic ? "1" : "0");
     }
+
+    /// <summary>
+    /// Host only: the lobby's player cap. Steam turns away anyone past the member limit and Mirror
+    /// anyone past maxConnections; the lobby data copy makes the main menu's JOIN list refresh at once.
+    /// </summary>
+    public void SetMaxPlayers(int max)
+    {
+        networkManager.maxConnections = max;
+        if (!IsLobbyOwner()) return;
+        SteamMatchmaking.SetLobbyMemberLimit(_currentLobbyId, max);
+        SteamMatchmaking.SetLobbyData(_currentLobbyId, MaxKey, max.ToString());
+    }
+
+    /// <summary>Host only: how many sharks the round draws (shown in the lobby and the JOIN list).</summary>
+    public void SetSharkCount(int sharks)
+    {
+        CustomNetworkManager.SharkCountSetting = sharks;
+        if (IsLobbyOwner()) SteamMatchmaking.SetLobbyData(_currentLobbyId, SharksKey, sharks.ToString());
+    }
+
+    /// <summary>Host only: tasks needed to open the exit (0 = automatic). Shown to guests in the lobby.</summary>
+    public void SetTaskGoal(int tasks)
+    {
+        FishGame.MatchManager.TasksOverride = tasks;
+        if (IsLobbyOwner()) SteamMatchmaking.SetLobbyData(_currentLobbyId, TasksKey, tasks.ToString());
+    }
+
+    private bool IsLobbyOwner() =>
+        SteamManager.Initialized && _currentLobbyId.IsValid()
+        && SteamMatchmaking.GetLobbyOwner(_currentLobbyId) == SteamUser.GetSteamID();
 
     /// <summary>
     /// Join a Steam lobby directly (e.g. a friend's, from the main menu). The rest is the same path as

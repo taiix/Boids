@@ -67,6 +67,7 @@ namespace FishGame
             foreach (var veg in s_reefs)
                 if (veg != null) SceneryIndex.Add(veg.GetSpawnedObjects());
             CoralReefs.AddAllToIndex();
+            SceneryIndex.Add(ReefPillars.Spawned);
         }
 
         static void InitSeeded(ProceduralVegetation veg)

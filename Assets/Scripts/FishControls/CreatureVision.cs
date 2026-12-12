@@ -201,13 +201,20 @@ namespace FishGame
             _blending = true;
         }
 
+        // The world's visibility scale, helped by Sharp Eyes (15% farther) when the water is murky.
+        static float EffectiveScale()
+        {
+            float v = VisibilityScale * RoundMutator.VisibilityScale;   // the round's Murk mutator stacks with events
+            return v < 1f && FishSkills.Has(FishPassive.SharpEyes) ? Mathf.Min(1f, v * 1.15f) : v;
+        }
+
         void Update()
         {
             // World events scale the clarity every frame (it changes while they run).
             if (!_blending)
             {
                 if (_drivesWater && water != null && _baseAbsorption > 0f)
-                    water.absorptionDistance = _baseAbsorption * VisibilityScale;
+                    water.absorptionDistance = _baseAbsorption * EffectiveScale();
                 return;
             }
 
@@ -226,7 +233,7 @@ namespace FishGame
             if (water != null)
             {
                 _baseAbsorption = Mathf.Lerp(_startAbsorption, _targetAbsorption, eased);
-                water.absorptionDistance = _baseAbsorption * VisibilityScale;
+                water.absorptionDistance = _baseAbsorption * EffectiveScale();
             }
 
             if (t >= 1f) _blending = false;

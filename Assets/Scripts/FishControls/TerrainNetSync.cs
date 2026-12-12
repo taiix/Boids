@@ -12,6 +12,7 @@ namespace FishGame
         public int total;               // vertex count of the whole seabed
         public float minY, maxY;        // quantisation range
         public ArraySegment<byte> data; // little-endian ushort per vertex
+        public int layoutSeed;          // the host's ReefLayout seed (the seabed already carries its drop-off)
     }
 
     /// <summary>
@@ -38,6 +39,7 @@ namespace FishGame
         static ushort[] s_rx;
         static int s_rxCount;
         static float s_rxMin, s_rxMax;
+        static int s_rxSeed;
         static bool s_rxComplete;
 
         /// <summary>Raised whenever the seabed's heights change (our own generation, or the host's
@@ -112,7 +114,7 @@ namespace FishGame
                 }
                 conn.Send(new TerrainHeightsMsg
                 {
-                    offset = off, total = verts.Length, minY = min, maxY = max,
+                    offset = off, total = verts.Length, minY = min, maxY = max, layoutSeed = ReefLayout.Seed,
                     data = new ArraySegment<byte>(buf, 0, n * 2),
                 }, Channels.Reliable);
             }
@@ -131,6 +133,7 @@ namespace FishGame
             }
             s_rxMin = msg.minY;
             s_rxMax = msg.maxY;
+            s_rxSeed = msg.layoutSeed;
 
             var a = msg.data.Array;
             int o = msg.data.Offset, n = msg.data.Count / 2;
@@ -140,6 +143,7 @@ namespace FishGame
             if (s_rxCount < msg.total) return;
 
             s_rxComplete = true;
+            ReefLayout.Use(s_rxSeed); // before the reef and walls are fitted to the host's seabed
             // Our terrain already exists: swap its heights and re-place the reef on them. Otherwise it's
             // applied when the terrain is generated, before any coral goes down.
             if (SeabedMesh(out _) != null && ApplyHostSeabed())
@@ -156,6 +160,11 @@ namespace FishGame
             var mesh = SeabedMesh(out var terrain);
             if (mesh == null) return;
             var verts = mesh.vertices;
+
+            // This match's layout (a client's is replaced by the host's when its seabed arrives).
+            ReefLayout.Roll();
+            ReefLayout.ShapeSeabed(terrain.transform, verts);
+
             HeightRange(verts, out float min, out float max);
             for (int i = 0; i < verts.Length; i++)
                 verts[i].y = Dequantize(Quantize(verts[i].y, min, max), min, max);

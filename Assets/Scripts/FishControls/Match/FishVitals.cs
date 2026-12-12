@@ -30,6 +30,11 @@ namespace FishGame
         [Tooltip("Hunger restored per bite of food when Feed() is called with no explicit amount.")]
         [SerializeField] float feedRestore = 30f;
 
+        [Header("Regeneration")]
+        [Tooltip("HP regained per second once the fish has stopped bleeding, while it isn't starving. " +
+                 "0 turns healing off. A cut bleeds for 'Bleed Seconds On Damage' first, so healing starts after that.")]
+        [SerializeField] float regenPerSecond = 1.5f;
+
         [Header("Bleeding")]
         [Tooltip("Seconds a fish bleeds after taking damage (a cut, a bite it survived). While it bleeds it " +
                  "leaves a lingering blood trail the shark can see from far away.")]
@@ -130,6 +135,10 @@ namespace FishGame
                 else
                     _health = Mathf.Max(0f, _health - starveDamagePerSecond * dt);
             }
+
+            // Fed and no longer bleeding: wounds slowly close.
+            if (regenPerSecond > 0f && _hunger > 0f && !IsBleeding && _health < maxHealth && !(_player != null && _player.IsSharkBody))
+                _health = Mathf.Min(maxHealth, _health + regenPerSecond * dt);
 
             if (_health <= 0f) OutOfHealth();
         }

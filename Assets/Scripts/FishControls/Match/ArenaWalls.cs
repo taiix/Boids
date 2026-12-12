@@ -5,7 +5,7 @@ namespace FishGame
 {
     /// <summary>
     /// The glass walls fencing in the seabed, and the way out. When the survival clock runs out the host's
-    /// <see cref="MatchManager"/> picks one wall at random and it rises up out of the water, so the fish can
+    /// <see cref="MatchManager"/> picks the wall on the drop-off side (<see cref="ReefLayout"/>) and it rises up out of the water, so the fish can
     /// swim out under it. A curtain of bubbles bursts up where it stood and keeps rising afterwards, so the
     /// open side is easy to spot from across the reef.
     ///
@@ -52,6 +52,9 @@ namespace FishGame
             public Vector3 along;         // flat, along its length
             public float halfThickness;   // centre to outer face, along outward
             public float height;
+            public float bottom;          // world y of the pane's lower edge, closed
+            public Transform skirt;       // extra glass below it where the seabed falls away (ReefLayout)
+            public float skirtHeight;
             public float gapMin, gapMax;  // the open stretch along `along`, between the side walls
             public float shownLift = -1f;
             public GlassSdfVolume contactBlend;
@@ -278,6 +281,7 @@ namespace FishGame
                     along = Flat(t.right),
                     halfThickness = Mathf.Abs(Vector3.Dot(b.extents, Abs(outward))),
                     height = b.size.y,
+                    bottom = b.min.y,
                     contactBlend = t.GetComponent<GlassSdfVolume>(),
                 };
                 w.name = Mathf.Abs(outward.z) >= Mathf.Abs(outward.x)
@@ -321,23 +325,100 @@ namespace FishGame
             if (Mathf.Approximately(k, w.shownLift)) return;
             bool starting = w.shownLift <= 0f && k > 0f;
             w.shownLift = k;
-            w.pane.position = w.home + Vector3.up * (w.height * liftHeights * Mathf.SmoothStep(0f, 1f, k));
+            // A skirted wall rises its skirt's height further, so the skirt clears the water as the pane would.
+            Vector3 lift = Vector3.up * ((w.height + w.skirtHeight) * liftHeights * Mathf.SmoothStep(0f, 1f, k));
+            if (w.skirt != null) w.skirt.position += w.home + lift - w.pane.position;
+            w.pane.position = w.home + lift;
             if (!starting) return;
 
             // The glass blends into the rocks it stands on using a field baked where it stood; once it moves
             // that no longer lines up, so switch the blend off.
-            if (w.contactBlend != null)
+            NoContactBlend(w);
+            StartBubbles(w);
+        }
+
+        void NoContactBlend(Wall w)
+        {
+            if (w.contactBlend != null) w.contactBlend.enabled = false;
+            if (w.pane.TryGetComponent(out Renderer r)) NoSdf(r);
+        }
+
+        static void NoSdf(Renderer r)
+        {
+            var block = new MaterialPropertyBlock();
+            r.GetPropertyBlock(block);
+            block.SetFloat(HasSdf, 0f);
+            r.SetPropertyBlock(block);
+        }
+
+        // ------------------------------------------------------------------ skirts
+
+        /// <summary>Extend wall <paramref name="i"/>'s glass down to <paramref name="bottomY"/> with a second pane
+        /// under it, where the seabed beside it falls deeper than the pane reaches (<see cref="ReefLayout"/>'s
+        /// drop-off). It lifts with the wall. Call with the wall closed.</summary>
+        public void SetSkirt(int i, float bottomY)
+        {
+            if (i < 0 || i >= _walls.Count) return;
+            var w = _walls[i];
+            RemoveSkirt(w);
+            const float overlap = 0.5f;
+            float h = w.bottom + overlap - bottomY;
+            if (h <= overlap || w.height <= 0f) return;
+
+            // A copy of the pane's look and collider, squashed or stretched along whichever of its own axes points up.
+            var go = new GameObject(w.pane.name + "_Skirt") { layer = w.pane.gameObject.layer };
+            go.transform.SetParent(transform, false);
+            go.transform.SetPositionAndRotation(w.pane.position, w.pane.rotation);
+            Vector3 up = w.pane.InverseTransformDirection(Vector3.up);
+            int axis = Mathf.Abs(up.x) > Mathf.Abs(up.y)
+                ? (Mathf.Abs(up.x) > Mathf.Abs(up.z) ? 0 : 2)
+                : (Mathf.Abs(up.y) > Mathf.Abs(up.z) ? 1 : 2);
+            Vector3 scale = w.pane.localScale;
+            scale[axis] *= h / w.height;
+            go.transform.localScale = scale;
+
+            Bounds bounds = default;
+            if (w.pane.TryGetComponent(out MeshFilter mf) && w.pane.TryGetComponent(out MeshRenderer mr))
             {
-                w.contactBlend.enabled = false;
-                if (w.pane.TryGetComponent(out Renderer r))
+                go.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterials = mr.sharedMaterials;
+                r.shadowCastingMode = mr.shadowCastingMode;
+                NoSdf(r);
+                bounds = r.bounds;
+            }
+            if (w.pane.TryGetComponent(out BoxCollider bc))
+            {
+                var c = go.AddComponent<BoxCollider>();
+                c.center = bc.center;
+                c.size = bc.size;
+                c.isTrigger = bc.isTrigger;
+                if (bounds.size == Vector3.zero)
                 {
-                    var block = new MaterialPropertyBlock();
-                    r.GetPropertyBlock(block);
-                    block.SetFloat(HasSdf, 0f);
-                    r.SetPropertyBlock(block);
+                    Physics.SyncTransforms();
+                    bounds = c.bounds;
                 }
             }
-            StartBubbles(w);
+            // Hang it from the pane's lower edge.
+            go.transform.position += Vector3.up * (w.bottom + overlap - bounds.max.y);
+
+            // The pane's baked blend into the rocks no longer matches the ground beside it.
+            NoContactBlend(w);
+            w.skirt = go.transform;
+            w.skirtHeight = h;
+        }
+
+        /// <summary>Take every wall's skirt away.</summary>
+        public void ClearSkirts()
+        {
+            foreach (var w in _walls) RemoveSkirt(w);
+        }
+
+        static void RemoveSkirt(Wall w)
+        {
+            if (w.skirt != null) Destroy(w.skirt.gameObject);
+            w.skirt = null;
+            w.skirtHeight = 0f;
         }
 
         // ------------------------------------------------------------------ queries

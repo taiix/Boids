@@ -35,14 +35,14 @@ namespace FishGame
         [SerializeField] Animator animator;
 
         [Header("Attack (Left Click)")]
-        [SerializeField] float attackDashSpeed = 12f;
+        [SerializeField] float attackDashSpeed = 10f;
         [SerializeField] float attackDashDuration = 0.18f;
         [Range(0f, 1f)][SerializeField] float attackSteerControl = 0.5f;
         [SerializeField] float attackCooldown = 0.6f;
 
         [Header("Lunge (Q / Left Trigger)")]
-        [SerializeField] float lungeSpeed = 26f;
-        [SerializeField] float lungeDuration = 0.5f;
+        [SerializeField] float lungeSpeed = 20f;
+        [SerializeField] float lungeDuration = 0.42f;
         [Range(0f, 1f)][SerializeField] float lungeSteerControl = 0.15f;
         [SerializeField] float lungeCooldown = 4f;
 

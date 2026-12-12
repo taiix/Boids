@@ -64,7 +64,7 @@ namespace FishGame
             // A ghost's one hint: show the shark to the fish still in the water.
             if (_self != null && _self.CanGhostHint)
             {
-                MatchHud.ShowPrompt($"Press {GameInput.GhostHint.Token} to show the shark to the fish (once)");
+                MatchHud.ShowPrompt($"Press {GameInput.GhostHint.Token} to show the shark to the fish (2 ghost charges)");
                 if (GameInput.GhostHint.WasPressedThisFrame()) _self.RequestGhostHint();
             }
         }

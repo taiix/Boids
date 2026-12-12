@@ -57,6 +57,7 @@ namespace FishGame
         }
 
         FishPlayer _fish;
+        float _groundY;   // the sand's height where we dug in
         MeshCollider _seabed;
         float _hold, _breath, _beatClock, _lastBeatHandled = -1f, _flash, _enteredAt;
         bool _flashGood, _tappedThisBeat, _descendReleased;
@@ -142,9 +143,27 @@ namespace FishGame
             Vector3 flatFwd = Vector3.ProjectOnPlane(_fish.transform.forward, Vector3.up);
             if (flatFwd.sqrMagnitude < 1e-3f) flatFwd = Vector3.forward;
             _restRot = Quaternion.LookRotation(flatFwd.normalized, Vector3.up);
-            _restPos = ground + Vector3.up * 0.12f;   // half in the sand
+            _restPos = ground + Vector3.up * RestHeight(ground);
+            _groundY = ground.y;
             WaterFx.BubbleBurst(ground + Vector3.up * 0.3f, 18, 0.6f, 0.8f, new Vector2(0.02f, 0.05f));
             WaterFx.Shockwave(ground + Vector3.up * 0.1f, 1.6f, 0.4f);
+        }
+
+        // Pivot height above the sand that buries the body: its centre sinks ~60% of its half-height, so only
+        // the back shows. (The pivot isn't always the body's middle, so measure it from the renderers.)
+        float RestHeight(Vector3 ground)
+        {
+            var rs = _fish.GetComponentsInChildren<Renderer>();
+            Bounds b = default; bool any = false;
+            foreach (var r in rs)
+            {
+                if (!r.enabled || r is ParticleSystemRenderer || r is TrailRenderer) continue;
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
+            if (!any) return -0.1f;
+            float halfHeight = Mathf.Clamp(b.extents.y, 0.05f, 0.5f);
+            float pivotAboveCentre = _fish.transform.position.y - b.center.y;
+            return pivotAboveCentre - 0.6f * halfHeight;
         }
 
         void Unbury(bool loud)
@@ -158,7 +177,13 @@ namespace FishGame
             {
                 _fish.SetBuried(false);
                 _fish.SetTaskLocked(false);
-                _fish.transform.position += Vector3.up * 0.5f;
+                // Back out of the sand, clear of it: the body rests below the surface, so a small nudge isn't
+                // enough - and the rigidbody has to move too, or it pulls the fish back down.
+                Vector3 up = _fish.transform.position;
+                up.y = Mathf.Max(up.y + 0.5f, _groundY + 0.6f);
+                _fish.transform.position = up;
+                if (_fish.TryGetComponent(out Rigidbody rb)) { rb.position = up; rb.linearVelocity = Vector3.zero; }
+                Physics.SyncTransforms();
                 if (loud) _fish.MakeNoise(0.5f);
                 WaterFx.BubbleBurst(_fish.transform.position, loud ? 24 : 10, 0.6f, 1f, new Vector2(0.02f, 0.05f));
             }

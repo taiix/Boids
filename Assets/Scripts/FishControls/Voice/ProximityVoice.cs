@@ -26,9 +26,12 @@ namespace FishGame
     public class ProximityVoice : NetworkBehaviour
     {
         [Header("Range")]
-        [Tooltip("How far a voice carries, in metres. Also drives the AudioSource's max distance so " +
+        [Tooltip("How far a voice carries to other fish, in metres. Also drives the AudioSource's max distance so " +
                  "the volume reaches zero exactly where the server stops sending - no audible pop.")]
-        [SerializeField] float earshot = 30f;
+        [SerializeField] float fishEarshot = 40f;
+        [Tooltip("How far the shark hears a fish, in metres: shorter than the fish's own range, so a fish can " +
+                 "talk to a teammate further off than the shark can hear it.")]
+        [SerializeField] float sharkEarshot = 20f;
         [Tooltip("Distance at which a voice is still at full volume.")]
         [SerializeField] float fullVolumeDistance = 3f;
 
@@ -314,7 +317,10 @@ namespace FishGame
             bool roundOver = match != null && match.IsOver;
             bool senderDead = IsDead;
             Vector3 senderPos = transform.position;
-            float earshotSqr = earshot * earshot;
+            float fishRangeSqr = fishEarshot * fishEarshot;
+            float sharkEar = sharkEarshot * RoundMutator.EarshotScale;
+            float sharkRangeSqr = sharkEar * sharkEar;
+            if (!senderDead && !roundOver) VoiceStats.Talked(_player != null ? _player.PlayerName : name);
 
             foreach (var conn in NetworkServer.connections.Values)
             {
@@ -338,7 +344,10 @@ namespace FishGame
                 }
                 else if (!listenerDead)
                 {
-                    if ((listener.transform.position - senderPos).sqrMagnitude > earshotSqr) continue;
+                    bool toShark = listener._player != null && listener._player.IsSharkBody;
+                    if (toShark && FishSkillEffects.InHush(senderPos)) continue;   // inside a Hush bubble: no sound, no ripple
+                    float quiet = _player != null && _player.ServerPassive == FishPassive.QuietFins ? 0.85f * 0.85f : 1f;   // Quiet Fins
+                    if ((listener.transform.position - senderPos).sqrMagnitude > (toShark ? sharkRangeSqr * quiet : fishRangeSqr)) continue;
                     ServerHeardBy(listener, conn);
                 }
                 // a dead listener spectates and hears the living regardless of distance
@@ -373,11 +382,29 @@ namespace FishGame
 
             Vector3 pos = transform.position;
             float d = Vector3.Distance(shark.transform.position, pos);
-            float error = farHearingError * Mathf.InverseLerp(clearHearing, earshot, d);
+            float error = farHearingError * Mathf.InverseLerp(clearHearing * RoundMutator.EarshotScale, sharkEarshot * RoundMutator.EarshotScale, d);
+            if (_player.ServerPassive == FishPassive.Elusive) error += 6f;   // Elusive
             Vector3 heardAt = pos + Random.insideUnitSphere * error;
             // Only a fish heard clearly is named, so a far one's real position never reaches the shark.
             shark.TargetHeardFish(sharkConn, heardAt, error, d <= clearHearing ? netId : 0u);
+            FishSkillEffects.ServerRipple(heardAt, d <= clearHearing && _player != null ? _player.PlayerName : "");
             if (connectionToClient != null) TargetHeardByShark(connectionToClient);
+        }
+
+        /// <summary>
+        /// Server: every shark is shown a ripple at <paramref name="at"/>, as if a fish had spoken there (the Echo
+        /// skill). No fish is named, so it can't be locked onto.
+        /// </summary>
+        [Server]
+        public static void ServerFakeRipple(Vector3 at)
+        {
+            foreach (var conn in NetworkServer.connections.Values)
+            {
+                if (conn?.identity == null) continue;
+                var listener = conn.identity.GetComponent<ProximityVoice>();
+                if (listener == null || listener._player == null || !listener._player.IsSharkBody || listener._player.IsOut) continue;
+                listener.TargetHeardFish(conn, at, 3f, 0u);
+            }
         }
 
         [TargetRpc]
@@ -412,7 +439,7 @@ namespace FishGame
             _source.spatialBlend = 1f;                       // fully 3D - this is what makes it proximity
             _source.rolloffMode = AudioRolloffMode.Linear;
             _source.minDistance = fullVolumeDistance;
-            _source.maxDistance = earshot;                   // silent exactly where the server stops sending
+            _source.maxDistance = fishEarshot;               // silent exactly where the server stops sending
             _source.loop = true;
             _source.playOnAwake = false;
             _source.dopplerLevel = 0f;                       // voices should not warble as fish dart about
@@ -436,6 +463,9 @@ namespace FishGame
             if (isLocalPlayer) return;
             _statReceived++;
             if (_source == null) BuildPlayback();
+            // The shark's ears reach less far than a fish's: the audio fades out where the server stops sending.
+            var me = NetworkClient.localPlayer != null ? NetworkClient.localPlayer.GetComponent<FishPlayer>() : null;
+            _source.maxDistance = me != null && me.IsSharkBody ? sharkEarshot * RoundMutator.EarshotScale : fishEarshot;
 
             var result = SteamUser.DecompressVoice(data, (uint)data.Length, _decompressScratch,
                 (uint)_decompressScratch.Length, out uint pcmBytes, (uint)_sampleRate);

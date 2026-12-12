@@ -34,6 +34,8 @@ public class FishPlayer : NetworkBehaviour
 
     /// <summary>The name shown on the results screen and when spectating: their Steam name, else "Player n".</summary>
     [SyncVar] public string PlayerName = "";
+    /// <summary>The Dark Scales passive: the shark picks this fish out of murky water from 10% closer.</summary>
+    [SyncVar] public bool DarkScalesOn;
 
     // Server: each connection's name, kept across new bodies (F8 swaps) and rounds.
     private static readonly Dictionary<int, string> s_Names = new Dictionary<int, string>();
@@ -875,23 +877,134 @@ public class FishPlayer : NetworkBehaviour
     [TargetRpc] private void TargetReefPulseRefused(NetworkConnectionToClient target, string why) =>
         MatchHud.Flash(why.ToUpperInvariant(), 1.8f);
 
-    [SyncVar] private bool _ghostHintUsed;
+    // ---- Fish skills: what the host dealt this fish (FishGame.FishSkills decides; only this fish is told) ----
+
+    /// <summary>Host only: this fish's skill and passive for the round, and the state of the skill.</summary>
+    [System.NonSerialized] public FishGame.FishSkill ServerSkill;
+    [System.NonSerialized] public FishGame.FishPassive ServerPassive;
+    [System.NonSerialized] public int ServerSkillCharges;
+    [System.NonSerialized] public float ServerSkillReadyAt;
+
+    /// <summary>Local fish pressed the skill key (offline it is used here).</summary>
+    public void RequestUseSkill()
+    {
+        if (IsOffline) FishGame.FishSkills.ServerUse(this);
+        else CmdUseSkill();
+    }
+
+    [Command] private void CmdUseSkill() => FishGame.FishSkills.ServerUse(this);
+
+    /// <summary>Host only: Time.time when this ghost can act again (ghost actions share one team pool).</summary>
+    [System.NonSerialized] public float ServerGhostReadyAt;
+
+    /// <summary>A ghost spends a pool charge on an action (<see cref="FishGame.FishSkills.GhostAct"/>), from where its camera is.</summary>
+    public void RequestGhostAct(byte act, Vector3 at, Vector3 forward)
+    {
+        if (!IsOffline) CmdGhostAct(act, at, forward);
+    }
+
+    [Command] private void CmdGhostAct(byte act, Vector3 at, Vector3 forward) => FishGame.FishSkills.ServerGhostAct(this, act, at, forward);
+
+    /// <summary>Server: tell this fish - and only its own connection - what it was dealt.</summary>
+    [Server]
+    public void ServerSkillDealt(FishGame.FishSkill skill, FishGame.FishPassive passive, int charges)
+    {
+        if (connectionToClient != null) TargetSkillDealt(connectionToClient, (byte)skill, (byte)passive, charges);
+    }
+
+    [TargetRpc] private void TargetSkillDealt(NetworkConnectionToClient target, byte skill, byte passive, int charges) =>
+        FishGame.FishSkills.OnDealt((FishGame.FishSkill)skill, (FishGame.FishPassive)passive, charges);
+
+    /// <summary>Server: how the skill stands after a use (<paramref name="refused"/> non-empty: it was turned down).</summary>
+    [Server]
+    public void ServerSkillState(int charges, float cooldownLeft, string refused)
+    {
+        if (connectionToClient != null) TargetSkillState(connectionToClient, charges, cooldownLeft, refused);
+    }
+
+    [TargetRpc] private void TargetSkillState(NetworkConnectionToClient target, int charges, float cooldownLeft, string refused)
+    {
+        FishGame.FishSkills.OnState(charges, cooldownLeft);
+        if (!string.IsNullOrEmpty(refused)) MatchHud.Flash(refused.ToUpperInvariant(), 1.4f);
+    }
+
+    /// <summary>Host only: until when (Time.time) a bite on this fish only grazes it (the Harden skill).</summary>
+    [System.NonSerialized] public float ServerHardenUntil;
+
+    [Server] public void ServerSkillSurge(float seconds, float factor)
+    {
+        if (connectionToClient != null) TargetSkillSurge(connectionToClient, seconds, factor);
+    }
+    [TargetRpc] private void TargetSkillSurge(NetworkConnectionToClient target, float seconds, float factor)
+    {
+        if (TryGetComponent(out FishMotor motor)) motor.SurgeFor(seconds, factor);
+    }
+
+    [Server] public void ServerSkillHush(Vector3 at, float radius, float seconds)
+    {
+        if (connectionToClient != null) TargetSkillHush(connectionToClient, at, radius, seconds);
+    }
+    [TargetRpc] private void TargetSkillHush(NetworkConnectionToClient target, Vector3 at, float radius, float seconds) =>
+        FishGame.SkillClouds.Hush(at, radius, seconds);
+
+    /// <summary>Server: an ink cloud for everyone (the shark sees it too).</summary>
+    [Server] public void ServerSkillMurk(Vector3 at, float radius, float seconds) => RpcSkillMurk(at, radius, seconds);
+    [ClientRpc] private void RpcSkillMurk(Vector3 at, float radius, float seconds) =>
+        FishGame.SkillClouds.Murk(at, radius, seconds);
+
+    /// <summary>Host only: until when (Time.time) this fish's Listen skill shows it the ripples the shark gets.</summary>
+    [System.NonSerialized] public float ServerListenUntil;
+
+    [Server] public void ServerSkillSurvey(FishGame.ReefPulse.Spot[] spots, float seconds)
+    {
+        if (connectionToClient != null) TargetSkillSurvey(connectionToClient, spots, seconds);
+    }
+    [TargetRpc] private void TargetSkillSurvey(NetworkConnectionToClient target, FishGame.ReefPulse.Spot[] spots, float seconds) =>
+        FishGame.ReefPulse.ShowTasksNow(spots, seconds);
+
+    [Server] public void ServerSkillSweep(float seconds)
+    {
+        if (connectionToClient != null) TargetSkillSweep(connectionToClient, seconds);
+    }
+    [TargetRpc] private void TargetSkillSweep(NetworkConnectionToClient target, float seconds) =>
+        FishGame.FishAllies.SweepSharks(seconds);
+
+    [Server] public void ServerSkillShoal(float seconds)
+    {
+        if (connectionToClient != null) TargetSkillShoal(connectionToClient, seconds);
+    }
+    [TargetRpc] private void TargetSkillShoal(NetworkConnectionToClient target, float seconds) =>
+        FishGame.FishAllies.ShoalLocal(seconds);
+
+    [Server] public void ServerSkillRipple(Vector3 at, string who)
+    {
+        if (connectionToClient != null) TargetSkillRipple(connectionToClient, at, who);
+    }
+    [TargetRpc] private void TargetSkillRipple(NetworkConnectionToClient target, Vector3 at, string who) =>
+        FishGame.FishAllies.ListenRipple(at, who);
+
+    [Server] public void ServerSkillNote(string text)
+    {
+        if (connectionToClient != null) TargetSkillNote(connectionToClient, text);
+    }
+    [TargetRpc] private void TargetSkillNote(NetworkConnectionToClient target, string text) =>
+        MatchHud.Flash(text.ToUpperInvariant(), 2f);
 
     /// <summary>Every machine: a ghost revealed this shark to the fish - for how long, and who did it.</summary>
     public static event System.Action<FishPlayer, float, string> GhostRevealed;
 
-    /// <summary>Local player: eaten or dead, the round still on, and the one hint not used yet.</summary>
+    /// <summary>Local player: eaten or dead, the round still on, and the team's ghost pool can pay for the hint.</summary>
     public bool CanGhostHint
     {
         get
         {
             var match = MatchManager.Instance;
-            return !_ghostHintUsed && (Outcome == PlayerOutcome.Eaten || Outcome == PlayerOutcome.Died) &&
-                   match != null && match.RoundRunning && !IsOffline;
+            return (Outcome == PlayerOutcome.Eaten || Outcome == PlayerOutcome.Died) &&
+                   match != null && match.RoundRunning && !IsOffline && match.GhostPool >= FishGame.FishSkills.ShowSharkCost;
         }
     }
 
-    /// <summary>Local ghost: use the hint.</summary>
+    /// <summary>Local ghost: use the hint (costs <see cref="FishGame.FishSkills.ShowSharkCost"/> pool charges).</summary>
     public void RequestGhostHint()
     {
         if (CanGhostHint) CmdGhostHint();
@@ -900,8 +1013,10 @@ public class FishPlayer : NetworkBehaviour
     [Command]
     private void CmdGhostHint()
     {
-        if (!CanGhostHint) return;
-        _ghostHintUsed = true;
+        var match = MatchManager.Instance;
+        if ((Outcome != PlayerOutcome.Eaten && Outcome != PlayerOutcome.Died) || match == null || !match.RoundRunning) return;
+        if (Time.time < ServerGhostReadyAt || !match.ServerSpendGhost(FishGame.FishSkills.ShowSharkCost)) return;
+        ServerGhostReadyAt = Time.time + FishGame.FishSkills.GhostCooldown * 0.9f;
         foreach (var fp in s_All)
             if (fp != null && fp.netId != 0 && fp.IsSharkBody && !fp.IsOut)
                 fp.RpcGhostRevealed(ghostHintSeconds, PlayerName);
@@ -938,6 +1053,7 @@ public class FishPlayer : NetworkBehaviour
     [Server]
     private void ServerGraze(float damage, float woundSeconds)
     {
+        if (ServerPassive == FishGame.FishPassive.Tough) { damage *= 0.8f; woundSeconds *= 0.8f; }   // Tough Hide
         if (TryGetComponent(out FishVitals vitals))
             vitals.Damage(Mathf.Max(0.01f, Mathf.Min(damage, vitals.Health - breakFreeMinHealth)), woundSeconds);
         _woundedUntil = NetworkTime.time + woundSeconds;
@@ -972,6 +1088,12 @@ public class FishPlayer : NetworkBehaviour
     [Server]
     private void ServerCatch(FishPlayer shark)
     {
+        // Hardened (the Harden skill): the bite only grazes.
+        if (Time.time < ServerHardenUntil && shark.TryGetComponent(out SharkAbilities hardJaws))
+        {
+            ServerGraze(hardJaws.GrazeDamage, hardJaws.GrazeWoundSeconds);
+            return;
+        }
         _eaten = true;
         _heldBy = shark.netId;
         _struggle = 0f;

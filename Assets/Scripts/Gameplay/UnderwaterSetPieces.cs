@@ -4,9 +4,11 @@ using UnityEngine;
 namespace FishGame
 {
     /// <summary>
-    /// Big rock formations ("Underwater environment" by ConradJustin, CC BY - see CREDITS.md) placed by hand
-    /// as children of this object. The seabed is built when the match starts, so each child keeps its x/z and
-    /// rotation and is dropped onto the sand once the seabed is there. The rocks get colliders on the Terrain
+    /// Big rock formations ("Underwater environment" by ConradJustin, CC BY - see CREDITS.md), children of this
+    /// object. Each match's <see cref="FishGame.ReefLayout"/> says where they stand (off the open sand and the
+    /// drop-off); without a layout they keep the x/z and turn they were placed at by hand. Either way they're
+    /// dropped onto the sand once the seabed is there, and moved again if the seabed changes (a client receiving
+    /// the host's). The rocks get colliders on the Terrain
     /// layer (fish can't swim through them and they block the shark's line of sight); the kelp stays passable.
     /// Their centres are kept clear of task spawns (<see cref="KelpForests.KeepClearPoints"/>).
     /// </summary>
@@ -31,6 +33,8 @@ namespace FishGame
         MeshCollider _seabed;
         float _seenAt = -1f;
         bool _placed;
+        readonly List<GameObject> _planted = new List<GameObject>();
+        Quaternion[] _handTurn;   // each piece's own rotation as placed by hand, under the layout's turn
 
         /// <summary>Where the pieces stand: task spawners keep clear of these.</summary>
         public static IEnumerable<Vector3> Centres()
@@ -42,8 +46,39 @@ namespace FishGame
         }
 
         // Awake / OnDestroy, not OnEnable / OnDisable: it switches itself off once placed and must stay listed.
-        void Awake() => s_all.Add(this);
-        void OnDestroy() => s_all.Remove(this);
+        void Awake()
+        {
+            s_all.Add(this);
+            _handTurn = new Quaternion[transform.childCount];
+            for (int i = 0; i < _handTurn.Length; i++) _handTurn[i] = transform.GetChild(i).rotation;
+            FishGame.TerrainNetSync.SeabedChanged += Arrange;
+        }
+
+        void OnDestroy()
+        {
+            s_all.Remove(this);
+            FishGame.TerrainNetSync.SeabedChanged -= Arrange;
+        }
+
+        // The seabed (and so this match's layout) is settled: stand each piece on its spot, and drop it onto the
+        // sand again. Runs before the reef is placed, so the reef keeps clear of where the pieces now stand.
+        void Arrange()
+        {
+            var spots = FishGame.ReefLayout.Formations;
+            int n = Mathf.Min(spots.Count, transform.childCount);
+            for (int i = 0; i < n; i++)
+            {
+                var piece = transform.GetChild(i);
+                var spot = spots[i];
+                piece.SetPositionAndRotation(new Vector3(spot.position.x, piece.position.y, spot.position.z),
+                                             Quaternion.Euler(0f, spot.yaw, 0f) * _handTurn[i]);
+            }
+            foreach (var go in _planted) if (go != null) Destroy(go);
+            _planted.Clear();
+            _placed = false;
+            _seenAt = -1f;
+            enabled = true;
+        }
 
         void Update()
         {
@@ -110,6 +145,7 @@ namespace FishGame
                 if (!Ground(piece, spot.position, out Vector3 at)) continue;
                 float yaw = (spot.position.x * 37.1f + spot.position.z * 13.7f + i * 61f) % 360f;
                 var go = Instantiate(prefab, at + Vector3.down * 0.25f, Quaternion.Euler(0f, yaw, 0f), piece);
+                _planted.Add(go);
                 float k = Mathf.Clamp(height / Mathf.Max(0.1f, seaweedHeight), seaweedScale.x, seaweedScale.y);
                 var parent = piece.lossyScale;
                 go.transform.localScale = new Vector3(prefab.transform.localScale.x * k / parent.x,

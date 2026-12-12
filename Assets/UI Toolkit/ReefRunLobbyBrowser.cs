@@ -235,8 +235,10 @@ namespace ReefRun
 
         static int Limit(CSteamID lobby)
         {
+            // The host's lobby data first: changing it fires LobbyDataUpdate, so the row refreshes live.
+            if (int.TryParse(SteamMatchmaking.GetLobbyData(lobby, SteamLobby.MaxKey), out int max) && max > 0) return max;
             int limit = SteamMatchmaking.GetLobbyMemberLimit(lobby);
-            return limit > 0 ? limit : ReefRunLobbyController.MaxSlots;
+            return limit > 0 ? limit : ReefRunLobbyController.DefaultMaxPlayers;
         }
 
         static string LobbyName(CSteamID lobby)
@@ -285,7 +287,8 @@ namespace ReefRun
             bool isPublic = SteamMatchmaking.GetLobbyData(e.lobby, SteamLobby.PublicKey) == "1";
             string clock = int.TryParse(SteamMatchmaking.GetLobbyData(e.lobby, ReefRunLobbyController.ClockKey), out int s) && s > 0
                 ? $"{s / 60}:{s % 60:00}" : "10:00";
-            var sub = new Label($"{(isPublic ? "Public" : "Friends only")}, {clock} clock");
+            int sharks = int.TryParse(SteamMatchmaking.GetLobbyData(e.lobby, SteamLobby.SharksKey), out int sk) && sk > 0 ? sk : 1;
+            var sub = new Label($"{(isPublic ? "Public" : "Friends only")}, {clock} clock, {sharks} shark{(sharks == 1 ? "" : "s")}");
             sub.AddToClassList("mm-chip-status");
             text.Add(sub);
             row.Add(text);

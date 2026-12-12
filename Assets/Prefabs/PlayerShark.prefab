@@ -589,12 +589,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FishGame.SharkAbilities
   motor: {fileID: 0}
   animator: {fileID: 2703015218510257849}
-  attackDashSpeed: 12
+  attackDashSpeed: 10
   attackDashDuration: 0.18
   attackSteerControl: 1
   attackCooldown: 0.6
-  lungeSpeed: 26
-  lungeDuration: 0.5
+  lungeSpeed: 20
+  lungeDuration: 0.42
   lungeSteerControl: 0.15
   lungeCooldown: 4
   mouthOffset: 1.75

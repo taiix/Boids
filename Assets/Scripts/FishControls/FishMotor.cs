@@ -183,6 +183,17 @@ namespace FishGame
         public static System.Func<Vector3, float> SpeedScaleAt;
 
         float _slowedFor, _slowFactor = 1f;
+        float _surgeUntil, _surgeFactor = 1f;
+        /// <summary>Passive speed bonuses set by the skills HUD: Herd (all speeds) and Strong Swimmer (boost only).</summary>
+        public float PassiveSpeed = 1f, PassiveBoost = 1f;
+
+        /// <summary>A speed burst (the Surge skill): everything we do is <paramref name="factor"/> times faster for
+        /// <paramref name="seconds"/>. Not capped at 1 like the slows.</summary>
+        public void SurgeFor(float seconds, float factor)
+        {
+            _surgeUntil = Time.time + seconds;
+            _surgeFactor = Mathf.Max(1f, factor);
+        }
 
         /// <summary>Stung or numbed: top speed and acceleration times <paramref name="factor"/> for <paramref name="seconds"/>.</summary>
         /// <summary>A lasting slow on this body (a hurt shark, SharkCondition): multiplies its speeds; 1 = none.
@@ -263,6 +274,7 @@ namespace FishGame
         {
             _rb = GetComponent<Rigidbody>();
             _rb.useGravity = false;
+            _rb.freezeRotation = true;   // we own rotation (MoveRotation): a bump must not roll or spin the body
             UseWaterSurface(waterSurface);
         }
 
@@ -354,6 +366,8 @@ namespace FishGame
             slow *= Mathf.Clamp01(SpeedScale);
             maxSpd *= slow;
             accel *= slow;
+            maxSpd *= PassiveSpeed * (boosting ? PassiveBoost : 1f);
+            if (Time.time < _surgeUntil) { maxSpd *= _surgeFactor; accel *= _surgeFactor; }
             float throttle = dashing ? 1f : _input.Throttle; // dash forces full forward
 
             Vector3 forward = newRot * Vector3.forward;

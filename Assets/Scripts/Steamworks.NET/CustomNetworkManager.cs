@@ -51,9 +51,16 @@ public class CustomNetworkManager : NetworkManager
     private bool _gameStarted = false;
 
     // Drawn once per round, the moment the game scene finishes loading on the server, when the whole
-    // roster is already connected. -1 means "not drawn yet"; late joiners never match it and so are
+    // roster is already connected. Empty means "not drawn yet"; late joiners are never in it and so are
     // always fish, which is the behaviour we want.
-    private int _sharkConnectionId = -1;
+    private readonly HashSet<int> _sharkConnectionIds = new HashSet<int>();
+    private bool _sharksDrawn;
+
+    /// <summary>
+    /// How many sharks the host picked in the lobby. Static so it survives the scene load, like
+    /// MatchManager.RoundSecondsOverride. Clamped at the draw so at least one fish is always left.
+    /// </summary>
+    public static int SharkCountSetting = 1;
 
 #if UNITY_EDITOR
     // Local Multiplayer Play Mode test (see DevHost): in the real game everyone is connected before the
@@ -110,7 +117,7 @@ public class CustomNetworkManager : NetworkManager
             RoleSpawnZone.ResetClaims();
             DrawShark();
         }
-        else _sharkConnectionId = -1;
+        else ClearSharks();
 
         ArmRoundGate();
     }
@@ -132,17 +139,25 @@ public class CustomNetworkManager : NetworkManager
         if (_gameStarted) FishPlayer.ServerTryStartRound(force: true);
     }
 
+    private void ClearSharks()
+    {
+        _sharkConnectionIds.Clear();
+        _sharksDrawn = false;
+    }
+
     /// <summary>
-    /// Pick exactly one connection to play the shark.
+    /// Pick <see cref="SharkCountSetting"/> connections at random to play the shark (always leaving at
+    /// least one fish).
     ///
     /// Drawing an id out of the live connection list (rather than comparing ids against a random
     /// number) matters: Mirror's connectionIds are not a 0..N-1 range. The host is always 0 and
     /// remote ids keep climbing and are never reused, so after any churn you get gaps like 0, 3, 7.
-    /// Picking from the list keeps every player equally eligible and guarantees exactly one shark.
+    /// Picking from the list keeps every player equally eligible and guarantees the exact count.
     /// </summary>
     private void DrawShark()
     {
-        _sharkConnectionId = -1;
+        ClearSharks();
+        _sharksDrawn = true;
 
         var ids = new List<int>();
         foreach (var conn in NetworkServer.connections.Values)
@@ -152,7 +167,28 @@ public class CustomNetworkManager : NetworkManager
         // you launch a build to check something.
         if (ids.Count < Mathf.Max(1, minPlayersForShark)) return;
 
-        _sharkConnectionId = ids[Random.Range(0, ids.Count)];
+        int count = Mathf.Clamp(SharkCountSetting, 1, Mathf.Max(1, ids.Count - 1));
+        for (int i = 0; i < count; i++)
+        {
+            int pick = Random.Range(0, ids.Count);
+            _sharkConnectionIds.Add(ids[pick]);
+            ids.RemoveAt(pick);
+        }
+    }
+
+    /// <summary>
+    /// A drawn shark left before spawning: hand that seat to a fish who hasn't spawned yet, so the
+    /// round keeps the shark count without turning a fish that is already swimming into a shark.
+    /// </summary>
+    private void RedrawUnspawnedShark(int leftId)
+    {
+        _sharkConnectionIds.Remove(leftId);
+        var waiting = new List<int>();
+        foreach (var c in NetworkServer.connections.Values)
+            if (c != null && c.identity == null && !_sharkConnectionIds.Contains(c.connectionId)) waiting.Add(c.connectionId);
+        // Keep at least one fish in the round.
+        if (waiting.Count == 0 || _sharkConnectionIds.Count + 1 >= NetworkServer.connections.Count) return;
+        _sharkConnectionIds.Add(waiting[Random.Range(0, waiting.Count)]);
     }
 
     public override void OnServerReady(NetworkConnectionToClient conn)
@@ -184,9 +220,9 @@ public class CustomNetworkManager : NetworkManager
     {
         // Safety net: the dev host starts already inside the game scene, so OnServerSceneChanged
         // never runs and no draw has happened. Drawing here covers that without a second code path.
-        if (_sharkConnectionId == -1) DrawShark();
+        if (!_sharksDrawn) DrawShark();
 
-        FishRole role = conn.connectionId == _sharkConnectionId ? FishRole.Shark : FishRole.Fish;
+        FishRole role = _sharkConnectionIds.Contains(conn.connectionId) ? FishRole.Shark : FishRole.Fish;
 
 #if UNITY_EDITOR
         // Host connection only, so a second client in a local test still gets a real draw.
@@ -228,7 +264,7 @@ public class CustomNetworkManager : NetworkManager
     public override void OnServerDisconnect(NetworkConnectionToClient conn)
     {
         // If the chosen shark drops before ever spawning, redraw so the round is not left sharkless.
-        bool sharkLeftBeforeSpawning = conn.connectionId == _sharkConnectionId && conn.identity == null;
+        bool sharkLeftBeforeSpawning = _sharkConnectionIds.Contains(conn.connectionId) && conn.identity == null;
 
         // A shark leaving with a fish in its jaws lets go first - the fish would go down with its body, and
         // it has to be back in the water before the round is checked (a shark leaving ends it).
@@ -238,7 +274,7 @@ public class CustomNetworkManager : NetworkManager
 
         base.OnServerDisconnect(conn);
 
-        if (_gameStarted && sharkLeftBeforeSpawning) DrawShark();
+        if (_gameStarted && sharkLeftBeforeSpawning) RedrawUnspawnedShark(conn.connectionId);
 
         // The player everyone was waiting on may be the one who just left.
         if (_gameStarted) FishPlayer.ServerTryStartRound();
@@ -371,7 +407,7 @@ public class CustomNetworkManager : NetworkManager
         if (NetworkServer.active || NetworkClient.active) return;
         if (devTransport != null) { transport = devTransport; Transport.active = devTransport; }
         _gameStarted = true; // we're already in the game scene, so allow player spawns
-        _sharkConnectionId = -1;
+        ClearSharks();
         _devExpectedPlayers = expectedPlayers > 1 ? expectedPlayers : 0;
         _devHoldUntil = Time.unscaledTime + DevMaxHoldSeconds;
         RoleSpawnZone.ResetClaims();

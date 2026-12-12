@@ -37,15 +37,17 @@
                         <ui:Label name="settings-note" text="Host only" class="settings-note"/>
                     </ui:VisualElement>
                     <ui:VisualElement class="srow">
-                        <ui:Label text="Map" class="srow-label"/>
-                        <ui:Label text="Island Reef" class="srow-value"/>
-                    </ui:VisualElement>
-                    <ui:VisualElement class="srow">
                         <ui:Label text="Round length" class="srow-label"/>
                         <ui:VisualElement name="clock-seg" class="seg">
                             <ui:Button name="clock-300" text="5:00" class="seg-btn"/>
                             <ui:Button name="clock-450" text="7:30" class="seg-btn seg-btn--gap seg-btn--on"/>
                             <ui:Button name="clock-600" text="10:00" class="seg-btn seg-btn--gap"/>
+                            <ui:Button name="clock-custom" text="CUSTOM" class="seg-btn seg-btn--gap"/>
+                            <ui:VisualElement name="clock-step" class="step step--clock seg-btn--gap">
+                                <ui:Button name="clock-minus" text="-" class="seg-btn step-btn"/>
+                                <ui:Label name="clock-value" text="7:30" class="step-value"/>
+                                <ui:Button name="clock-plus" text="+" class="seg-btn step-btn"/>
+                            </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="srow">
@@ -56,8 +58,31 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="srow">
-                        <ui:Label text="Shark" class="srow-label"/>
-                        <ui:Label text="Random draw when the game starts" class="srow-value"/>
+                        <ui:Label text="Players" class="srow-label"/>
+                        <ui:VisualElement name="max-step" class="step">
+                            <ui:Button name="max-minus" text="-" class="seg-btn step-btn"/>
+                            <ui:Label name="max-value" text="1" class="step-value"/>
+                            <ui:Button name="max-plus" text="+" class="seg-btn step-btn"/>
+                        </ui:VisualElement>
+                        <ui:Label name="max-hint" text="up to 10" class="srow-hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="srow">
+                        <ui:Label text="Sharks" class="srow-label"/>
+                        <ui:VisualElement name="sharks-step" class="step">
+                            <ui:Button name="sharks-minus" text="-" class="seg-btn step-btn"/>
+                            <ui:Label name="sharks-value" text="1" class="step-value"/>
+                            <ui:Button name="sharks-plus" text="+" class="seg-btn step-btn"/>
+                        </ui:VisualElement>
+                        <ui:Label name="sharks-hint" text="drawn at random" class="srow-hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="srow">
+                        <ui:Label text="Tasks" class="srow-label"/>
+                        <ui:VisualElement name="tasks-step" class="step">
+                            <ui:Button name="tasks-minus" text="-" class="seg-btn step-btn"/>
+                            <ui:Label name="tasks-value" text="AUTO" class="step-value"/>
+                            <ui:Button name="tasks-plus" text="+" class="seg-btn step-btn"/>
+                        </ui:VisualElement>
+                        <ui:Label name="tasks-hint" text="to open the exit" class="srow-hint"/>
                     </ui:VisualElement>
                 </rr:ReefSlab>
             </ui:VisualElement>
@@ -69,7 +94,7 @@
                             <ui:Label text="FISH" class="role-name"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:Label text="Finish &lt;color=#ffb84d&gt;10 tasks&lt;/color&gt; and get out alive." class="role-goal"/>
+                    <ui:Label name="goal-label" text="Finish &lt;color=#ffb84d&gt;10 tasks&lt;/color&gt; and get out alive." class="role-goal"/>
                     <ui:VisualElement class="rr">
                         <ui:Label text="E" class="key"/>
                         <ui:VisualElement class="rr-text">
@@ -92,7 +117,7 @@
                         <ui:Label text="E" class="key"/>
                         <ui:VisualElement class="rr-text">
                             <ui:Label text="Tasks and puzzles open the exit" class="rr-title"/>
-                            <ui:Label text="Ten done and a wall lifts. Clock at zero first? The shark sees you for a minute." class="rr-desc"/>
+                            <ui:Label name="goal-desc" text="Ten done and a wall lifts. Clock at zero first? The shark sees you for a minute." class="rr-desc"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
@@ -136,8 +161,9 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="friends">
+            <ui:VisualElement name="friends" class="friends">
                 <ui:VisualElement class="friends-head">
+                    <ui:Button name="friends-toggle" text="›" tooltip="Hide friends" class="friends-toggle"/>
                     <ui:Label text="FRIENDS" class="friends-title"/>
                     <ui:Label name="friends-count" text="0 online" class="friends-count"/>
                 </ui:VisualElement>

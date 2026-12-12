@@ -49,6 +49,9 @@ namespace FishGame
         protected abstract void BeginGame(VisualElement ui);
         /// <summary>Every frame while playing.</summary>
         protected abstract void TickGame(float dt);
+
+        /// <summary>How fast this fish makes progress here: the Handy passive makes tasks take 15% less time.</summary>
+        protected static float Pace => FishSkills.Has(FishPassive.Handy) ? 1f / 0.85f : 1f;
         /// <summary>The game was left (solved or not).</summary>
         protected virtual void EndGame() { }
 

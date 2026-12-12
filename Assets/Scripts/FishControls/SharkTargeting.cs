@@ -218,7 +218,7 @@ namespace FishGame
             {
                 Vector3 p = f.transform.position;
                 bool revealed = _revealed.Contains(f) || _heard.ContainsKey(f); // any distance, seen through rocks and fog
-                if (!revealed && Buried(f)) continue;
+                if (!revealed && (Buried(f) || InCover(f))) continue;
                 if (!revealed && (p - shark).sqrMagnitude > range2) continue;
                 // The camera sits behind the shark: fish between the two are behind you, not targets.
                 if (Vector3.Dot(p - shark, look) <= 0f) continue;
@@ -233,7 +233,7 @@ namespace FishGame
 
                 if (!revealed && occluders != 0 && Physics.Linecast(eye, p, occluders, QueryTriggerInteraction.Ignore)) continue;
                 // Deep in a sand cloud or a red tide, a fish can't be picked out from afar.
-                if (!revealed && ReefConditions.Hides(p, Vector3.Distance(eye, p))) continue;
+                if (!revealed && ReefConditions.Hides(p, Vector3.Distance(eye, p) * (f.TryGetComponent(out FishPlayer dark) && dark.DarkScalesOn ? 1.1f : 1f))) continue;
                 if (!revealed && HiddenBehindBody(eye, p)) continue;
                 _visible.Add(new Pick { go = f, screenDist = sd });
             }
@@ -280,6 +280,7 @@ namespace FishGame
             if (f.TryGetComponent(out Edible e) && e.IsEaten) return false;
             if (OutOfRound(f)) return false;
             if (_revealed.Contains(f)) return true; // no running out of range once revealed
+            if (!_heard.ContainsKey(f) && InCover(f)) return false; // slipped into the kelp: the lock breaks
             float grace = maxRange * 1.5f; // some slack so a fleeing fish isn't dropped instantly
             return (f.transform.position - transform.position).sqrMagnitude <= grace * grace;
         }
@@ -365,6 +366,9 @@ namespace FishGame
         }
 
         // Buried in the sand and not heard (or revealed): the shark doesn't see it.
+        // A player fish down in a kelp forest can't be locked (unless sonar or a noise gave it away).
+        static bool InCover(GameObject f) => f.TryGetComponent(out FishPlayer fp) && KelpForests.InCover(fp.transform.position);
+
         static bool Buried(GameObject f) => f.TryGetComponent(out FishPlayer fp) && fp.IsBuried;
 
         // A ripple at heardAt; a named fish is also tinted and lockable for `seconds`.
@@ -530,6 +534,7 @@ namespace FishGame
             if (MatchHud.RoundOver) return;   // the results are up: no more in-round markers
             if (ScreenshotMode.Hidden) return;   // F1: the UI's hidden for a screenshot
             var cam = Cam;
+            HudMarkers.Begin();
             if (cam != null && _ripples.Count > 0) DrawRipples(cam);
             if (cam != null && _tasks.Count > 0) DrawTasks(cam);
             if (cam != null && _revealed.Count > 0) DrawRevealed(cam);
@@ -565,7 +570,8 @@ namespace FishGame
                         size *= 0.82f + 0.05f * Mathf.Sin(now * 14f);
                         col = Color.Lerp(glowColor, new Color(1f, 0.9f, 0.8f), 0.5f);
                     }
-                    var c = new Vector2(sp.x, Screen.height - sp.y);
+                    // brackets with the distance under them, as one box kept off the HUD's panels
+                    var c = HudMarkers.Place(new Vector2(sp.x, Screen.height - sp.y + 12f), new Vector2(size, size + 24f), false) - new Vector2(0f, 12f);
                     DrawBrackets(c, size, col, reach ? 3f : 2f);
                     _lockStyle.normal.textColor = col;
                     GUI.Label(new Rect(c.x - 50f, c.y + size * 0.5f + 3f, 100f, 20f), $"{dist:0} m", _lockStyle);
@@ -573,7 +579,7 @@ namespace FishGame
                 else
                 {
                     // behind us: a marker held at the screen's edge
-                    var at = EdgePoint(sp, Mathf.Min(Screen.width, Screen.height) * 0.06f);
+                    var at = HudMarkers.Place(EdgePoint(sp, Mathf.Min(Screen.width, Screen.height) * 0.06f), new Vector2(32f, 32f), true);
                     DrawBrackets(at, 26f, glowColor, 2f);
                 }
             }
@@ -586,7 +592,7 @@ namespace FishGame
                 {
                     float a = 1f - lost / 0.5f;
                     float size = Mathf.Clamp(600f / sp.z, 28f, 90f) * (1f + lost * 2.5f);
-                    var c = new Vector2(sp.x, Screen.height - sp.y);
+                    var c = HudMarkers.Place(new Vector2(sp.x, Screen.height - sp.y), new Vector2(size, size), false);
                     DrawBrackets(c, size, new Color(glowColor.r, glowColor.g, glowColor.b, a), 2f);
                     _lockStyle.normal.textColor = new Color(1f, 1f, 1f, a);
                     GUI.Label(new Rect(c.x - 50f, c.y - 9f, 100f, 20f), "LOST", _lockStyle);
@@ -603,7 +609,8 @@ namespace FishGame
                 float t = Mathf.Clamp01((now - at) / 1.2f);
                 Vector3 sp = cam.WorldToScreenPoint(pos);
                 bool on = sp.z > 0f && sp.x > inset && sp.x < Screen.width - inset && sp.y > inset && sp.y < Screen.height - inset;
-                Vector2 c = on ? new Vector2(sp.x, Screen.height - sp.y) : EdgePoint(sp, inset);
+                Vector2 c = on ? HudMarkers.Place(new Vector2(sp.x, Screen.height - sp.y), new Vector2(40f, 40f), false)
+                               : HudMarkers.Place(EdgePoint(sp, inset), new Vector2(40f, 40f), true);
                 float s = Mathf.Lerp(34f, 12f, t);
                 DrawDiamond(c, s, new Color(revealColor.r, revealColor.g, revealColor.b, 1f - t));
                 if (on) DrawBrackets(c, Mathf.Lerp(20f, 70f, t), new Color(1f, 1f, 1f, 0.8f * (1f - t)), 2f);
@@ -628,14 +635,15 @@ namespace FishGame
                 bool onScreen = sp.z > 0f && sp.x > inset && sp.x < w - inset && sp.y > inset && sp.y < h - inset;
                 if (onScreen)
                 {
-                    var gui = new Vector2(sp.x, h - sp.y);
                     float size = Mathf.Clamp(500f / sp.z, 20f, 70f);
+                    var gui = HudMarkers.Place(new Vector2(sp.x, h - sp.y + 11f), new Vector2(Mathf.Max(size, 60f), size + 22f), false) - new Vector2(0f, 11f);
                     DrawBrackets(gui, size, revealColor);
                     GUI.Label(new Rect(gui.x - 50f, gui.y + size * 0.5f + 2f, 100f, 20f), metres, _revealStyle);
                     continue;
                 }
 
-                var at = EdgePoint(sp, inset);
+                // diamond with the distance under it, as one box clear of the HUD and the other edge markers
+                var at = HudMarkers.Place(EdgePoint(sp, inset) + new Vector2(0f, 10f), new Vector2(64f, 44f), true) - new Vector2(0f, 10f);
                 DrawDiamond(at, 14f, revealColor);
                 GUI.Label(new Rect(at.x - 50f, at.y + 10f, 100f, 20f), metres, _revealStyle);
             }
@@ -655,10 +663,14 @@ namespace FishGame
             {
                 Vector3 sp = cam.WorldToScreenPoint(t.pos);
                 bool onScreen = sp.z > 0f && sp.x > inset && sp.x < w - inset && sp.y > inset && sp.y < h - inset;
-                Vector2 at = onScreen ? new Vector2(sp.x, h - sp.y) : EdgePoint(sp, inset);
-                DrawDiamond(at, 16f * pulse, taskColor);
                 string label = $"{t.what.ToUpperInvariant()}  {Vector3.Distance(transform.position, t.pos):0} m";
-                GUI.Label(new Rect(at.x - 90f, at.y + 12f, 180f, 20f), label, _revealStyle);
+                // diamond with the label under it, as one box: off the HUD, fully on screen, and (held at the
+                // edge) clear of the other edge markers
+                float lw = Mathf.Max(_revealStyle.CalcSize(new GUIContent(label)).x + 8f, 30f);
+                Vector2 box = new Vector2(lw, 48f), lift = new Vector2(0f, 10f);
+                Vector2 at = HudMarkers.Place((onScreen ? new Vector2(sp.x, h - sp.y) : EdgePoint(sp, inset)) + lift, box, !onScreen) - lift;
+                DrawDiamond(at, 16f * pulse, taskColor);
+                GUI.Label(new Rect(at.x - lw * 0.5f, at.y + 12f, lw, 20f), label, _revealStyle);
             }
             _revealStyle.normal.textColor = prevText;
         }
@@ -702,7 +714,7 @@ namespace FishGame
                 }
                 else
                 {
-                    c = EdgePoint(sp, inset);
+                    c = HudMarkers.Place(EdgePoint(sp, inset), new Vector2(56f, 56f), true);
                     radius = 26f;
                 }
 

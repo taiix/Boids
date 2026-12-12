@@ -90,17 +90,31 @@ namespace FishGame
             return found;
         }
 
-        /// <summary>The seabed straight below/above <paramref name="p"/>: where, and which way it faces.</summary>
+        static readonly RaycastHit[] s_seabedHits = new RaycastHit[16];
+
+        /// <summary>The seabed straight below/above <paramref name="p"/>: where, and which way it faces. Under an
+        /// overhang (a cave's roof) it's the floor below <paramref name="p"/>, not the roof's top.</summary>
         public static bool SeabedAt(Vector3 p, out Vector3 point, out Vector3 normal)
         {
             // From well above both the point and the water, so even a body that sank far under the seabed
             // finds its top (the surface only faces up: a ray from beneath passes straight through).
             float top = Mathf.Max(p.y + 60f, SurfaceY + 20f);
-            if (Physics.Raycast(new Vector3(p.x, top, p.z), Vector3.down, out RaycastHit hit, top - p.y + 200f,
-                                SeabedLayers, QueryTriggerInteraction.Ignore))
+            int n = Physics.RaycastNonAlloc(new Vector3(p.x, top, p.z), Vector3.down, s_seabedHits, top - p.y + 200f,
+                                            SeabedLayers, QueryTriggerInteraction.Ignore);
+            // The highest surface at or under p; with none (p is beneath everything), the lowest one, the top of
+            // the ground p sank under.
+            int best = -1, lowest = -1;
+            for (int i = 0; i < n; i++)
             {
-                point = hit.point;
-                normal = hit.normal;
+                float y = s_seabedHits[i].point.y;
+                if (y <= p.y + 0.5f && (best < 0 || y > s_seabedHits[best].point.y)) best = i;
+                if (lowest < 0 || y < s_seabedHits[lowest].point.y) lowest = i;
+            }
+            if (best < 0) best = lowest;
+            if (best >= 0)
+            {
+                point = s_seabedHits[best].point;
+                normal = s_seabedHits[best].normal;
                 return true;
             }
             point = new Vector3(p.x, 0f, p.z);

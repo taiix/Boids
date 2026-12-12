@@ -120,6 +120,7 @@ namespace FishGame
                         if (!seabed.Raycast(ray, out var hit, area.size.y + 10f) || hit.normal.y < minFlatness) continue;
                         Vector3 p = hit.point;
                         if (Near(keepClear, p, 20f) || KelpForests.NearAnyForest(p, 6f) || CoralReefs.NearAnyReef(p, 4f)) continue;
+                        if (ReefLayout.OnDropOff(p)) continue;   // not down the cliff
                         bool nearHole = false;
                         foreach (var h in Sinkhole.All) if (h != null && (h.Centre - p).sqrMagnitude < awayFromSinkholes * awayFromSinkholes) nearHole = true;
                         if (nearHole) continue;

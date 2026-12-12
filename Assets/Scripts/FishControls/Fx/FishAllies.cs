@@ -48,6 +48,43 @@ namespace FishGame
             Marked.Clear();
         }
 
+        /// <summary>The local fish's Sweep skill: every shark is marked on this machine only, for a while. The shark is
+        /// not told (unlike a ghost's reveal).</summary>
+        public static void SweepSharks(float seconds)
+        {
+            var me = Local();
+            if (s_instance == null || me == null || me.IsSharkBody || me.IsOut) return;
+            foreach (var fp in FishPlayer.All)
+                if (fp != null && fp.IsSharkBody && !fp.IsOut) s_instance._revealedSharks[fp] = Time.time + seconds;
+        }
+
+        float _shoalUntil;
+        BoidsManager[] _schools;
+        static readonly Color SchoolMark = new Color(0.35f, 0.85f, 0.95f);
+
+        /// <summary>The local fish's Shoal skill: the schools near it are marked on this machine only.</summary>
+        public static void ShoalLocal(float seconds)
+        {
+            if (s_instance == null) return;
+            var me = Local();
+            if (me != null && (me.IsSharkBody || me.IsOut)) return;
+            s_instance._shoalUntil = Time.time + seconds;
+            s_instance._schools = FindObjectsByType<BoidsManager>(FindObjectsInactive.Exclude);
+        }
+
+        struct Ripple { public Vector3 at; public string who; public float until; }
+        readonly List<Ripple> _ripples = new List<Ripple>();
+        const float RippleSeconds = 4f;
+
+        /// <summary>The local fish's Listen skill: the shark just heard a fish here (named if heard clearly).</summary>
+        public static void ListenRipple(Vector3 at, string who)
+        {
+            var me = Local();
+            if (s_instance == null || me == null || me.IsSharkBody || me.IsOut) return;
+            s_instance._ripples.Add(new Ripple { at = at, who = who, until = Time.time + RippleSeconds });
+            if (s_instance._ripples.Count > 8) s_instance._ripples.RemoveAt(0);
+        }
+
         void OnGhostRevealed(FishPlayer shark, float seconds, string by)
         {
             var me = Local();
@@ -101,9 +138,33 @@ namespace FishGame
                     if (go != null && go.activeSelf != show) go.SetActive(show);
         }
 
+        // A team zone (Hush): a marker at its centre that says whether you are inside it, so nobody has to guess where
+        // the bubble ends. Fish only; the shark never gets one.
+        struct Zone { public Vector3 at; public float radius, until; public string name; }
+        readonly List<Zone> _zones = new List<Zone>();
+        static readonly Color ZoneMark = new Color(0.55f, 0.9f, 0.95f);
+
+        public static void MarkZone(Vector3 at, float radius, float seconds, string name)
+        {
+            var me = Local();
+            if (s_instance == null || me == null || me.IsSharkBody || me.IsOut) return;
+            s_instance._zones.Add(new Zone { at = at, radius = radius, until = Time.time + seconds, name = name });
+            if (s_instance._zones.Count > 4) s_instance._zones.RemoveAt(0);
+        }
+
+        void DrawZone(Zone z, Camera cam, FishPlayer me, float w, float h, float inset)
+        {
+            float away = Vector3.Distance(me.transform.position, z.at);
+            string text = away <= z.radius ? z.name + "  INSIDE" : $"{z.name}  {away - z.radius:0} m to edge";
+            DrawPointText(z.at, text, ZoneMark, Mathf.Clamp01((z.until - Time.time) / 1f), cam, w, h, inset);
+        }
+
         void OnGUI()
         {
-            if (_revealedSharks.Count == 0 || MatchHud.RoundOver || ScreenshotMode.Hidden) return;
+            _ripples.RemoveAll(r => Time.time > r.until);
+            _zones.RemoveAll(z => Time.time > z.until);
+            bool shoaling = Time.time < _shoalUntil;
+            if ((_revealedSharks.Count == 0 && _ripples.Count == 0 && _zones.Count == 0 && !shoaling) || MatchHud.RoundOver || ScreenshotMode.Hidden) return;
             var cam = WaterFx.ViewCamera; // Camera.main is null for a networked player (its camera isn't tagged)
             var me = Local();
             if (cam == null || me == null) return;
@@ -111,6 +172,10 @@ namespace FishGame
                 _label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = 14, fontStyle = FontStyle.Bold };
             _label.normal.textColor = SharkMark;
             float w = Screen.width, h = Screen.height, inset = Mathf.Min(w, h) * 0.06f;
+            HudMarkers.Begin();
+            foreach (var r in _ripples) DrawRipple(r, cam, me, w, h, inset);
+            if (shoaling) DrawShoal(cam, me, w, h, inset);
+            foreach (var z in _zones) DrawZone(z, cam, me, w, h, inset);
             foreach (var shark in _revealedSharks.Keys)
             {
                 if (shark == null) continue;
@@ -119,18 +184,69 @@ namespace FishGame
                 bool onScreen = sp.z > 0f && sp.x > inset && sp.x < w - inset && sp.y > inset && sp.y < h - inset;
                 if (onScreen)
                 {
-                    var at = new Vector2(sp.x, h - sp.y);
                     float size = Mathf.Clamp(900f / sp.z, 40f, 140f);
+                    // brackets and the label under them, as one box kept off the HUD's panels
+                    var at = HudMarkers.Place(new Vector2(sp.x, h - sp.y + 12f), new Vector2(Mathf.Max(size, 140f), size + 24f), false) - new Vector2(0f, 12f);
                     SharkTargeting.DrawBrackets(at, size, SharkMark);
                     GUI.Label(new Rect(at.x - 70f, at.y + size * 0.5f + 2f, 140f, 22f), text, _label);
                 }
                 else
                 {
-                    var at = SharkTargeting.EdgePoint(sp, inset);
+                    var at = HudMarkers.Place(SharkTargeting.EdgePoint(sp, inset) + new Vector2(0f, 12f), new Vector2(140f, 48f), true) - new Vector2(0f, 12f);
                     SharkTargeting.DrawDiamond(at, 18f, SharkMark);
                     GUI.Label(new Rect(at.x - 70f, at.y + 12f, 140f, 22f), text, _label);
                 }
             }
+        }
+
+        // The Shoal skill: the three nearest schools, held at the screen edge when off to the side.
+        void DrawShoal(Camera cam, FishPlayer me, float w, float h, float inset)
+        {
+            float a = Mathf.Clamp01((_shoalUntil - Time.time) / 1.5f);
+            Vector3 here = me.transform.position;
+            if (_schools == null) return;
+            var centres = new List<Vector3>();
+            foreach (var m in _schools)
+                if (m != null && m.isActiveAndEnabled) centres.Add(m.SchoolCenter);
+            centres.Sort((x, y) => (x - here).sqrMagnitude.CompareTo((y - here).sqrMagnitude));
+            for (int i = 0; i < Mathf.Min(3, centres.Count); i++)
+                DrawPoint(centres[i], "SCHOOL", SchoolMark, a, cam, here, w, h, inset);
+        }
+
+        // A diamond over a world point (or held at the screen edge) with its name and distance, in a colour.
+        void DrawPoint(Vector3 world, string name, Color color, float alpha, Camera cam, Vector3 here, float w, float h, float inset) =>
+            DrawPointText(world, $"{name}  {Vector3.Distance(here, world):0} m", color, alpha, cam, w, h, inset);
+
+        void DrawPointText(Vector3 world, string text, Color color, float alpha, Camera cam, float w, float h, float inset)
+        {
+            color.a = alpha;
+            var old = _label.normal.textColor;
+            _label.normal.textColor = color;
+            Vector3 sp = cam.WorldToScreenPoint(world);
+            bool onScreen = sp.z > 0f && sp.x > inset && sp.x < w - inset && sp.y > inset && sp.y < h - inset;
+            Vector2 at = onScreen ? new Vector2(sp.x, h - sp.y) : SharkTargeting.EdgePoint(sp, inset);
+            at = HudMarkers.Place(at + new Vector2(0f, 12f), new Vector2(200f, 48f), !onScreen) - new Vector2(0f, 12f);
+            SharkTargeting.DrawDiamond(at, 14f, color);
+            GUI.Label(new Rect(at.x - 100f, at.y + 12f, 200f, 22f), text, _label);
+            _label.normal.textColor = old;
+        }
+
+        // A ripple the shark got, as the Listen skill shows it: a diamond (held at the screen edge if it's off to the side)
+        // with who was heard and how far, fading over its last second.
+        void DrawRipple(Ripple r, Camera cam, FishPlayer me, float w, float h, float inset)
+        {
+            float a = Mathf.Clamp01((r.until - Time.time) / 1f);
+            var color = new Color(1f, 0.78f, 0.3f, a);
+            var old = _label.normal.textColor;
+            _label.normal.textColor = color;
+            Vector3 sp = cam.WorldToScreenPoint(r.at);
+            string text = (string.IsNullOrEmpty(r.who) ? "HEARD" : r.who.ToUpperInvariant() + " HEARD") + $"  {Vector3.Distance(me.transform.position, r.at):0} m";
+            bool onScreen = sp.z > 0f && sp.x > inset && sp.x < w - inset && sp.y > inset && sp.y < h - inset;
+            Vector2 at = onScreen ? new Vector2(sp.x, h - sp.y) : SharkTargeting.EdgePoint(sp, inset);
+            at = HudMarkers.Place(at + new Vector2(0f, 12f), new Vector2(200f, 48f), !onScreen) - new Vector2(0f, 12f);
+            SharkTargeting.DrawDiamond(at, 16f, color);
+            GUI.Label(new Rect(at.x - 100f, at.y + 12f, 200f, 22f), text, _label);
+            _label.normal.textColor = old;
         }
 
         static bool IsTeammate(FishPlayer fp, FishPlayer me) =>

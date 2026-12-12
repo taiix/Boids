@@ -81,7 +81,7 @@ namespace ReefRun
             Box(voice, "htp-voice-icon");
             var vw = Box(voice, "htp-words");
             Text(vw, "TALKING IS DANGEROUS", "htp-voice-title");
-            Text(vw, "Voice chat works by distance: you hear players within 30 m. The shark hears fish too, and sees rings " +
+            Text(vw, "Voice chat works by distance: you hear players within 40 m, but the shark only hears fish within 20 m, and sees rings " +
                      "where a voice came from. When it does, your screen says SHARK HEARD YOU.", "htp-voice-desc");
 
             var swim = Box(foot, "htp-swim");

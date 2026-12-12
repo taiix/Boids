@@ -81,6 +81,7 @@ namespace FishGame
         readonly List<Direction> _sequence = new List<Direction>();
         int[] _submitted;
         bool _gotSubmission;
+        bool _cancelled;   // a seated player pressed E mid-run: the run ends for both
 
         // ---- client interaction ----
         /// <summary>True while the local fish is next to any reef puzzle and can press E to join —
@@ -171,15 +172,15 @@ namespace FishGame
             if ((_localInRange || joined) && _phase == Phase.Idle && !_consumed) s_nearFrame = Time.frameCount;
             if (_localInRange && !wasInRange) Debug.Log($"[Task] {name}: in range ({_localDistance:0.0} m) - E to join");
 
-            // E joins; while waiting for a partner, E again leaves (and we can swim away).
-            if (_phase == Phase.Idle && !_consumed && lf != null && !PauseMenu.IsOpen && GameInput.Interact.WasPressedThisFrame())
+            // E joins; once seated, E again leaves - while waiting, or mid-run (which ends it for both).
+            if (!_consumed && lf != null && !PauseMenu.IsOpen && GameInput.Interact.WasPressedThisFrame())
             {
-                if (joined) lf.CmdLeaveSequenceTask(netId);
-                else if (_localInRange) lf.CmdJoinSequenceTask(netId);
+                if (joined) { if (_phase != Phase.Done) lf.CmdLeaveSequenceTask(netId); }
+                else if (_phase == Phase.Idle && _localInRange) lf.CmdJoinSequenceTask(netId);
             }
 
-            // Parked from joining until the task is done (or we leave / it resets): WASD are arrows then.
-            Park(joined && !_consumed && _phase != Phase.Done ? lf : null);
+            // Parked from joining until the task is done (or we leave / it resets / we're caught): WASD are arrows then.
+            Park(joined && !_consumed && _phase != Phase.Done && lf != null && !Gone(lf) ? lf : null);
 
             // Entering the sequence: arrows (WASD / arrow keys / d-pad or stick), submit, delete.
             if (GameInput.PuzzleArrowPressed(out Vector2 arrow)) OnDir(arrow);
@@ -353,14 +354,14 @@ namespace FishGame
                     SequencePuzzleView.ShowWaiting(_joined, SpeciesName(lf));
                     break;
                 case Phase.Show:
-                    if (IAmSeer) SequencePuzzleView.ShowRound("READ IT OUT", round, rounds, len, _shown, -1, SequencePuzzleView.Keys.None);
-                    else SequencePuzzleView.ShowRound("LISTEN", round, rounds, len, null, -1, SequencePuzzleView.Keys.None);
+                    if (IAmSeer) SequencePuzzleView.ShowRound("READ IT OUT", round, rounds, len, _shown, -1, SequencePuzzleView.Keys.Leave);
+                    else SequencePuzzleView.ShowRound("LISTEN", round, rounds, len, null, -1, SequencePuzzleView.Keys.Leave);
                     break;
                 case Phase.Input:
                     if (IAmInputter)
                         SequencePuzzleView.ShowRound("ENTER IT", round, rounds, len, _inputBuffer,
                             _inputBuffer.Count < len ? _inputBuffer.Count : -1, SequencePuzzleView.Keys.Enter);
-                    else SequencePuzzleView.ShowRound("THEIR TURN", round, rounds, len, null, -1, SequencePuzzleView.Keys.None);
+                    else SequencePuzzleView.ShowRound("THEIR TURN", round, rounds, len, null, -1, SequencePuzzleView.Keys.Leave);
                     break;
             }
         }
@@ -427,8 +428,11 @@ namespace FishGame
         [Server]
         public void ServerLeave(FishPlayer fp)
         {
-            if (_phase != Phase.Idle || !_players.Remove(fp)) return;
-            SyncSeats();
+            if (_phase == Phase.Idle)
+            {
+                if (_players.Remove(fp)) SyncSeats();
+            }
+            else if (_phase != Phase.Done && _players.Contains(fp)) _cancelled = true; // ServerRun aborts
         }
 
         // While waiting, drop seats whose body is gone (left the game, swapped role, got eaten).
@@ -462,12 +466,13 @@ namespace FishGame
         IEnumerator ServerRun()
         {
             _roundIndex = 0;
+            _cancelled = false;
             while (_roundIndex < roundLengths.Length)
             {
                 // Swap who sees / inputs each round.
                 FishPlayer seer = _players[_roundIndex % 2];
                 FishPlayer inputter = _players[(_roundIndex + 1) % 2];
-                if (Gone(seer) || Gone(inputter)) { AbortLeft(); yield break; } // someone left: reset, don't reward
+                if (Broken()) { AbortLeft(); yield break; } // someone left: reset, don't reward
                 _seerNetId = seer.netId;
                 _inputterNetId = inputter.netId;
 
@@ -480,7 +485,11 @@ namespace FishGame
                 var dirs = new int[len];
                 for (int i = 0; i < len; i++) dirs[i] = (int)_sequence[i];
                 TargetShowSequence(seer.connectionToClient, dirs);
-                yield return new WaitForSeconds(showSeconds);
+                for (float t = 0f; t < showSeconds; t += Time.deltaTime)
+                {
+                    if (Broken()) { AbortLeft(); yield break; }
+                    yield return null;
+                }
 
                 // Inputter's turn.
                 _gotSubmission = false; _submitted = null;
@@ -490,9 +499,10 @@ namespace FishGame
                 float deadline = Time.time + 120f;
                 while (!_gotSubmission && Time.time < deadline)
                 {
-                    if (Gone(_players[0]) || Gone(_players[1])) { AbortLeft(); yield break; }
+                    if (Broken()) { AbortLeft(); yield break; }
                     yield return null;
                 }
+                if (Broken()) { AbortLeft(); yield break; }
 
                 bool correct = _submitted != null && Matches(_submitted, _sequence);
                 if (correct)
@@ -504,7 +514,11 @@ namespace FishGame
                     RpcFeedback("WRONG!", false, false);
                     // stay on the same round; regenerate next loop
                 }
-                yield return new WaitForSeconds(betweenRounds);
+                for (float t = 0f; t < betweenRounds; t += Time.deltaTime)
+                {
+                    if (Broken()) { AbortLeft(); yield break; }
+                    yield return null;
+                }
                 // Advance only after the pause: the round number is synced, so moving on at once had the
                 // inputter's board jump to the next round (or "4/3" after the last) while RIGHT! was showing.
                 if (correct) _roundIndex++;
@@ -521,9 +535,15 @@ namespace FishGame
                 MatchManager.Instance.TaskCompleted(transform.position, "Reef repair");
         }
 
+        bool Broken() => _cancelled || Gone(_players[0]) || Gone(_players[1]);
+
         [Server]
         void AbortLeft()
         {
+            _cancelled = false;
+            _seerNetId = 0;
+            _inputterNetId = 0;
+            _roundIndex = 0;
             RpcFeedback("PARTNER LEFT", false, true);   // first, as above
             _phase = Phase.Idle;
             _players.Clear();

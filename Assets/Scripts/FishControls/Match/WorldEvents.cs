@@ -317,7 +317,7 @@ namespace FishGame
         {
             if (!on)
             {
-                FishMotor.Flow = Vector3.zero;
+                FishMotor.Flow = RoundMutator.DriftFlow;   // zero unless the round's Drift mutator is on
                 return;
             }
             float t = (float)(now - m.EventStart), left = (float)(m.EventEnd - now);

@@ -479,7 +479,10 @@ namespace FishGame
             if (progress) _progressFill.style.width = Length.Percent(s_progress * 100f);
         }
 
-        static readonly string[] BlockNames = { "clock", "vitals", "voice", "abilities", "objectives", "pulse", "hunt" };
+        // Every panel that can be on screen during a round, transient ones included (the pills, not their
+        // full-width rows), so markers drawn over the view can keep off all of them.
+        static readonly string[] BlockNames = { "clock", "event", "vitals", "voice", "abilities", "objectives", "pulse", "hunt",
+                                                "brief", "hint", "sbrief", "shint", "prompt-pill", "status", "progress", "flash-text" };
 
         /// <summary>Where the HUD's showing panels sit, as fractions of the screen (top-left origin), so another
         /// panel's markers (RoundScreen's Reef Pulse markers) can keep off them.</summary>
@@ -493,11 +496,31 @@ namespace FishGame
             foreach (var n in BlockNames)
             {
                 var e = root.Q(n);
-                if (e == null || e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.opacity < 0.05f) continue;
+                if (e == null || !Showing(e, root)) continue;
                 Rect b = e.worldBound;
                 if (!(b.width > 0f) || !(b.height > 0f)) continue;
                 into.Add(new Rect((b.x - r.x) / r.width, (b.y - r.y) / r.height, b.width / r.width, b.height / r.height));
             }
+        }
+
+        /// <summary>Keep a card in the middle of the screen (the briefings) clear under the role / alert banner
+        /// while both are up. While showing it only ever moves down, so it never jumps back up under the
+        /// player's eyes; once hidden it goes back to its own spot (<paramref name="ownTopPct"/>).</summary>
+        internal static void BelowBanner(VisualElement card, float ownTopPct, ref float topPct, bool showing)
+        {
+            if (!showing) { topPct = ownTopPct; card.style.top = StyleKeyword.Null; return; }
+            float b = RoundScreen.BannerBottom01;
+            if (b > 0f) topPct = Mathf.Max(topPct, ownTopPct, b * 100f + 1.5f);
+            card.style.top = topPct > ownTopPct + 0.01f ? new StyleLength(new Length(topPct, LengthUnit.Percent)) : StyleKeyword.Null;
+        }
+
+        // Drawn on screen: neither it nor anything above it is hidden or faded out.
+        static bool Showing(VisualElement e, VisualElement root)
+        {
+            for (var p = e; p != null && p != root.parent; p = p.parent)
+                if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.visibility == UnityEngine.UIElements.Visibility.Hidden
+                    || p.resolvedStyle.opacity < 0.05f) return false;
+            return true;
         }
 
         // "Press E to eat" -> [text "Press"] [key E] [text "to eat"]

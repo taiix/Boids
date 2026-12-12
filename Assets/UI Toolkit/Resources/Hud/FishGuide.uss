@@ -96,3 +96,26 @@
 .hud.painted .fg-hint { left: 26px; bottom: 158px; padding: 10px 24px 14px 22px; }
 .hud.painted .fg-hint > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/chip_dark.png?fileID=21300000&guid=6ac0048a9acbe2c4e9068a12e5499d96&type=3#chip_dark"); }
 .hud.painted .fg-keys .key, .hud.painted .fg-hint-text .key, .hud.painted .fg-head-key, .hud.painted .fg-hint-key { padding: 0 7px 4px 7px; }
+
+/* ---------- fish skill (the chip sits above the Reef Pulse chip; the card shows at the start of a round) ---------- */
+.fg-skill { bottom: 186px; }
+.hud .fg-skill-passive { font-size: 13px; letter-spacing: 1px; color: var(--orange); -unity-font-definition: url("../../Fonts/BarlowCondensed-Bold.ttf"); }
+.fg-skillcard { top: 58%; padding: 14px 34px 16px 34px; }
+.hud .fg-skillcard-tag { font-size: 16px; letter-spacing: 3px; color: var(--dim); margin-bottom: 10px; }
+.fg-skillcols { flex-direction: row; }
+.fg-skillcol { width: 330px; margin: 0 18px; }
+.hud .fg-skillcol-tag { font-size: 13px; letter-spacing: 2px; color: var(--dim); }
+.hud .fg-skillcol-name { font-size: 30px; letter-spacing: 1px; color: var(--teal-l); }
+.hud .fg-skillcol-name--passive { color: var(--orange); }
+.hud .fg-skillcol-line { font-size: 17px; color: var(--text); white-space: normal; }
+.fg-skillcard-foot { margin-top: 10px; }
+.hud.painted .fg-skill { bottom: 190px; }
+.hud.painted .fg-skillcard { top: 58%; padding: 18px 40px 22px 40px; }
+
+/* ---------- the skill block in the Tab panel ---------- */
+.fg-skillblock { margin-top: 10px; }
+.fg-skillblock-row { align-items: center; }
+.hud .fg-skillblock-name { font-size: 22px; letter-spacing: 1px; color: var(--teal-l); margin: 0 10px 0 8px; }
+.hud .fg-skillblock-name--passive { color: var(--orange); }
+.hud .fg-skillblock-status { font-size: 14px; letter-spacing: 2px; color: var(--dim); -unity-font-definition: url("../../Fonts/BarlowCondensed-Bold.ttf"); }
+.hud .fg-skillblock-line { font-size: 15px; color: var(--text); white-space: normal; margin: 0 0 6px 0; }
