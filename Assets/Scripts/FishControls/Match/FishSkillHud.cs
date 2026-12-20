@@ -18,12 +18,19 @@ namespace FishGame
     {
         const float CardSeconds = 11f;
 
-        readonly ReefSlab _chip, _card;
+        readonly ReefSlab _chip, _card, _dock;     // the chip is only for ghosts now; the living fish use the dock
         readonly Label _name, _status, _passive;
         readonly Label _cardSkillName, _cardSkillLine, _cardPassiveName, _cardPassiveLine;
-        // the block in the Tab panel
-        VisualElement _tabBlock;
-        Label _tabName, _tabStatus, _tabLine, _tabPassive, _tabPassiveLine;
+        readonly SkillGlyph _glyph, _cardGlyph;
+        readonly VisualElement _pips, _hud;
+        /// <summary>Held open by the Tab panel: the card stays up while the panel is expanded.</summary>
+        public bool Pinned;
+        bool _wasReady = true;
+        int _wasCharges = -1;
+        float _bumpAt = -10f;
+        // the dealt card: 0 = hidden, 1 = showing, 2 = shrinking into the dock
+        int _cardState;
+        float _cardOutAt;
         FishSkill _shownSkill;
         FishPassive _shownPassive;
         string _lastStatus = "";
@@ -38,40 +45,28 @@ namespace FishGame
             _status = Text(words, "", "fg-pulse-by");
             _passive = Text(words, "", "fg-skill-passive");
 
-            _card = Slab(hud, "skillcard", "fg-brief", "fg-skillcard");
-            Text(_card, "YOUR SKILL", "fg-skillcard-tag", "cb");
-            var cols = Box(_card, "fg-skillcols");
-            var a = Box(cols, "fg-skillcol");
-            Text(a, "ACTIVE", "fg-skillcol-tag", "cb");
-            _cardSkillName = Text(a, "", "fg-skillcol-name", "xb");
-            _cardSkillLine = Text(a, "", "fg-skillcol-line");
-            var p = Box(cols, "fg-skillcol");
-            Text(p, "PASSIVE", "fg-skillcol-tag", "cb");
-            _cardPassiveName = Text(p, "", "fg-skillcol-name", "fg-skillcol-name--passive", "xb");
-            _cardPassiveLine = Text(p, "", "fg-skillcol-line");
-            var foot = Box(_card, "fg-keys", "fg-skillcard-foot");
-            MatchHud.FillKeys(foot, "Only you can see this. Tell your team if it helps them.  {fish_skill} Use it", "fg-keys-text");
+            // The dock: low centre. The glyph is the skill, its ring is the cooldown, the pips are the charges.
+            _hud = hud;
+            _dock = Slab(hud, "skilldock", "fg-dock");
+            _dock.Add(InputGlyphs.Tile(GameInput.FishSkillKey, InputSet.Fish, "fg-dock-key"));
+            _glyph = new SkillGlyph(); _glyph.AddToClassList("fg-dock-glyph"); _dock.Add(_glyph);
+            _pips = Box(_dock, "fg-dock-pips");
 
+            // The card: dealt at the start of the round, then it shrinks into the dock.
+            _card = Slab(hud, "skillcard", "fg-brief", "fg-skillcard");
+            _cardGlyph = new SkillGlyph(); _cardGlyph.AddToClassList("fg-card-glyph"); _card.Add(_cardGlyph);
+            _cardSkillName = Text(_card, "", "fg-skillcol-name", "xb");
+            _cardSkillLine = Text(_card, "", "fg-skillcol-line");
+            var prow = Box(_card, "fg-keys", "fg-card-passive");
+            Text(prow, "PASSIVE", "fg-skillcol-tag", "cb");
+            _cardPassiveName = Text(prow, "", "fg-skillcol-name", "fg-skillcol-name--passive", "fg-card-passive-name", "xb");
+            _cardPassiveLine = Text(_card, "", "fg-skillcol-line", "fg-card-passive-line");
+            var foot = Box(_card, "fg-keys", "fg-skillcard-foot");
+            MatchHud.FillKeys(foot, "Only you can see this.  {fish_skill} Use it", "fg-keys-text");
+
+            _dock.EnableInClassList("hidden", true);
             _chip.EnableInClassList("hidden", true);
             _card.EnableInClassList("hidden", true);
-        }
-
-        /// <summary>The Tab panel's "your skill" block, put in the panel's expandable part (FishGuide builds the panel).</summary>
-        public void BuildPanelBlock(VisualElement more)
-        {
-            _tabBlock = Box(more, "fg-skillblock");
-            Text(_tabBlock, "YOUR SKILL", "fg-guide-title", "cb");
-            var row = Box(_tabBlock, "fg-keys", "fg-guide-line", "fg-skillblock-row");
-            row.Add(InputGlyphs.Tile(GameInput.FishSkillKey, InputSet.Fish));
-            _tabName = Text(row, "", "fg-skillblock-name", "xb");
-            _tabStatus = Text(row, "", "fg-skillblock-status", "cb");
-            _tabLine = Text(_tabBlock, "", "fg-skillblock-line");
-            var prow = Box(_tabBlock, "fg-keys", "fg-guide-line", "fg-skillblock-row");
-            Text(prow, "PASSIVE", "fg-skillblock-status", "cb");
-            _tabPassive = Text(prow, "", "fg-skillblock-name", "fg-skillblock-name--passive", "xb");
-            _tabPassiveLine = Text(_tabBlock, "", "fg-skillblock-line");
-            more.Insert(1, _tabBlock);   // under the goal text, above the survival guide
-            _tabBlock.EnableInClassList("hidden", true);
         }
 
         /// <summary>The chip while this fish is a ghost: the action Q uses (E cycles it) and the team's ghost pool.</summary>
@@ -80,8 +75,9 @@ namespace FishGame
             bool can = m != null && m.RoundRunning &&
                        (me.Outcome == PlayerOutcome.Eaten || me.Outcome == PlayerOutcome.Died);
             if (!can) { Hide(); return; }
-            _tabBlock?.EnableInClassList("hidden", true);
             _card.EnableInClassList("hidden", true);
+            _dock.EnableInClassList("hidden", true);
+            _cardState = 0;
             if (!FishSkills.GhostCan(FishSkills.Mine.ghostAct)) FishSkills.Mine.ghostAct = FishSkills.NextGhostAct(FishSkills.Mine.ghostAct);
             if (free && GameInput.Interact.WasPressedThisFrame())
                 FishSkills.Mine.ghostAct = FishSkills.NextGhostAct(FishSkills.Mine.ghostAct);
@@ -102,9 +98,10 @@ namespace FishGame
 
         public void Hide()
         {
-            _tabBlock?.EnableInClassList("hidden", true);
             _chip.EnableInClassList("hidden", true);
+            _dock.EnableInClassList("hidden", true);
             _card.EnableInClassList("hidden", true);
+            _cardState = 0;
         }
 
         /// <summary>Every frame the fish HUD shows. <paramref name="free"/>: no menu or minigame is in the way.</summary>
@@ -131,15 +128,58 @@ namespace FishGame
             if (out_) status = "NONE LEFT";
             else if (!ready) status = charged ? $"{FishSkills.Mine.charges} LEFT  -  READY IN {Mathf.CeilToInt(left)}" : $"READY IN {Mathf.CeilToInt(left)}";
             else status = charged ? $"{FishSkills.Mine.charges} LEFT" : "READY";
-            if (status != _lastStatus) { _status.text = status; _tabStatus.text = status; _lastStatus = status; }
-            _tabBlock.EnableInClassList("hidden", false);
-            _chip.EnableInClassList("fg-pulse--ready", ready);
-            _chip.EnableInClassList("fg-pulse--used", !ready);
-            _chip.EnableInClassList("hidden", false);
+            if (status != _lastStatus) { _status.text = status; _lastStatus = status; }
+            _chip.EnableInClassList("hidden", true);
 
-            bool card = !FishSkills.Mine.cardDone && Time.unscaledTime - FishSkills.Mine.dealtAt < CardSeconds && free;
-            _card.EnableInClassList("hidden", !card);
+            // the dock
+            float frac = !ready && !out_ && d.cooldown > 0.5f ? Mathf.Clamp01(left / d.cooldown) : 0f;
+            _glyph.Set(mine, ready, out_, frac);
+            int charges = FishSkills.Mine.charges;
+            if (_wasCharges >= 0 && (ready != _wasReady || charges != _wasCharges)) _bumpAt = Time.unscaledTime;
+            _wasReady = ready; _wasCharges = charges;
+            float bump = Mathf.Clamp01(1f - (Time.unscaledTime - _bumpAt) / 0.3f);
+            _glyph.style.scale = new Scale(Vector2.one * (1f + 0.25f * bump));
+            for (int i = 0; i < _pips.childCount; i++) _pips[i].EnableInClassList("fg-pip--off", i >= charges);
+            _dock.EnableInClassList("hidden", false);
+
+            TickCard(free);
         }
+
+        // The card is dealt in (a little late, a little crooked), waits to be read, then shrinks into the dock.
+        void TickCard(bool free)
+        {
+            bool want = free && (Pinned || (!FishSkills.Mine.cardDone && Time.unscaledTime - FishSkills.Mine.dealtAt < CardSeconds));
+            if (want && _cardState != 1)
+            {
+                if (_cardState == 0) _cardIn = Time.unscaledTime;
+                _cardState = 1;
+            }
+            else if (!want && _cardState == 1) { _cardState = free ? 2 : 0; _cardOutAt = Time.unscaledTime; }
+
+            if (_cardState == 0) { _card.EnableInClassList("hidden", true); return; }
+            _card.EnableInClassList("hidden", false);
+
+            // Slide and fade only: scaling or turning the painted plate resamples its texture and it shimmers.
+            float ty = 0f, op = 1f;
+            if (_cardState == 1)
+            {
+                float k = Mathf.Clamp01((Time.unscaledTime - _cardIn) / 0.3f);
+                float e = 1f - (1f - k) * (1f - k);
+                ty = (1f - e) * 90f; op = e;
+            }
+            else
+            {
+                float k = Mathf.Clamp01((Time.unscaledTime - _cardOutAt) / 0.35f);
+                float e = k * k;
+                float hudH = _hud.resolvedStyle.height, cardH = _card.resolvedStyle.height;
+                ty = ((hudH - 70f) - (hudH * 0.58f + cardH * 0.5f)) * e; op = 1f - e;
+                if (k >= 1f) { _cardState = 0; _card.EnableInClassList("hidden", true); _bumpAt = Time.unscaledTime; return; }
+            }
+            _card.style.translate = new Translate(Length.Percent(-50f), ty);
+            _card.style.opacity = op;
+        }
+
+        float _cardIn;
 
         // The passives that need watching each frame: Herd and Strong Swimmer set the motor's bonuses, Aware shows
         // a readout of whether the shark is near enough to hear this fish.
@@ -166,7 +206,7 @@ namespace FishGame
                 foreach (var fp in FishPlayer.All)
                     if (fp != null && fp.IsSharkBody && !fp.IsOut && (fp.transform.position - me.transform.position).sqrMagnitude <= 20f * 20f) heard = true;
                 string t = heard ? "AWARE  HEARD" : "AWARE  QUIET";
-                if (_passive.text != t) { _passive.text = t; _tabPassive.text = t; }
+                if (_passive.text != t) _passive.text = t;
             }
         }
 
@@ -182,13 +222,10 @@ namespace FishGame
             _cardSkillLine.text = d.line + Uses(d);
             _cardPassiveName.text = pd.name;
             _cardPassiveLine.text = pd.line;
-            if (_tabBlock != null)
-            {
-                _tabName.text = d.name;
-                _tabLine.text = d.line + Uses(d);
-                _tabPassive.text = pd.name;
-                _tabPassiveLine.text = pd.line;
-            }
+            _cardGlyph.Set(s, true, false, 0f);
+            _pips.Clear();
+            for (int i = 0; i < d.charges; i++) Box(_pips, "fg-pip");
+            _wasCharges = -1;
             _lastStatus = "";
         }
 

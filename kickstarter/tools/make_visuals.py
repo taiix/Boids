@@ -305,7 +305,7 @@ def round_infographic():
 # ------------------------------------------------------------------ 4. the twist explainer (illustration, labelled)
 def twist_explainer():
     W, Hh = 1360, 820
-    im = shade(cover(SHOTS["hide"], W, Hh, (0.5, 0.5)), DEEP, 0.35).convert("RGBA")
+    im = shade(cover(os.path.join(KS, "assets", "landing", "shot_hide.jpg"), W, Hh, (0.5, 0.5)), DEEP, 0.35).convert("RGBA")
     d = ImageDraw.Draw(im)
     panel = Image.new("RGBA", (W, 250), DEEP + (225,))
     im.alpha_composite(panel, (0, Hh - 250))
@@ -319,8 +319,8 @@ def twist_explainer():
     rr(d, (cx + 40, cy - 150, cx + 440, cy - 70), 16, fill=(5, 23, 41, 230))
     d.text((cx + 60, cy - 110), '"…it\'s right behind you"', font=BR(36), fill=TEXT, anchor="lm")
     cols = [("FISH TALKS", "Proximity voice: only nearby players hear you."),
-            ("SHARK SEES A RIPPLE", "Exact up close, up to 8 m off at the edge of hearing."),
-            ("2 SECONDS TO RUN", "A clearly heard fish can be locked on. Its HUD warns: SHARK HEARD YOU.")]
+            ("SHARK SEES A RIPPLE", "Accurate up close, a few metres off at the edge of hearing."),
+            ("TIME TO MOVE", "A clearly heard fish can be locked on. Its screen warns: SHARK HEARD YOU.")]
     for i, (h, b) in enumerate(cols):
         x = 60 + i * 430
         d.text((x, Hh - 215), h, font=H(44), fill=AQUA if i < 2 else ORANGE)
@@ -369,7 +369,7 @@ def roadmap():
     im = shade(cover(SHOTS["shadow"], W, Hh, (0.5, 0.5)), NAVY, 0.78).convert("RGBA")
     d = ImageDraw.Draw(im)
     text_shadow(im, (60, 60), "ROADMAP", H(80))
-    ms = [("DONE", "Jun–Oct 2026", "Playable online round: lobby, voice, schools, tasks, events, escape", AQUA, True),
+    ms = [("DONE", "Jun–Oct 2026", "Playable online round: lobby, voice, tasks, events, skills, escape", AQUA, True),
           ("NOW", "Oct 2026–Feb 2027", "Bug fixing, Steam page, public playtests", AQUA, False),
           ("FEB 22–MAR 1", "2027", "Steam Next Fest demo", TEAL, False),
           ("APR–MAY", "2027", "This Kickstarter (30 days)", ORANGE, False),
@@ -393,9 +393,9 @@ def roadmap():
 # ------------------------------------------------------------------ 7. built vs funded
 def built_vs_funded():
     W = 1360
-    built = ["4-player online over Steam lobbies", "Proximity voice + 'heard' ripples", "Hide in AI fish schools",
-             "Shark: bite, lunge, sonar, grazes", "3 co-op tasks", "9 world events (incl. orcas)", "Escape finale, spectate, ghost voice"]
-    funded = ["Online bug fixing + netcode hardening", "Performance + Low/Medium presets", "Onboarding + controls screen",
+    built = ["Online over Steam lobbies, 2 to 10 players", "Proximity voice + 'heard' ripples", "Hide inside schools of fish",
+             "Shark: bite, lunge, sonar, grazes", "6 task types, 10 open the exit", "9 world events and round modifiers", "9 fish skills, ghost pings, new reefs"]
+    funded = ["Online bug fixing + netcode hardening", "Performance + Low/Medium presets", "Tutorial + controls screen",
               "Full controller support + rebinding", "Push-to-talk + colour-blind options", "Steam achievements",
               "Backer rewards in game"]
     Hh = 220 + 64 * max(len(built), len(funded)) + 120
@@ -414,7 +414,7 @@ def built_vs_funded():
                 check(d, x + 34, y + 8, colr)
             for j, line in enumerate(wrap(d, it, BR(28), 500)[:1]):
                 d.text((x + 76, y + 2), line, font=BR(28), fill=TEXT)
-    d.text((W // 2, Hh - 60), "Not promised at any funding level: bots or <4-player modes, consoles, Mac/Linux.", font=BR(26), fill=DIM, anchor="mm")
+    d.text((W // 2, Hh - 60), "Not promised at any funding level: bots, consoles, Mac/Linux.", font=BR(26), fill=DIM, anchor="mm")
     save(im, OUT_V, "ks_built_vs_funded_1360x~.png".replace("~", str(Hh)))
 
 

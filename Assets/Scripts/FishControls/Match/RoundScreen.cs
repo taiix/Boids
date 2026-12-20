@@ -305,11 +305,13 @@ namespace FishGame
 
         void WatchForMoments(MatchManager m, FishPlayer me)
         {
+            if (m.Phase != MatchPhase.Playing) _introFor = null;      // a new round gets its jingle again
             // Your role and goal, as the round starts (and again if F8 hands you the other body mid-round).
             if (me != null && me != _introFor && m.Phase == MatchPhase.Playing && me.RoundLive && !me.IsOut)
             {
+                bool first = _introFor == null;                 // the jingle marks the start, not an F8 body swap
                 _introFor = me;
-                if (GameAudio.Lib != null) GameAudio.Jingle(GameAudio.Lib.jingleRoundStart);
+                if (first && GameAudio.Lib != null) GameAudio.Jingle(GameAudio.Lib.jingleRoundStart);
                 if (me.IsSharkBody)
                     Banner("YOU ARE THE SHARK", "HUNT DOWN ALL OTHER PLAYERS",
                            "Catch the fish before they finish their tasks and escape", "shark", 6f);

@@ -61,6 +61,10 @@ MonoBehaviour:
   swim: {fileID: 8300000, guid: a3f0d96cefab1a842bd1c0411ce7c7e6, type: 3}
   ambientBubbles: {fileID: 8300000, guid: 655c9aca4458cb4478d820c626ea74b5, type: 3}
   ambientDeep: {fileID: 8300000, guid: d69bece0cd940fb40ac1d306461c0992, type: 3}
+  caveAmbience: {fileID: 8300000, guid: 0913122fa081a144b8189fbaced5021c, type: 3}
+  caveDrips:
+  - {fileID: 8300000, guid: bc215ec3dbaf8cc449cb21b05a646fa3, type: 3}
+  - {fileID: 8300000, guid: 9be4935ba7ae16d4f8e4e5227faa3953, type: 3}
   taskDoneShark: {fileID: 8300000, guid: 5ac5e0c93db442343a661e1645438238, type: 3}
   taskDoneFish: {fileID: 8300000, guid: 3f2dc9f93c7745d47a492a19acf22191, type: 3}
   exitOpen: {fileID: 8300000, guid: c01c59b972bc098449cc3756e7483978, type: 3}

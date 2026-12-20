@@ -6,10 +6,11 @@ if ($Code) {
   $File = Join-Path $env:TEMP ("ev_" + [guid]::NewGuid().ToString("N") + ".cs")
   Set-Content -Path $File -Value $Code -Encoding utf8
 }
-$out = & unity command eval_file --file $File --project-path $proj --timeout $Timeout --format json 2>$null | Out-String
+$out = & unity command script eval --file $File --project-path $proj --timeout $Timeout --format json 2>$null | Out-String
 if ($Code) { Remove-Item $File -ErrorAction SilentlyContinue }
 try {
   $j = $out | ConvertFrom-Json
+  if ($j -is [string]) { $j; exit 0 }
   if (-not $j.success) { "FAILED: " + ($j.errors | ConvertTo-Json -Compress -Depth 5); exit 1 }
   $r = $j.data.result
   if ($r.PSObject.Properties.Name -contains "result") { $r.result } else { $r | ConvertTo-Json -Depth 6 }

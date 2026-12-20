@@ -59,6 +59,10 @@ namespace FishGame
         public AudioClip swim;
         public AudioClip ambientBubbles;
         public AudioClip ambientDeep;
+        [Tooltip("Room tone inside the reef caves; fades in as the listener nears a cave passage.")]
+        public AudioClip caveAmbience;
+        [Tooltip("Occasional drips heard while inside a cave.")]
+        public AudioClip[] caveDrips;
 
         [Header("Alerts")]
         public AudioClip taskDoneShark;

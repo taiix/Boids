@@ -1,0 +1,50 @@
+START
+playing=True scene=IslandTest frame=3414 bg=True body=fish@(5, -49, -453) phase=Playing left=313 event=None
+perf: game view max=True 1920x1080
+fish in school at (17, -38, -314) n=1000
+playing=True scene=IslandTest frame=3739 bg=True body=fish@(24, -41, -319) phase=Playing left=532 event=None clip=done 126 frames
+tangled turtle at (56, -61, -357) from (60, -59, -364)
+playing=True scene=IslandTest frame=4013 bg=True body=fish@(55, -60, -353) phase=Playing left=520 event=None clip=done 98 frames
+started Nightfall
+event Nightfall from (39, -58, -387)
+playing=True scene=IslandTest frame=4705 bg=True body=fish@(104, -53, -395) phase=Playing left=523 event=Nightfall clip=done 254 frames
+Traceback (most recent call last):
+  File "D:\Unity\Projects\Boids\Boids\kickstarter\tools\takes\sheet.py", line 9, in <module>
+    fs = sorted(f for f in os.listdir(d) if f.endswith((".jpg", ".png")))
+                           ~~~~~~~~~~^^^
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\Unity\\Projects\\Boids\\Boids\\Marketing\\Clips\\frames\\x'
+started RedTide
+event RedTide tide (18, 0, -338) ground -64 from (33, -6, -380)
+playing=True scene=IslandTest frame=5600 bg=True body=fish@(58, -4, -319) phase=Playing left=520 event=RedTide clip=done 347 frames
+Traceback (most recent call last):
+  File "D:\Unity\Projects\Boids\Boids\kickstarter\tools\takes\sheet.py", line 9, in <module>
+    fs = sorted(f for f in os.listdir(d) if f.endswith((".jpg", ".png")))
+                           ~~~~~~~~~~^^^
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\Unity\\Projects\\Boids\\Boids\\Marketing\\Clips\\frames\\x'
+started Trawler
+net speed 4.0 m/s, starts in 3.6s, fish at (116, -14, -340) net now (155, 0, -340)
+playing=True scene=IslandTest frame=6244 bg=True body=fish@(131, -14, -340) phase=Playing left=527 event=Trawler clip=done 271 frames
+Traceback (most recent call last):
+  File "D:\Unity\Projects\Boids\Boids\kickstarter\tools\takes\sheet.py", line 9, in <module>
+    fs = sorted(f for f in os.listdir(d) if f.endswith((".jpg", ".png")))
+                           ~~~~~~~~~~^^^
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\Unity\\Projects\\Boids\\Boids\\Marketing\\Clips\\frames\\x'
+calm; event now None
+role swap requested
+shark from (-5, -29, -366) school n=824
+playing=True scene=IslandTest frame=7207 bg=True body=shark@(23, -37, -356) phase=Playing left=532 event=None clip=done 212 frames
+started Orcas
+recording orcas
+playing=True scene=IslandTest frame=8397 bg=True body=shark@(7, -33, -363) phase=Playing left=513 event=Orcas clip=done 247 frames
+Traceback (most recent call last):
+  File "D:\Unity\Projects\Boids\Boids\kickstarter\tools\takes\sheet.py", line 9, in <module>
+    fs = sorted(f for f in os.listdir(d) if f.endswith((".jpg", ".png")))
+                           ~~~~~~~~~~^^^
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\Unity\\Projects\\Boids\\Boids\\Marketing\\Clips\\frames\\x'
+role swap requested
+phase Escape wall 2
+exit (-149, -34, -363) from (-84, -32, -363) wall West
+playing=True scene=IslandTest frame=9491 bg=True body=fish@(-151, -34, -363) phase=FishWin left=0 event=None clip=done 256 frames
+editor restored
+playing=False scene=01 - MainMenu frame=1 bg=True
+DONE

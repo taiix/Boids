@@ -61,7 +61,7 @@ namespace FishGame
             BuildBrief();
             BuildHint();
             _skills = new FishSkillHud(hud);
-            _skills.BuildPanelBlock(_more);
+            _skills.Pinned = _expanded;
             hud.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
         }
 
@@ -111,14 +111,10 @@ namespace FishGame
             _barFill = Box(_bar, "fg-bar-fill");
 
             _rows = Box(_panel, "fg-rows");
-            _row[0] = MakeRow(_rows, ReefTaskKind.Turtle, "Turtle rescue",
-                "Two fish bite paired knots at once. Read out the word you see.");
-            _row[1] = MakeRow(_rows, ReefTaskKind.Trash, "Trash clean-up",
-                "Push trash into the glowing sinkholes. The net ball needs two.");
-            _row[2] = MakeRow(_rows, ReefTaskKind.Puzzle, "Reef puzzles",
-                "Two fish: one reads the arrows out, the other enters them.");
-            _row[3] = MakeRow(_rows, ReefTaskKind.Leak, "Stations",
-                "Solo minigames. Press {interact} at one to play.");
+            _row[0] = MakeRow(_rows, ReefTaskKind.Turtle, "Turtle rescue", null);
+            _row[1] = MakeRow(_rows, ReefTaskKind.Trash, "Trash clean-up", null);
+            _row[2] = MakeRow(_rows, ReefTaskKind.Puzzle, "Reef puzzles", null);
+            _row[3] = MakeRow(_rows, ReefTaskKind.Leak, "Stations", null);
             _row[3].root.AddToClassList("fg-row--group");
             _stations = Box(_rows, "fg-stations");
             _stationRow[0] = MakeRow(_stations, ReefTaskKind.Leak, "Leaking drums", null);
@@ -127,18 +123,11 @@ namespace FishGame
             foreach (var r in _stationRow) r.root.AddToClassList("fg-row--sub");
 
             _more = Box(_panel, "fg-more");
-            Text(_more, "Finish enough tasks and a wall lifts. If the clock runs out first, the shark sees you all for a minute (not in a school), then it lifts. More than half of you must swim out.", "fg-goal");
+            Text(_more, "Finish the tasks, then swim out through the exit.", "fg-goal");
             _guide = Box(_more, "fg-guide");
-            Text(_guide, "STAY ALIVE", "fg-guide-title", "cb");
-            Keys(_guide, "{interact} Eat the food sinking from the surface", "fg-guide-line");
-            Keys(_guide, "{flock_blend} Hide in a school for a few seconds", "fg-guide-line");
-            Keys(_guide, "{descend} Hold on the seabed to bury yourself", "fg-guide-line");
-            Keys(_guide, "{ascend} Mash it to tear free if you're caught", "fg-guide-line");
-            var voice = Box(_guide, "fg-keys", "fg-guide-line");
-            voice.Add(new ReefGlyph(ReefGlyph.Kind.Mic, new Color(0.17f, 0.76f, 0.77f), 20f) { name = "fg-mic" });
-            Text(voice, "The shark hears voices within 20 m", "fg-keys-text");
-            Keys(_guide, "{reef_pulse} Reef Pulse shows every task to the team, once. The shark hears where", "fg-guide-line");
-            Keys(_guide, "Wall up: follow the EXIT marker out", "fg-guide-line");
+            Keys(_guide, "{interact} Eat sinking food", "fg-guide-line");
+            Keys(_guide, "{flock_blend} Hide in a school", "fg-guide-line");
+            Keys(_guide, "{descend} Hold to bury yourself", "fg-guide-line");
             ApplyExpanded();
         }
 
@@ -219,6 +208,7 @@ namespace FishGame
             _more.EnableInClassList("hidden", !_expanded);
             _stations.EnableInClassList("hidden", !_expanded);
             foreach (var r in _row) r.how?.EnableInClassList("hidden", !_expanded);
+            if (_skills != null) _skills.Pinned = _expanded;      // Tab also opens the skill card
         }
 
         // ------------------------------------------------------------------ per frame

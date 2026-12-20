@@ -1,4 +1,4 @@
-// ---- shared staging helpers (prepended to every take) ----
+﻿// ---- shared staging helpers (prepended to every take) ----
 var BF = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
 UnityEngine.Application.runInBackground = true;
 FishPlayer Me() { foreach (var fp in FishPlayer.All) if (fp != null && fp.isLocalPlayer) return fp; return null; }
@@ -91,8 +91,10 @@ void Extend(double seconds = 540.0) { if (M.Phase == FishGame.MatchPhase.Playing
 // Start an event now (the game's own test path), then hold the scheduler back again afterwards.
 void Event(FishGame.WorldEventKind k) { FishGame.WorldEvents.DevStart(k); }
 // ---- take ----
+
 Calm();
 Extend();
 Feed();
 Event(FishGame.WorldEventKind.Orcas);
 return "started Orcas";
+

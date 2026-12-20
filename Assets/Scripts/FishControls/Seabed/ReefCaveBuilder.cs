@@ -15,6 +15,30 @@ namespace FishGame
         [System.Serializable] public struct Point { public Vector3 at; public bool mouth; }
         public List<Point> line = new List<Point>();
 
+        /// <summary>Every live cave, so the audio can ask how deep inside one the listener is.</summary>
+        public static readonly List<ReefCave> All = new List<ReefCave>();
+        void OnEnable() { All.Add(this); }
+        void OnDisable() { All.Remove(this); }
+
+        /// <summary>0 well outside every cave, 1 inside a passage (eased over <paramref name="fade"/> metres).</summary>
+        public static float Inside(Vector3 p, float fade = 14f)
+        {
+            float best = float.MaxValue;
+            for (int c = 0; c < All.Count; c++)
+            {
+                var l = All[c].line;
+                for (int i = 0; i + 1 < l.Count; i++)
+                {
+                    var a = l[i].at; var b = l[i + 1].at;
+                    var ab = b - a;
+                    if (ab.sqrMagnitude > 64f) continue;                // separate passages share one list
+                    float t = ab.sqrMagnitude < 1e-4f ? 0f : Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude);
+                    best = Mathf.Min(best, (p - (a + ab * t)).magnitude);
+                }
+            }
+            return best == float.MaxValue ? 0f : Mathf.Clamp01(1f - Mathf.Max(0f, best - 4f) / fade);
+        }
+
         void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.cyan;

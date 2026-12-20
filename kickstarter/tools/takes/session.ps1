@@ -39,11 +39,11 @@ switch ($Action) {
     (Get-Content "$d\prelude.cs" -Raw) + "`n" + (Get-Content $Arg -Raw) | Set-Content $f -Encoding utf8
     Ev $f
   }
-  "stop"  { Ev "$d\perf_off.cs"; & unity command editor_stop --project-path $proj --format json 2>$null | Out-Null; Start-Sleep 3; State }
+  "stop"  { Ev "$d\perf_off.cs"; & unity command editor.playmode stop --project-path $proj --format json 2>$null | Out-Null; Start-Sleep 3; State }
   "start" {
     $s = State
     if ($s -match "playing=True") { "already playing: $s"; break }
-    & unity command editor_play --project-path $proj --format json 2>$null | Out-Null
+    & unity command editor.playmode start --project-path $proj --format json 2>$null | Out-Null
     WaitFor "playing=True scene=01 - MainMenu" 120
     Start-Sleep 4
     Press "play-btn"

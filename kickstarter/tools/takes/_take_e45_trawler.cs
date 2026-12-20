@@ -108,7 +108,7 @@ var from = new UnityEngine.Vector3(meet.x, y, meet.z) + travel * 10f;
 var face = new UnityEngine.Vector3(net.x, y, net.z);
 Put(from, face);
 Feed();
-var c = Rec("45_event_trawler", 7f, 0.3f);
+var c = Rec("v3_45_event_trawler", 7f, 0.3f);
 c.goal = face; c.throttle = 0.25f; c.turnRate = 20f;
 return "net speed " + speed.ToString("F1") + " m/s, starts in " + (M.EventStart - now).ToString("0.0") + "s, fish at " + from.ToString("F0") + " net now " + net.ToString("F0");
 

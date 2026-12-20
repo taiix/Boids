@@ -1,0 +1,16 @@
+START
+playing=True scene=IslandTest frame=3487 bg=True body=fish@(3, -50, -453) phase=Playing left=447 event=None
+perf: game view max=True 1920x1080
+tangled turtle at (-76, -62, -455) from (-71, -61, -456)
+playing=True scene=IslandTest frame=3967 bg=True body=fish@(-81, -61, -458) phase=Playing left=432 event=None clip=done 251 frames
+started Trawler
+net speed 4.0 m/s, starts in 3.7s, fish at (1, -11, -222) net now (1, 0, -187)
+playing=True scene=IslandTest frame=4611 bg=True body=fish@(1, -11, -208) phase=Playing left=527 event=Trawler clip=done 263 frames
+Traceback (most recent call last):
+  File "D:\Unity\Projects\Boids\Boids\kickstarter\tools\takes\sheet.py", line 9, in <module>
+    fs = sorted(f for f in os.listdir(d) if f.endswith((".jpg", ".png")))
+                           ~~~~~~~~~~^^^
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\Unity\\Projects\\Boids\\Boids\\Marketing\\Clips\\frames\\x'
+editor restored
+playing=False scene=01 - MainMenu frame=1 bg=True
+DONE

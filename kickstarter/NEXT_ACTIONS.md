@@ -2,6 +2,15 @@
 
 Ordered by what unblocks the most. ☐ = open.
 
+## v3.1 (2026-12-13): page and copy sheet rewritten against the current build
+
+- ☑ `page/index.html` story and risks rewritten (lobby 2-10, shark count, skills, ghost pool, new reef each match, 10-task exit + 60 s hunt), human voice, no em dashes. `KICKSTARTER_COPY_SHEET.html` regenerated from the same text (`tools/make_copy_sheet.py`).
+- ☑ New GIFs from the current build, started from the menu: `assets/gifs/v4_*` (cave, Shoal skill), `v5_*` (school, nightfall, red tide, shark hunt, orcas, escape), `v6_*` (turtle, trawler reframed). Editor capture, about 32 fps. Driver scripts: `tools/takes/batch_v5.sh`, `batch_v6.sh`.
+- ☑ Rebuilt `ks_the_twist_explainer` and `ks_built_vs_funded`.
+- ☐ **Yours:** "Who is making this", solo vs two people (page says "I"), one true playtest sentence, VAT line, team photo, real city.
+- ☐ Still old: the leak and untangle GIFs (b60_70, b60_72; need a `-reefrun-takes` build). Docs 04/15 are the old v2 text; the copy sheet and page are current.
+- ☐ Use of AI stays "Yes" until you rewrite the text yourself. The private KS editor draft still holds v2 copy and tiers; nothing was posted.
+
 ## v3 (2026-11-16): the campaign page and repriced tiers
 
 - ☑ **The full campaign page is built** as a local preview: `page/index.html`. Serve the repo root (the

@@ -14,7 +14,7 @@
 /* ---------- panels ----------
    Each panel's sprite is on its paint-plate (HudPaint adds one behind the content), so the shader filter
    reshades the paint and leaves the text alone. */
-.hud.painted .paint-plate { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.hud.painted .paint-plate { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-slice-type: tiled; }
 .hud.painted .clock { top: 20px; height: 82px; padding: 0 36px 10px 36px; }
 .hud.painted .clock > .paint-plate { background-image: url("project://database/Assets/ReefRun_UI_Kit/sprites/%402x/panel_dark.png?fileID=21300000&guid=60713cf7be4231f4598005745dd890e6&type=3#panel_dark"); }
 .hud.painted .clock-bar { left: 36px; right: 36px; bottom: 14px; height: 12px; background-color: rgba(0, 0, 0, 0);

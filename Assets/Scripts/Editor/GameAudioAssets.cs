@@ -51,6 +51,8 @@ namespace FishGame
             { "swim", new[] { "Water/Swim" } },
             { "ambientBubbles", new[] { "Water/AmbientBubbles" } },
             { "ambientDeep", new[] { "Water/AmbientDeep" } },
+            { "caveAmbience", new[] { "Cave/CaveAmbience" } },
+            { "caveDrips", new[] { "Cave/CaveDrip_1", "Cave/CaveDrip_2" } },
             { "taskDoneShark", new[] { "Alerts/TaskDoneShark" } },
             { "taskDoneFish", new[] { "Alerts/TaskDoneFish" } },
             { "exitOpen", new[] { "Alerts/ExitOpen" } },
@@ -135,7 +137,7 @@ namespace FishGame
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 if (!(AssetImporter.GetAtPath(path) is AudioImporter imp)) continue;
                 bool music = path.Contains("/Music/");
-                bool bed = path.Contains("/Tension/Tension_Drone") || path.Contains("/Tension/Tension_Near") || path.EndsWith("/AmbientDeep.ogg");
+                bool bed = path.Contains("/Tension/Tension_Drone") || path.Contains("/Tension/Tension_Near") || path.EndsWith("/AmbientDeep.ogg") || path.EndsWith("/CaveAmbience.ogg");
                 bool flat = music || bed || path.Contains("/Jingles/") || path.Contains("/Ui/") || path.Contains("/Tension/");
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
                 bool longLoop = clip != null && clip.length > LongLoopSeconds;

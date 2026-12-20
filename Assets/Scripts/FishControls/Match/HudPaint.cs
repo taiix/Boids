@@ -40,7 +40,7 @@ namespace FishGame
             // FishGuide's: the objectives panel, the round's briefing, the Reef Pulse chip and the hint
             ("objectives", Role.Panel), ("brief", Role.Panel), ("pulse", Role.Chip), ("hint", Role.Chip),
             // FishSkillHud's: the skill chip and the card dealt at the start of a round
-            ("skill", Role.Chip), ("skillcard", Role.Panel),
+            ("skill", Role.Chip), ("skilldock", Role.Chip), ("skillcard", Role.Panel),
             // SharkGuide's: the hunt panel, the shark's briefing and its hint
             ("hunt", Role.Panel), ("sbrief", Role.Panel), ("shint", Role.Chip),
         };

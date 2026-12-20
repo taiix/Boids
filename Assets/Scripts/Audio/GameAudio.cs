@@ -390,8 +390,25 @@ namespace FishGame
             {
                 Loop("ambient", lib.ambientBubbles, 0.12f);
                 Loop("deep", lib.ambientDeep, 0.3f);
+
+                float cave = ReefCave.Inside(cam.transform.position);
+                if (cave > 0.02f)
+                {
+                    Loop("cave", lib.caveAmbience, 0.45f * cave);
+                    _dripAt -= Time.unscaledDeltaTime;
+                    if (_dripAt <= 0f)
+                    {
+                        _dripAt = Random.Range(2.5f, 7f);
+                        if (lib.caveDrips != null && lib.caveDrips.Length > 0)
+                            PlayAt(lib.caveDrips[Random.Range(0, lib.caveDrips.Length)],
+                                   cam.transform.position + Random.onUnitSphere * Random.Range(4f, 10f),
+                                   0.5f * cave, 25f, 0.15f);
+                    }
+                }
             }
         }
+
+        float _dripAt;                                   // seconds until the next cave drip
 
         // ================================================================== tension
 
